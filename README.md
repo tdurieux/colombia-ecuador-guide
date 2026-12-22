@@ -41,6 +41,7 @@ The key is visible to anyone who opens the site. That is normal for Google Maps,
 | `trips.js` | Things to do, details of each day, checklist, packing list, phrases |
 | `guides.js` | The long guide of each place: story, sights, walks with heights, plan for each date, food, safety, sources |
 | `place.js`, `dayplan.js` | How a place page looks, and the drawing of one day |
+| `booklet.js`, `booklet.css` | The printed booklet: cover, map, calendar, chapters, days, lists. A4 pages or folded A5 sheets. Loaded only when opened (`#booklet-all`, `#booklet-quito`) |
 | `planner.js`, `board.js` | The planner: the engine, and the page where you move days |
 | `icons.js`, `art.js`, `art/` | The icon set, the drawings by kind, and one drawing for each place |
 | `photos.js` | Which photo each page uses. Your own pictures go in `photos/` and `MY_PHOTOS` |
