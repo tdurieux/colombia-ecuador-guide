@@ -43,6 +43,7 @@ The key is visible to anyone who opens the site. That is normal for Google Maps,
 | `place.js`, `dayplan.js` | How a place page looks, and the drawing of one day |
 | `booklet.js`, `booklet.css` | The printed booklet: a guide to the places, with or without the day plan, for the trip, one place or your own choice. Real photos or drawings, A4 pages or folded A5 sheets. Loaded only when opened (`#booklet-all`, `#booklet-quito`, `#booklet-choice`) |
 | `visits.js` | One guide for each activity and museum: story, steps, what to look at, tickets |
+| `sights.js` | One guide for each sight: who built it, when, the story, the intent, what to look at, sources |
 | `visit.js` | The pages of the sights, activities and museums, the calendar, and the full-screen photos |
 | `planner.js`, `board.js` | The planner: the engine, and the page where you move days |
 | `icons.js`, `art.js`, `art/` | The icon set, the drawings by kind, and one drawing for each place |
@@ -54,7 +55,7 @@ The key is visible to anyone who opens the site. That is normal for Google Maps,
 | `basemap.js`, `map/` | Data of the terrain map: relief, sea, rivers, roads, towns and the route lines |
 | `travel.js` | Pin positions, self-guided walks, and the Today page |
 | `app.js`, `style.css` | How it works and looks |
-| `sw.js` | Offline copy. Add new files to its list, and raise the number in `guide-12` |
+| `sw.js` | Offline copy. Add new files to its list, and at every update raise the number in `guide-13` and in every `?v=13` of `index.html` together, so that no browser mixes old and new files |
 
 To try it on your computer: `python3 -m http.server`, then open http://localhost:8000.
 
