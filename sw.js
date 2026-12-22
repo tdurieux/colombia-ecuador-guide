@@ -1,15 +1,18 @@
-// Keeps the site working without signal: own files are refreshed in the background, photos are kept once seen.
-const V = "guide-1", OWN = ["./", "index.html", "style.css", "map.js", "art.js", "data.js", "trips.js", "photos.js", "app.js"];
+// Makes the site work without signal. Own files: newest when online, saved copy when not.
+// Photos: kept once seen, or all at once from "On the road > Offline". Street map tiles are not stored (OpenStreetMap's rules).
+const V = "guide-3", PHOTOS = "guide-photos", OWN = ["./", "index.html", "style.css", "map.js", "art.js", "data.js", "trips.js", "photos.js", "travel.js", "app.js", "vendor/leaflet.js", "vendor/leaflet.css", "manifest.webmanifest", "icon-192.png"];
 addEventListener("install", e => e.waitUntil(caches.open(V).then(c => c.addAll(OWN)).then(() => skipWaiting())));
-addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V && x.startsWith("guide-")).map(x => caches.delete(x)))).then(() => clients.claim())));
+addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith("guide-") && x !== V && x !== PHOTOS).map(x => caches.delete(x)))).then(() => clients.claim())));
+const keep = async (name, req, res) => { if (res.ok) { const c = await caches.open(name); await c.put(req, res.clone()); } return res; };
 addEventListener("fetch", e => {
-  const u = new URL(e.request.url); if (e.request.method !== "GET") return;
-  const own = u.origin === location.origin, img = u.hostname === "upload.wikimedia.org", font = /fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
-  if (!own && !img && !font) return;
-  e.respondWith(caches.open(V).then(async c => {
-    const hit = await c.match(e.request);
-    const net = fetch(e.request).then(r => { if (r.ok || r.type === "opaque") c.put(e.request, r.clone()); return r; });
-    if (hit) { if (own) e.waitUntil(net.catch(() => {})); else net.catch(() => {}); return hit; }
-    return net;
-  }));
+  const r = e.request, u = new URL(r.url); if (r.method !== "GET") return;
+  if (u.origin === location.origin) {
+    e.respondWith((async () => {
+      const saved = await caches.match(r, { ignoreSearch: true }), net = fetch(r).then(x => keep(V, r, x));
+      if (!saved) return net;
+      e.waitUntil(net.catch(() => {}));
+      return Promise.race([net.catch(() => saved), new Promise(ok => setTimeout(ok, 2500, saved))]);
+    })());
+  } else if (u.hostname === "upload.wikimedia.org") e.respondWith(caches.match(r).then(h => h || fetch(r).then(x => keep(PHOTOS, r, x))));
+  else if (/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) e.respondWith(caches.match(r).then(h => h || fetch(r).then(x => keep(V, r, x))));
 });

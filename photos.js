@@ -129,7 +129,7 @@ const Photos = (() => {
     root.querySelectorAll("[data-ph]:not([data-done])").forEach(b => { const l = get(b.dataset.ph).length ? get(b.dataset.ph) : get(b.dataset.fb), p = l[(+b.dataset.i || 0) % (l.length || 1)]; if (!p) return; b.dataset.done = 1;
       const i = new Image; i.alt = b.dataset.alt || ""; i.loading = b.dataset.eager ? "eager" : "lazy"; i.decoding = "async"; i.referrerPolicy = "no-referrer-when-downgrade";
       i.onload = () => { b.classList.add("has"); if (b.dataset.credit) { const c = document.createElement(p[2] ? "a" : "span"); c.className = "cred"; c.textContent = "Photo: " + p[1].replace(/^Photo: /, ""); if (p[2]) c.href = p[2]; b.append(c); } };
-      i.onerror = () => i.remove(); i.src = p[0]; b.append(i); });
+      i.onerror = () => { if (i.crossOrigin) { i.removeAttribute("crossorigin"); i.src = p[0]; } else i.remove(); }; if (/^https:/.test(p[0])) i.crossOrigin = "anonymous"; i.src = p[0]; b.append(i); });
   }
   const start = () => load().then(() => { ready = true; }, () => {}).then(() => { fill(); document.dispatchEvent(new Event("photos")); });
   return { start, fill, get, get ready() { return ready; } };
