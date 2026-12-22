@@ -27,7 +27,7 @@ const Travel = x => {
   const walkURL = w => { const s = w[3].map(n => enc(n + ", " + full(by[w[0]]))); return `https://www.google.com/maps/dir/?api=1&travelmode=walking&origin=${s[0]}&destination=${s.at(-1)}&waypoints=${s.slice(1, -1).join("%7C")}`; };
   const walkHTML = w => `<div class="walk"><h3>${esc(w[1])}</h3><p>${esc(w[2])}</p><ol>${w[3].map(s => `<li>${esc(s)}</li>`).join("")}</ol>${a(walkURL(w), "Start in Google Maps", "btn b")}${GMap.google ? `<details class="wm" data-walk="${WALKS.indexOf(w)}"><summary>Show the route here</summary></details>` : ""}</div>`;
 
-  /* maps: exact spots by name from Google, or a drawn locator without a key */
+  /* maps: exact spots by name from Google, or our own map without a key */
   let here = store.get("here", null);
   const all = () => [...items.map(i => ({ ...i })), ...mine.stays.filter(s => s.lat != null).map(s => ({ kind: "Mine", id: "now", name: s.name, sub: "Your booking", lat: s.lat, lon: s.lon, q: s.address || s.name })), ...mine.pins.map(p => ({ kind: "Mine", id: "", pin: p.id, name: p.name, sub: "Your pin", lat: p.lat, lon: p.lon, q: p.lat + "," + p.lon }))];
   const locate = () => new Promise((ok, no) => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => { here = [+p.coords.latitude.toFixed(5), +p.coords.longitude.toFixed(5)]; store.set("here", here); ok(here); }, e => no(e.code == 1 ? "Location is turned off for this site. Allow it in your browser settings." : "No position yet. Go outside or try again."), { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }) : no("This browser cannot give a location."));
@@ -103,7 +103,7 @@ ${s ? `<p class="warn" style="margin:14px 0">Tonight: ${esc(s.name)}${s.ref ? ",
     if ("day" in d) { when = d.day; $("today").innerHTML = today(); clocks(); wx($("today")); }
     else if (d.del) { mine[d.del] = mine[d.del].filter(o => o.id != d.id); save(); $(d.del).innerHTML = d.del == "costs" ? costs() : stays(); }
     else if (d.taxi) taxi(mine.stays.find(s => s.id == d.taxi));
-    else if (d.tt || d.ti) { const el = t.closest("[data-town]"), id = el.dataset.town, o = town[id]; if (d.tt) { o.t = d.tt; o.i = -1; } else o.i = +d.ti == o.i ? -1 : +d.ti; el.innerHTML = townHTML(by[id]); el.querySelector(d.tt ? `[data-tt="${d.tt}"]` : `[data-ti="${d.ti}"]`).focus({ preventScroll: true }); }
+    else if (d.tt || d.ti) { const el = t.closest("[data-town]"), id = el.dataset.town, o = town[id]; if (d.tt) { o.t = d.tt; o.i = -1; } else o.i = +d.ti == o.i ? -1 : +d.ti; el.innerHTML = townHTML(by[id]); GMap.stills(el); el.querySelector(d.tt ? `[data-tt="${d.tt}"]` : `[data-ti="${d.ti}"]`).focus({ preventScroll: true }); }
     else if ("where" in d) { const el = $("where"); el.textContent = "Looking…"; locate().then(p => { const u = "https://www.google.com/maps?q=" + p.join(","); el.innerHTML = `You are at <b>${p.join(", ")}</b>. ${a(u, "See it on Google Maps")} <button type="button" class="btn b" data-copy="${u}">Copy</button>`; }).catch(m => el.textContent = m); }
     else if (d.say) { const s = window.speechSynthesis; if (s) { s.cancel(); const u = new SpeechSynthesisUtterance(d.say); u.lang = "es-CO"; u.rate = .85; s.speak(u); } }
     else if ("backup" in d) { x.file("colombia-ecuador-backup.json", "application/json", JSON.stringify({ made: iso(), mine, done: [...x.done], saved: [...x.saved] }, null, 1)); $("backmsg").textContent = "Saved. It holds your booking details, so send it only to people you travel with."; }

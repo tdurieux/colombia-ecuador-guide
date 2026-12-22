@@ -2,7 +2,7 @@
 // To change a question, its answer or its places, edit TOPICS below.
 const Explore = x => {
   const { $, esc, a, gm, full, by, doBy, st, saved, pic, sv, eff, hrs, nice, day, iso, spot, T, store, search, soon, book } = x, enc = encodeURIComponent;
-  const cut = (s, n = 66) => s.length > n ? s.slice(0, s.lastIndexOf(" ", n)) + "…" : s;
+  const cut = (s, n = 120) => s.length > n ? s.slice(0, s.lastIndexOf(" ", n)) + "…" : s;
 
   /* every pin or list line has the same shape */
   const row = {
@@ -68,25 +68,25 @@ const Explore = x => {
     if (r.from) { L.push(["Date", r.r]); }
     if (r.kind == "Mine") btn = r.pin ? `<button type="button" class="btn b" data-unpin="${esc(r.pin)}">Remove pin</button>` : a("#now", "Bookings", "btn b");
     else btn = r.id ? a("#" + r.id, "Read guide", "btn b") : r.e ? a(gm(r.q), "Google Maps", "btn b") : a("#" + r.p, "Read guide", "btn b");
-    return `<button type="button" class="x" data-shut aria-label="Close">×</button>${r.ph ? pic(r.ph, p.art, `data-fb="${r.p}"`) : ""}<div class="cb"><div class="ch"><h2>${esc(r.t)}</h2>${r.id ? sv(r.id, r.t) : ""}</div><p>${esc(one)}</p>${dl(L)}${r.kind == "Hotel" ? book(p) : ""}${tip ? `<p class="tip">${esc(tip)}</p>` : ""}<div class="row two2">${a(go(r), "Directions", "btn")}${btn}</div></div>`;
+    return `${r.ph ? pic(r.ph, "", `data-fb="${r.p}"`) : ""}<div class="cb"><div class="ch"><h2>${esc(r.t)}</h2>${r.id ? sv(r.id, r.t) : ""}<button type="button" class="x" data-shut aria-label="Close">×</button></div><p>${esc(one)}</p>${dl(L)}${r.kind == "Hotel" ? book(p) : ""}${tip ? `<p class="tip">${esc(tip)}</p>` : ""}<div class="row two2">${a(go(r), "Directions", "btn")}${btn}</div></div>`;
   }
 
   /* the page */
   let map, box, res = { rows: [] }, sel = "", adding = false, last = "";
   const wide = () => matchMedia("(min-width:861px)").matches;
-  const pad = () => wide() ? { top: 76, left: 56, bottom: 56, right: sel ? 400 : 56 } : { top: 34, left: 34, bottom: 34, right: 34 };
-  const route = () => { const s = res.rows.find(r => r.k == sel); return s?.from ? [[s.from.lat, s.from.lon], [s.to.lat, s.to.lon]] : res.t?.line ? ROUTES[st.trip].days.flatMap(d => d[2]).map(i => [by[i].lat, by[i].lon]) : []; };
+  const pad = () => wide() ? { top: 96, left: 60, bottom: 60, right: sel ? 440 : 130 } : { top: 136, left: 40, bottom: sel ? Math.max(48, innerHeight * .54 - (innerHeight - 54 - Math.min(innerHeight * .56, 470)) + 30) : 48, right: 100 };
+  const route = () => res.t?.trips ? GMap.route(st.trip) : [];
   const list = () => { const t = res.t, one = t?.trips ? `<select id="which" aria-label="Which trip">${Object.entries(ROUTES).map(([k, r]) => `<option value="${k}"${k == st.trip ? " selected" : ""}>${esc(r.n)}</option>`).join("")}</select>` : "";
     return `${t?.id == "trip" ? soon() : ""}<div class="an"><h1>${t?.id == "trip" ? esc(ROUTES[st.trip].n) : res.a}</h1>${t?.id == "trip" ? `<p>${res.a}</p>` : ""}${one || t?.near || t?.add || res.none ? `<div class="row">${one}${t?.id == "trip" ? a("#trip-" + st.trip, "Day by day", "btn b") : ""}${t?.near ? `<button type="button" class="btn" data-near>${T.here ? "Update my position" : "Use my position"}</button>` : ""}${t?.add ? `<button type="button" class="btn b" data-add aria-pressed="${adding}">${adding ? "Now tap the map" : "Add a pin"}</button>` : ""}${res.none ? `<button type="button" class="btn b" data-ask="${esc(t.q)}">See all ${t.n[1]}</button>` : ""}</div>` : ""}<p class="sub" id="exmsg" aria-live="polite">${t?.id == "mine" && !res.rows.length ? "Nothing saved yet. Tap a heart on any place." : ""}</p></div>
 <ol class="rows">${res.rows.map((r, i) => r.lat == null ? `<li><a class="rw" href="${esc(r.href)}"><i>${i + 1}</i><span><b>${esc(r.t)}</b><small>${esc(cut(r.sub))}</small></span><em>${r.kind}</em></a></li>` : `<li><button type="button" class="rw" data-r="${i}" aria-pressed="${r.k == sel}"><i>${i + 1}</i><span><b>${esc(r.t)}</b><small>${esc(cut(r.sub))}</small></span><em>${esc(r.r || (t ? "" : r.kind))}</em></button></li>`).join("")}</ol>
 ${t?.near && T.here ? `<div class="row ps">${["restaurants", "supermarket", "pharmacy", "ATM", "coffee", "bus terminal"].map(w => a(`https://www.google.com/maps/search/${enc(w)}/@${T.here.join(",")},15z`, w[0].toUpperCase() + w.slice(1), "btn b")).join("")}</div>` : ""}`; };
   const showCard = () => { const r = res.rows.find(r => r.k == sel), c = $("excard"); if (!c) return; c.hidden = !r; c.innerHTML = r ? card(r) : ""; if (r) { c.scrollTop = 0; Photos.fill(c); } };
   const tick = () => { document.querySelectorAll("#exlist [data-r]").forEach(b => b.setAttribute("aria-pressed", res.rows[+b.dataset.r].k == sel)); };
-  function choose(k, scroll) { sel = k; tick(); showCard(); map.pad = pad(); map.line(route()); map.select(k); if (scroll && k && wide()) document.querySelector('#exlist [aria-pressed="true"].rw')?.scrollIntoView({ block: "nearest" }); }
+  function choose(k, scroll) { sel = k; tick(); showCard(); map.pad = pad(); map.line(route()); map.select(k); if (k && !wide()) scrollTo({ top: 0, behavior: "smooth" }); if (scroll && k && wide()) document.querySelector('#exlist [aria-pressed="true"].rw')?.scrollIntoView({ block: "nearest" }); }
   function ask(keep) { if (!$("exlist")) return; res = answer(st.q); const old = sel; sel = keep && res.rows.some(r => r.k == old) ? old : wide() && st.q.trim() && res.rows[0]?.lat != null ? res.rows[0].k : ""; if (!keep) adding = false;
     $("exlist").innerHTML = list(); if (!keep) $("exlist").scrollTop = 0; showCard(); map.me(T.here); map.set(res.rows, { sel, line: route(), pad: pad(), fit: !keep || last != st.q }); last = st.q;
     $("asks").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.ask == (res.t && !res.none && res.t.q)));
-    const c = $("asks").querySelector("[aria-pressed=true]"); if (c) $("asks").scrollTo({ left: c.offsetLeft - $("asks").offsetLeft - 60 }); else $("asks").scrollTo({ left: 0 }); }
+    const c = $("asks").querySelector("[aria-pressed=true]"); if (c) $("asks").scrollTo({ left: c.offsetLeft - 60 }); else $("asks").scrollTo({ left: 0 }); }
 
   const view = () => `<div class="ex"><div id="exlist"></div><div class="exmap" id="exmap"></div><div id="excard" hidden aria-live="polite"></div></div>`;
   function mount() { const at = $("exmap"); if (!at) return; if (!box) { box = document.createElement("div"); box.className = "mapbox"; at.append(box);
@@ -105,6 +105,6 @@ ${t?.near && T.here ? `<div class="row ps">${["restaurants", "supermarket", "pha
   main.addEventListener("change", e => { if (e.target.id == "which") { st.trip = e.target.value; store.set("trip", st.trip); ask(); $("which")?.focus(); } });
 
   /* the map on a trip page */
-  let tm; const tripMap = r => { tm?.stop(); tm = null; const el = document.querySelector("[data-tmap]"); if (!el) return; tm = GMap.make(el, { page: true, onPick: q => location.hash = q.id }); const l = ROUTES[r].days.flatMap(d => d[2]); tm.set(stops(r), { line: l.map(i => [by[i].lat, by[i].lon]), pad: 44 }); };
+  let tm; const tripMap = r => { tm?.stop(); tm = null; const el = document.querySelector("[data-tmap]"); if (!el) return; tm = GMap.make(el, { page: true, onPick: q => location.hash = q.id }); tm.set(stops(r), { line: GMap.route(r), pad: { top: 40, left: 50, bottom: 50, right: 170 } }); };
   return { view, mount, ask, tripMap, rowOf: row, TOPICS };
 };

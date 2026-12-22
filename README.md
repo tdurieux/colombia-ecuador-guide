@@ -12,7 +12,7 @@ The site is public, and the itineraries show exact travel dates. `noindex` asks 
 
 ## Turn on Google Maps
 
-Without a key the site shows a drawn map with the same pins. For the real Google map:
+Without a key the site uses its own terrain map, with the same pins and routes. It has no streets. For the real Google map:
 
 1. Open https://console.cloud.google.com and create a project. Google asks for a payment card.
 2. In APIs & Services > Library, enable **Maps JavaScript API** (the big map) and **Maps Embed API** (the maps on each page, exact by name).
@@ -32,15 +32,16 @@ The key is visible to anyone who opens the site. That is normal for Google Maps,
 | `photos.js` | Which photo each page uses. Your own pictures go in `photos/` and `MY_PHOTOS` |
 | `config.js` | Your Google Maps key |
 | `explore.js` | The front page: the questions, their answers and the places they show (`TOPICS`) |
-| `gmap.js` | Google Maps, and the drawn map used without it |
+| `gmap.js` | Google Maps, and the terrain map used without it |
+| `basemap.js`, `map/` | Data of the terrain map: relief, sea, rivers, roads, towns and the route lines |
 | `travel.js` | Pin positions, self-guided walks, and the Today page |
 | `app.js`, `style.css` | How it works and looks |
-| `sw.js` | Offline copy. Add new files to its list, and raise the number in `guide-4` |
+| `sw.js` | Offline copy. Add new files to its list, and raise the number in `guide-5` |
 
 To try it on your computer: `python3 -m http.server`, then open http://localhost:8000.
 
 ## Services it uses
 
-Maps: Google Maps, with your key. No key needed for the rest. Forecast: [Open-Meteo](https://open-meteo.com/). Exchange rates: [ExchangeRate-API](https://www.exchangerate-api.com). Photos: Wikipedia. Outlines of the drawn map: Natural Earth.
+Maps: Google Maps, with your key. No key needed for the rest. Forecast: [Open-Meteo](https://open-meteo.com/). Exchange rates: [ExchangeRate-API](https://www.exchangerate-api.com). Photos: Wikipedia. Terrain map: [Natural Earth](https://www.naturalearthdata.com), public domain.
 
 Bookings, costs, notes and pins are stored only in the visitor's browser, never in this repository.
