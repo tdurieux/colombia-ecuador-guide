@@ -12,7 +12,11 @@ The site is public, and the itineraries show exact travel dates. `noindex` asks 
 
 ## Photos of the sights
 
-A sight shows the main photo of its Wikipedia article (`wiki` in `guides.js`). Without an article, the site takes the first Wikimedia Commons photo whose file name carries the name of the sight. A wrong one? Put your own in `photos/` and add a line to `MY_PHOTOS`: `"barichara/2"` is the third sight of Barichara.
+Every picture is a drawing until a photo loads. Restaurants and hotels keep their drawing: their photos belong to them, so the page links to them instead. A sight shows the main photo of its Wikipedia article (`wiki` in `guides.js`). Without an article, the site takes the first Wikimedia Commons photo whose file name carries the name of the sight. A wrong one? Put your own in `photos/` and add a line to `MY_PHOTOS`: `"barichara/2"` is the third sight of Barichara.
+
+## The planner
+
+Your changes stay in your browser. "Copy link" makes an address that holds your plan, for the others. To change the starting plan for everyone, edit `days.js`.
 
 ## Turn on Google Maps
 
@@ -31,10 +35,14 @@ The key is visible to anyone who opens the site. That is normal for Google Maps,
 
 | File | What is in it |
 | --- | --- |
-| `data.js` | Places, museums, restaurants, hotels, guides and the outline of each trip |
+| `data.js` | Places, museums, tour guides and the outline of each trip |
+| `days.js` | The trip, one line per day: the starting point of the planner |
+| `food.js` | Restaurants and hotels, with their kind, price, links and a star for a detour |
 | `trips.js` | Things to do, details of each day, checklist, packing list, phrases |
 | `guides.js` | The long guide of each place: story, sights, walks with heights, plan for each date, food, safety, sources |
-| `place.js` | How a place page looks: glance, sketch map, hike profiles, day timelines |
+| `place.js`, `dayplan.js` | How a place page looks, and the drawing of one day |
+| `planner.js`, `board.js` | The planner: the engine, and the page where you move days |
+| `icons.js`, `art.js`, `art/` | The icon set, the drawings by kind, and one drawing for each place |
 | `photos.js` | Which photo each page uses. Your own pictures go in `photos/` and `MY_PHOTOS` |
 | `alt.js` | Altitude of each place, the four climate bands and their colours, and the trip profile |
 | `config.js` | Your Google Maps key |
@@ -43,7 +51,7 @@ The key is visible to anyone who opens the site. That is normal for Google Maps,
 | `basemap.js`, `map/` | Data of the terrain map: relief, sea, rivers, roads, towns and the route lines |
 | `travel.js` | Pin positions, self-guided walks, and the Today page |
 | `app.js`, `style.css` | How it works and looks |
-| `sw.js` | Offline copy. Add new files to its list, and raise the number in `guide-7` |
+| `sw.js` | Offline copy. Add new files to its list, and raise the number in `guide-9` |
 
 To try it on your computer: `python3 -m http.server`, then open http://localhost:8000.
 

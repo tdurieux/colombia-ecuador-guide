@@ -28,7 +28,7 @@ const GMap = (() => {
       P.sort((a, b) => (b.r.k == m.sel) - (a.r.k == m.sel)); groups = [];
       P.forEach(p => { const g = groups.find(g => Math.hypot(g[0].x - p.x, g[0].y - p.y) < 27); g ? g.push(p) : groups.push([p]); });
       const taken = groups.map(([p]) => [p.x - 15, p.y - 15, p.x + 15, p.y + 15]);
-      const names = groups.map((g, i) => { const p = g[0], on = p.r.k == m.sel, t = p.r.from && !on ? "" : on || g.length == 1 ? p.r.t.replace(/ \(.*\)/, "") : `${p.r.t.replace(/ \(.*\)/, "")} +${g.length - 1}`; if (!t) return null;
+      const names = groups.map((g, i) => { const p = g[0], on = p.r.k == m.sel, t = p.r.from && !on ? "" : on || g.length == 1 ? (p.r.s || p.r.t.replace(/ \(.*\)/, "")) : `${(p.r.s || p.r.t.replace(/ \(.*\)/, ""))} +${g.length - 1}`; if (!t) return null;
         const w = width(t, "700 14px") + 6; for (const s of [1, -1]) { const b = s > 0 ? [p.x + 17, p.y - 10, p.x + 19 + w, p.y + 10] : [p.x - 19 - w, p.y - 10, p.x - 17, p.y + 10]; if (on && s > 0 || !taken.some((o, j) => j != i && hit(b, o))) { taken.push(b); return [t, s]; } } return null; });
       const had = box.contains(document.activeElement);
       box.innerHTML = groups.map((g, i) => { const p = g[0], on = p.r.k == m.sel, many = g.length > 1 && !on, l = names[i];
@@ -55,13 +55,16 @@ const GMap = (() => {
   }
 
   /* engine 2: our own atlas map. Data: basemap.js and the two pictures in map/ */
-  const X = lon => (lon - MAP.lon0) * MAP.k, Y = lat => (MAP.latT - lat) * MAP.k, U = { x0: X(-93), y0: Y(17), x1: X(-63), y1: Y(-8) }, O = { x0: X(-99.5), y0: Y(20.5), x1: X(-42.5), y1: Y(-12.5) };
+  const X = lon => (lon - MAP.lon0) * MAP.k, Y = lat => (MAP.latT - lat) * MAP.k, U = { x0: X(-93), y0: Y(17), x1: X(-63), y1: Y(-8) }, O = { x0: X(-99.5), y0: Y(20.5), x1: X(-42.5), y1: Y(-12.5) }, B = { x0: X(-98.5), y0: Y(20), x1: X(-46), y1: Y(-12) }; // U: detailed relief, O: the wider map, B: how far you can move
   const run = a => { const o = []; let x = 0, y = 0; for (let i = 0; i < a.length; i += 2) o.push([(x += a[i]) / 20, (y += a[i + 1]) / 20]); return o; };
   const path = (L, shut) => { const p = new Path2D; L.forEach(a => { run(a).forEach(([x, y], i) => i ? p.lineTo(x, y) : p.moveTo(x, y)); if (shut) p.closePath(); }); return p; };
   let shapes; const geo = () => { if (shapes) return shapes; const land = path(BASE.land, 1), focus = path(BASE.focus, 1), rest = new Path2D(land); rest.addPath(focus);
     return shapes = { land, focus, rest, lake: path(BASE.lake, 1), urban: path(BASE.urban, 1), border: path(BASE.border), adm: path(BASE.adm), river: BASE.river.map(r => path(r[1])), road: BASE.road.map(r => path(r[1])) }; };
   const pics = {}, waiting = new Set, img = n => { if (!pics[n]) { const i = pics[n] = new Image; i.onload = () => { i.ok = 1; clearTimeout(img.t); img.t = setTimeout(() => waiting.forEach(f => f()), Object.values(pics).every(p => p.ok) ? 0 : 400); }; i.src = `map/${n}.webp`; } return pics[n]; };
-  const legs = {}, route = r => legs[r] ||= (r == "all" ? [...BASE.route.four, ...BASE.route.two] : BASE.route[r] || []).map(([m, a, b, w]) => [m, a, b, run(w)]);
+  const legs = {}, plain = r => (BASE.route[r] || []).map(([m, a, b, w]) => [m, a, b, run(w)]);
+  // the whole trip: the known lines if the order is as planned, else a line for each hop (the road when we have it)
+  const spots = Object.fromEntries(PLACES.map(p => [p.id, p])), hop = (a, b) => { for (const k of ["four", "two", "trek"]) for (const l of BASE.route[k] || []) if (l[0] != "f" && (l[1] == a && l[2] == b || l[1] == b && l[2] == a)) return [l[0], a, b, run(l[3])]; const p = spots[a], q = spots[b], x0 = X(p.lon), y0 = Y(p.lat), x1 = X(q.lon), y1 = Y(q.lat), d = Math.hypot(x1 - x0, y1 - y0) || 1, cx = (x0 + x1) / 2 + (y1 - y0) / d * d * .14, cy = (y0 + y1) / 2 - (x1 - x0) / d * d * .14; return [d > 90 ? "f" : "b", a, b, [...Array(25)].map((_, i) => { const t = i / 24, u = 1 - t; return [u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1]; })]; };
+  const route = r => legs[r] ||= r != "all" ? plain(r) : typeof Plan == "undefined" || !Plan.changed() ? [...plain("four"), ...plain("two")].filter(l => !["san-andres", "zipaquira"].includes(l[2]) || (typeof Plan != "undefined" && Plan.days.some(d => d.p == l[2]))) : (() => { const L = [], seen = new Set; let a = ""; Plan.days.forEach(d => { for (const b of [d.p, d.h || d.p]) { if (a && b != a) { const k = [a, b].sort().join(); if (!seen.has(k)) { seen.add(k); L.push(hop(a, b)); } } a = b; } }); return L; })();
   const WORDS = [["C O L O M B I A", -72, 2.7, 15, 0], ["E C U A D O R", -77.35, -1.55, 13, 0], ["VENEZUELA", -67.6, 8.3, 13, 1], ["PERU", -75.2, -4.7, 13, 1], ["BRAZIL", -67.2, -2.2, 13, 1], ["PANAMA", -80.6, 8.55, 11, 1], ["Caribbean Sea", -77.6, 13.2, 16, 2], ["Pacific Ocean", -81.6, 3.4, 16, 2], ["Galápagos Islands", -90.4, .75, 12, 2], ["COSTA RICA", -84.1, 10.1, 11, 1]];
 
   function paint(c, W, H, s, tx, ty, o = {}) {
@@ -97,8 +100,8 @@ const GMap = (() => {
     const P = pins(m); m.el.innerHTML = `<div class="dm"><canvas aria-hidden="true"></canvas></div><div class="zm"><button type="button" data-z="1.7" aria-label="Zoom in">+</button><button type="button" data-z=".588" aria-label="Zoom out">−</button></div><div class="sb" aria-hidden="true"><i></i><span></span></div>`;
     const el = m.el.querySelector(".dm"), cv = el.querySelector("canvas"), c = cv.getContext("2d"), bar = m.el.querySelector(".sb"); el.append(P.box);
     let s = 1, tx = 0, ty = 0, r = null, boxes = [], late, raf = 0, L = []; const D = Math.min(2, window.devicePixelRatio || 1);
-    const size = () => [el.clientWidth || 1, el.clientHeight || 1], low = () => !m.opt.page && matchMedia("(max-width:1000px)").matches, slack = () => low() ? 150 : 0, side = () => low() ? Math.max(0, el.clientWidth - 420) * .7 : !m.opt.page && m.sel && el.clientWidth >= 440 && m.pad.right > 300 ? m.pad.right - 60 : 0, least = () => { const [W, H] = size(); return Math.max((W - side()) / (U.x1 - U.x0), (H - slack()) / (U.y1 - U.y0)) * 1.002; };
-    const hold = v => { const [W, H] = size(); v.s = Math.min(14, Math.max(least(), v.s)); v.tx = Math.min(-U.x0 * v.s, Math.max(W - side() - U.x1 * v.s, v.tx)); v.ty = Math.min(-U.y0 * v.s + slack(), Math.max(H - U.y1 * v.s, v.ty)); return v; };
+    const size = () => [el.clientWidth || 1, el.clientHeight || 1], low = () => !m.opt.page && matchMedia("(max-width:1000px)").matches, slack = () => low() ? 150 : 0, side = () => low() ? Math.max(0, el.clientWidth - 420) * .7 : !m.opt.page && m.sel && el.clientWidth >= 440 && m.pad.right > 300 ? m.pad.right - 60 : 0, least = () => { const [W, H] = size(); return Math.max((W - side()) / (B.x1 - B.x0), (H - slack()) / (B.y1 - B.y0)) * 1.002; };
+    const hold = v => { const [W, H] = size(); v.s = Math.min(14, Math.max(least(), v.s)); v.tx = Math.min(-B.x0 * v.s, Math.max(W - side() - B.x1 * v.s, v.tx)); v.ty = Math.min(-B.y0 * v.s + slack(), Math.max(H - B.y1 * v.s, v.ty)); return v; };
     const place = () => { if (r) { const k = s / r.s; cv.style.transform = `translate(${tx - (r.m + r.tx) * k}px,${ty - (r.m + r.ty) * k}px) scale(${k})`; } P.box.style.transform = `translate(${tx}px,${ty}px)`; };
     const pinsAt = () => { boxes = P.layout((lat, lon) => [X(lon) * s, Y(lat) * s]); };
     let up1 = false; const first = () => { up1 = true; Object.keys(wide).forEach(k => delete wide[k]); if (m.eng) { pinsAt(); draw(); } }; ["land", "sea", "wide"].forEach(img); const loaded = () => ["land", "sea", "wide"].every(n => pics[n].ok); up1 = loaded(); setTimeout(() => up1 || first(), 1200);
@@ -136,7 +139,7 @@ const GMap = (() => {
   /* a still map: the picture of a place until its photo loads */
   const seen = typeof IntersectionObserver == "undefined" ? null : new IntersectionObserver(L => L.forEach(e => { if (e.isIntersecting) { seen.unobserve(e.target); shot(e.target); } }), { rootMargin: "300px" });
   function shot(el) { if (!el.isConnected) return; const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return; const [lat, lon] = el.dataset.at.split(",").map(Number), z = +el.dataset.zoom || 3.4, D = Math.min(2, window.devicePixelRatio || 1), cv = document.createElement("canvas"), c = cv.getContext("2d"); cv.width = W * D; cv.height = H * D; el.querySelector("canvas")?.remove(); el.prepend(cv);
-    const go = () => { if (!el.isConnected) { waiting.delete(go); return; } const v = { s: Math.max(z, W / 1700), x: X(lon), y: Y(lat) }; v.tx = Math.min(-U.x0 * v.s, Math.max(W - U.x1 * v.s, W / 2 - v.x * v.s)); v.ty = Math.min(-U.y0 * v.s, Math.max(H - U.y1 * v.s, H / 2 - v.y * v.s)); const x = v.x * v.s + v.tx, y = v.y * v.s + v.ty; c.setTransform(D, 0, 0, D, 0, 0); paint(c, W, H, v.s, v.tx, v.ty, { small: 1, boxes: [[x - 14, y - 14, x + 14, y + 14]], skip: [el.dataset.name] });
+    const go = () => { if (!el.isConnected) { waiting.delete(go); return; } const v = { s: Math.max(z, W / 1700), x: X(lon), y: Y(lat) }; v.tx = Math.min(-B.x0 * v.s, Math.max(W - B.x1 * v.s, W / 2 - v.x * v.s)); v.ty = Math.min(-B.y0 * v.s, Math.max(H - B.y1 * v.s, H / 2 - v.y * v.s)); const x = v.x * v.s + v.tx, y = v.y * v.s + v.ty; c.setTransform(D, 0, 0, D, 0, 0); paint(c, W, H, v.s, v.tx, v.ty, { small: 1, boxes: [[x - 14, y - 14, x + 14, y + 14]], skip: [el.dataset.name] });
       c.beginPath(); c.arc(x, y, 9, 0, 7); c.fillStyle = "#fff"; c.shadowColor = "rgba(20,30,25,.45)"; c.shadowBlur = 6; c.shadowOffsetY = 1; c.fill(); c.shadowColor = "transparent"; c.beginPath(); c.arc(x, y, 6, 0, 7); c.fillStyle = "#141817"; c.fill(); if (land() && pics.sea?.ok) waiting.delete(go); };
     const land = () => pics.land?.ok; waiting.add(go); go(); }
   const stills = root => root.querySelectorAll("[data-at]:not([data-shot])").forEach(e => { e.dataset.shot = 1; seen ? seen.observe(e) : shot(e); });
@@ -162,5 +165,5 @@ const GMap = (() => {
   // Google's ready-made frame, found by name, so it shows the exact spot. Free of charge.
   const embed = (mode, p, title) => failed ? "" : `<iframe class="gf" title="${esc(title || "Google map")}" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps/embed/v1/${mode}?key=${KEY}&amp;${Object.entries(p).filter(e => e[1]).map(([k, v]) => k + "=" + enc(v)).join("&amp;")}"></iframe>`;
   const still = (lat, lon, name) => `<div class="still" role="img" aria-label="Where ${esc(name)} is" data-at="${lat},${lon}" data-zoom="2.6" data-name="${esc(name)}"></div>`;
-  return { make, embed, still, stills, route, get google() { return !failed; } };
+  return { make, embed, still, stills, route, reset: () => { delete legs.all; }, get google() { return !failed; } };
 })();

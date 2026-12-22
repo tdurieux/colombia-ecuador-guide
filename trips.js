@@ -17,12 +17,12 @@ const DO = [
 ["chicamocha-hike","Down into Chicamocha canyon","chicamocha","Hike",7,3,null,"Ask your hotel for a guide",1,"From Los Santos to the near-empty village of Jordán, 885 metres lower. Hot, with no shade. Sleep near Los Santos the night before.","Los Santos",""],
 ["chicamocha-park","Chicamocha park and cable car","chicamocha","Views",6,1,null,"Check at the gate",0,"Over the canyon and back by cable car, with viewpoints on the rim. Open Wednesday to Sunday and on public holidays.","Parque Nacional del Chicamocha","https://www.infobae.com/colombia/2025/11/05/canon-del-chicamocha-esto-es-lo-que-puedes-hacer-en-este-majestuoso-lugar-en-un-solo-dia/"],
 ["cartagena-walk","Old town and Getsemaní walk","cartagena","Culture",3,1,null,"See tour page",0,"The walled city and its liveliest quarter with a local guide.","Plaza de los Coches","https://www.getyourguide.com/en-au/colombia-l168994/black-history-culture-tours-tc2196/"],
-["san-felipe-visit","San Felipe fortress at opening","cartagena","Architecture",2,1,12,"about COP 40,000, check",0,"Tunnels and leaning walls before the heat.","Castillo de San Felipe","https://www.bootsnall.com/colombia/cartagena"],
+["san-felipe-visit","San Felipe fortress at opening","cartagena","Architecture",2,1,12,"COP 38,000",0,"Tunnels and leaning walls before the heat.","Castillo de San Felipe","https://www.bootsnall.com/colombia/cartagena"],
 ["palenque","San Basilio de Palenque","cartagena","Culture",6,1,null,"See tour page",1,"The first free Black town in the Americas: language, drums and healing plants.","Pick-up in Cartagena","https://www.getyourguide.com/en-au/colombia-l168994/black-history-culture-tours-tc2196/"],
 ["wall-sunset","Sunset on the walls","cartagena","Views",1,1,0,"Free",0,"Walk the bastions from Santo Domingo towards San Diego.","Baluarte de Santo Domingo",""],
 ["rosario-snorkel","Snorkel and mangroves","rosario","Sea",3,1,null,"Ask your hotel",0,"Early, before the day boats come. Then the glowing lagoon at night.","Isla Grande",""],
 ["lost-city","Lost City trek","ciudad-perdida","Hike",96,3,564,"COP 1,860,000, all included",1,"Four days, about 46 km, 1,200 steps. Guide compulsory.","Operator's office, Santa Marta, 8:00","https://puntagallinastours.com/en/tour/lost-city-trek-4-days"],
-["tayrona-walk","Tayrona to Cabo San Juan","tayrona","Hike",7,2,29,"COP 96,500",0,"Jungle, boulders and beaches. Swim at La Piscina; at Cabo San Juan only when the flags allow it.","El Zaino gate, before 7:00","https://parquetayrona.org/"],
+["tayrona-walk","Tayrona to Cabo San Juan","tayrona","Hike",7,2,25,"COP 81,000 in low season",0,"Jungle, boulders and beaches. Swim at La Piscina; at Cabo San Juan only when the flags allow it.","El Zaino gate, opens about 8:00","https://parquetayrona.org/"],
 ["taganga-walk","Taganga to Playa Grande","santa-marta","Sea",2,1,0,"Free",0,"A short cliff path to a beach. By day only, and back before sunset.","Taganga sea front",""],
 ["battle-of-flowers","Battle of the Flowers","barranquilla","Festival",6,1,null,"Grandstand seats vary",1,"Carnival's great parade, Saturday 6 February, from about 10:30.","Vía 40, Barranquilla","https://www.regioncaribe.org/post/carnaval-de-barranquilla-present%C3%B3-su-programaci%C3%B3n-oficial-para-el-2027"],
 ["gran-parada","Gran Parada de Tradición","barranquilla","Festival",6,1,null,"Grandstand seats vary",1,"Sunday's parade is the one for traditional dance.","Vía 40, Barranquilla","https://emisoraatlantico.com.co/local/carnaval/carnaval-de-barranquilla-2027-esta-es-la-programacion-oficial-de-la-fiesta/"],
@@ -113,8 +113,8 @@ const TODO = [
 ["ecuador","Decide on Ecuador: check roads and advice","2027-01-14","https://estadovias.ec/"],
 ["salmona","Book the Salmona tour for Friday 19 February","2027-01-31","#bogota"],
 ["checkmig","Fill in Check-Mig for Colombia, 72 hours to 1 hour before each arrival","2026-12-29","https://www.migracioncolombia.gov.co/"],
-["teyuna","Ask the trek operator in writing if the Lost City is open on 11–14 February","2027-01-20","#ciudad-perdida"],
-["trek","Decide on the Lost City trek","2027-02-08","#ciudad-perdida"]
+["teyuna","Book the Lost City, 11–14 February: fewer places a day since April 2026. Ask in writing if it is open","2026-12-29","#ciudad-perdida"],
+["trek","Last check on the Lost City: is the area calm?","2027-02-08","#ciudad-perdida"]
 ];
 const PACK = {
 "Papers":["Passport, and a photo of it on your phone","Yellow fever certificate","Insurance policy and emergency number","Proof of onward travel","Bank cards from two different banks, and some US dollars for Ecuador"],
@@ -141,9 +141,9 @@ const CHAPTERS = [
 ["Earth and canyon", 8, 4, "barichara"],
 ["Cartagena and the islands", 11, 4, "cartagena"],
 ["Quito and the volcanoes", 17, 2, "cotopaxi"],
-["Cuenca and the lakes", 21, 2, "cuenca"],
-["Carnival", 22, 2, "barranquilla"],
-["Sierra Nevada and Tayrona", 24, 2, "ciudad-perdida"],
-["Back to brick and clay", 26, 2, "villa-de-leyva"],
-["Amazon or islands", 28, 2, "leticia"]
+["Cuenca and the lakes", 28, 2, "cuenca"],
+["Carnival", 34, 2, "barranquilla"],
+["Sierra Nevada and Tayrona", 40, 2, "ciudad-perdida"],
+["Back to brick and clay", 48, 2, "villa-de-leyva"],
+["The Amazon", 53, 2, "leticia"]
 ];
