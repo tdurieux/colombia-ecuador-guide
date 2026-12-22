@@ -71,6 +71,7 @@ const ICONS = {
   star: '<path d="m12 3 2.600 5.800 6.200.7-4.600 4.300 1.300 6.200-5.500-3.200L6.500 20l1.300-6.200L3.200 9.500l6.200-.7Z"/>',
   money: '<path d="M3 6.500h18v11H3Z"/><circle cx="12" cy="12" r="2.600"/><path d="M6 9.500v5M18 9.500v5"/>',
   rain: '<path d="M7 14.500a4.500 4.500 0 1 1 .8-8.900 5.500 5.500 0 0 1 10.500 2A3.600 3.600 0 0 1 17.500 14.500ZM8.500 17.500l-1 3M12.500 17.500l-1 3M16.500 17.500l-1 3"/>',
+  next: '<path d="m14 5 6.500 7-6.500 7M20 12H3.500"/>', search: '<circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/>', full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', back: '<path d="M10 5 3.500 12l6.500 7M4 12h16.500"/>', close: '<path d="m6 6 12 12M18 6 6 18"/>', filter: '<path d="M3.500 6h17M7 12h10M10 18h4"/>',
   grip: '<path d="M9 5.500h.01M15 5.500h.01M9 12h.01M15 12h.01M9 18.500h.01M15 18.500h.01" stroke-width="3"/>',
   web: '<path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.700-5.700l-1.500 1.500M14 10a4 4 0 0 0-6-.4l-3 3A4 4 0 0 0 10.700 18.300l1.500-1.500"/>',
   pin: '<path d="M12 21.500S5 15 5 9.500a7 7 0 0 1 14 0C19 15 12 21.500 12 21.500Z"/><circle cx="12" cy="9.500" r="2.500"/>',
@@ -79,6 +80,11 @@ const ICONS = {
 };
 // other words for the same drawing
 Object.assign(ICONS, { architecture: ICONS.arch, building: ICONS.arch, food: ICONS.eat, taxi: ICONS.drive, see: ICONS.do, festival: ICONS.party, hotspring: ICONS.relax, viewpoint: ICONS.view, reef: ICONS.fish, village: ICONS.street, sea2: ICONS.sea, cafe: ICONS.coffee, mountain: ICONS.peak, views: ICONS.view, move: ICONS.fly, mine: ICONS.heart, mus: ICONS.museum });
+// links to other sites open in a new tab, so the guide stays where it was
+const ext = u => /^https?:/.test(u) ? ' target="_blank" rel="noopener"' : "";
+// the round mark of a place: what it is for, and its number in the list. The map pins and the lists use the same one
+const mark = (n, ic) => ic ? `<i>${ico(ic)}${n ? `<sup>${n}</sup>` : ""}</i>` : `<i>${n}</i>`;
+const CATS = { hike: "Hikes", architecture: "Architecture", sea: "Sea", nature: "Nature", culture: "Culture", food: "Food" };
 const ico = (n, c = "") => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ICONS.do}</svg>`;
 
 // what kind of picture and icon each thing gets

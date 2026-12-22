@@ -20,7 +20,7 @@ Your changes stay in your browser. "Copy link" makes an address that holds your 
 
 ## Turn on Google Maps
 
-Without a key the site uses its own terrain map, with the same pins and routes. It has no streets. For the real Google map:
+Without a key the site uses its own terrain map, with the same pins and routes. When you zoom in, streets come from OpenStreetMap (only on the live site and with signal; their rules allow light use, with the credit shown, and no saving for offline). To use another map server, add `const MAP_TILES = "https://…/{z}/{x}/{y}.png";` to `config.js`. For the real Google map:
 
 1. Open https://console.cloud.google.com and create a project. Google asks for a payment card.
 2. In APIs & Services > Library, enable **Maps JavaScript API** (the big map) and **Maps Embed API** (the maps on each page, exact by name).
@@ -47,7 +47,7 @@ The key is visible to anyone who opens the site. That is normal for Google Maps,
 | `alt.js` | Altitude of each place, the four climate bands and their colours, and the trip profile |
 | `config.js` | Your Google Maps key |
 | `explore.js` | The front page: the questions, their answers and the places they show (`TOPICS`) |
-| `gmap.js` | Google Maps, and the terrain map used without it |
+| `gmap.js` | Google Maps, and the terrain and street map used without it |
 | `basemap.js`, `map/` | Data of the terrain map: relief, sea, rivers, roads, towns and the route lines |
 | `travel.js` | Pin positions, self-guided walks, and the Today page |
 | `app.js`, `style.css` | How it works and looks |
@@ -57,6 +57,6 @@ To try it on your computer: `python3 -m http.server`, then open http://localhost
 
 ## Services it uses
 
-Maps: Google Maps, with your key. No key needed for the rest. Forecast: [Open-Meteo](https://open-meteo.com/). Exchange rates: [ExchangeRate-API](https://www.exchangerate-api.com). Photos: Wikipedia and Wikimedia Commons. Terrain map: [Natural Earth](https://www.naturalearthdata.com), public domain. Town altitudes: [GeoNames](https://www.geonames.org). Typeface: Archivo, in `fonts/`, under the Open Font License.
+Maps: Google Maps, with your key. No key needed for the rest. Forecast: [Open-Meteo](https://open-meteo.com/). Exchange rates: [ExchangeRate-API](https://www.exchangerate-api.com). Photos: Wikipedia and Wikimedia Commons. Streets: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Terrain map: [Natural Earth](https://www.naturalearthdata.com), public domain. Town altitudes: [GeoNames](https://www.geonames.org). Typeface: Archivo, in `fonts/`, under the Open Font License.
 
 Bookings, costs, notes and pins are stored only in the visitor's browser, never in this repository.
