@@ -10,6 +10,19 @@ A static travel site: trips, things to do, places, museums, food, hotels and pla
 
 The site is public, and the itineraries show exact travel dates. `noindex` asks search engines to skip it, but anyone with the link can read it.
 
+## Turn on Google Maps
+
+Without a key the site shows a drawn map with the same pins. For the real Google map:
+
+1. Open https://console.cloud.google.com and create a project. Google asks for a payment card.
+2. In APIs & Services > Library, enable **Maps JavaScript API** (the big map) and **Maps Embed API** (the maps on each page, exact by name).
+3. In Credentials, create an API key.
+4. Edit the key. Under application restrictions choose **Websites** and add `https://YOUR-NAME.github.io` (the address only, without the folder: browsers do not send the folder). Under API restrictions choose the two APIs above.
+5. In the quotas page of the Maps JavaScript API, lower the map loads per day, for example to 300. That stays inside the 10,000 free loads a month. A budget alert only warns you; a quota stops the use.
+6. Paste the key in `config.js`, commit and push.
+
+The key is visible to anyone who opens the site. That is normal for Google Maps, and the reason for steps 4 and 5.
+
 ## Change it
 
 | File | What is in it |
@@ -17,14 +30,17 @@ The site is public, and the itineraries show exact travel dates. `noindex` asks 
 | `data.js` | Places, museums, restaurants, hotels, guides and the outline of each trip |
 | `trips.js` | Things to do, details of each day, checklist, packing list, phrases |
 | `photos.js` | Which photo each page uses. Your own pictures go in `photos/` and `MY_PHOTOS` |
-| `travel.js` | Map pins, self-guided walks, and the On the road page |
+| `config.js` | Your Google Maps key |
+| `explore.js` | The front page: the questions, their answers and the places they show (`TOPICS`) |
+| `gmap.js` | Google Maps, and the drawn map used without it |
+| `travel.js` | Pin positions, self-guided walks, and the Today page |
 | `app.js`, `style.css` | How it works and looks |
-| `sw.js` | Offline copy. Add new files to its list, and raise the number in `guide-3` |
+| `sw.js` | Offline copy. Add new files to its list, and raise the number in `guide-4` |
 
 To try it on your computer: `python3 -m http.server`, then open http://localhost:8000.
 
 ## Services it uses
 
-No keys or accounts. Map tiles: [OpenStreetMap](https://operations.osmfoundation.org/policies/tiles/). Forecast: [Open-Meteo](https://open-meteo.com/). Exchange rates: [ExchangeRate-API](https://www.exchangerate-api.com). Photos: Wikipedia. Map library: Leaflet 1.9.4, included in `vendor/`.
+Maps: Google Maps, with your key. No key needed for the rest. Forecast: [Open-Meteo](https://open-meteo.com/). Exchange rates: [ExchangeRate-API](https://www.exchangerate-api.com). Photos: Wikipedia. Outlines of the drawn map: Natural Earth.
 
 Bookings, costs, notes and pins are stored only in the visitor's browser, never in this repository.

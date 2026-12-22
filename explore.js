@@ -1,0 +1,110 @@
+// The front page: ask a question on top, get a short answer, a list and a map of just those places.
+// To change a question, its answer or its places, edit TOPICS below.
+const Explore = x => {
+  const { $, esc, a, gm, full, by, doBy, st, saved, pic, sv, eff, hrs, nice, day, iso, spot, T, store, search, soon, book } = x, enc = encodeURIComponent;
+  const cut = (s, n = 66) => s.length > n ? s.slice(0, s.lastIndexOf(" ", n)) + "…" : s;
+
+  /* every pin or list line has the same shape */
+  const row = {
+    Place: (p, r = "") => ({ k: p.id, id: p.id, kind: "Place", t: p.n, sub: p.one, r, lat: p.lat, lon: p.lon, p: p.id, q: full(p), ph: p.id }),
+    Do: (d, r) => { const p = by[d[2]], c = spot(d[0]) || [p.lat, p.lon]; return { k: d[0], id: d[0], kind: "To do", t: d[1], sub: `${p.n}. ${d[9]}`, r: r ?? hrs(d[4]), lat: c[0], lon: c[1], p: d[2], q: d[10] + ", " + p.c, ph: d[0], eff: d[5], free: /free|donation/i.test(d[7]) }; },
+    Museum: m => { const c = spot(m.id); return { k: m.id, id: m.id, kind: "Museum", t: m.n, sub: `${by[m.p].n}. ${m.one}`, r: "", lat: c[0], lon: c[1], p: m.p, q: m.n + ", " + full(by[m.p]), ph: m.id, free: /free/i.test(m.fee) }; },
+    Eat: e => { const p = by[e[1]]; return { k: "eat:" + e[0], kind: "Restaurant", t: e[0], sub: `${p.n}. ${e[2]}`, r: "$".repeat(e[4]), lat: p.lat, lon: p.lon, p: p.id, q: e[0] + ", " + full(p), ph: p.id, e }; },
+    Stay: e => { const p = by[e[1]]; return { k: "stay:" + e[0], kind: "Hotel", t: e[0], sub: `${p.n}. ${e[2]}${e[4] ? ", " + e[4] : ""}`, r: "", lat: p.lat, lon: p.lon, p: p.id, q: e[0] + ", " + full(p), ph: p.id, e }; }
+  };
+  const P = ids => ids.map(i => by[i] ? row.Place(by[i]) : row.Do(doBy[i]));
+  const spanTxt = l => { const d = l.map(s => day(s)), f = (z, m) => z.getDate() + (m ? " " + z.toLocaleDateString("en-GB", { month: "short" }) : ""); const out = []; d.forEach((z, i) => { const o = out.at(-1); if (o && z - o[1] < 1e8) o[1] = z; else out.push([z, z]); });
+    return out.map(([s, e], i) => { const last = i == out.length - 1, same = s.getMonth() == e.getMonth(); return s - e ? f(s, !same) + "–" + f(e, last || !same) : f(s, last); }).join(", "); };
+  const stops = r => { const dates = {}; ROUTES[r].days.forEach((d, i) => { const [s, e] = DAY[r][i]; for (let z = day(s); iso(z) <= (e || s); z.setDate(z.getDate() + 1)) d[2].forEach(p => (dates[p] ||= []).push(iso(z))); });
+    return Object.keys(dates).sort((p, q) => dates[p][0] < dates[q][0] ? -1 : dates[p][0] > dates[q][0] ? 1 : 0).map(p => row.Place(by[p], spanTxt([...new Set(dates[p])]))); };
+  const legs = r => { let prev = r == "two" ? by.cartagena : null; const out = []; ROUTES[r].days.forEach((d, i) => { const to = by[DAY[r][i][2]]; if (!to) return; if (prev && to != prev && d[4]) out.push({ k: "leg" + i, kind: /plane|fly|flight/i.test(d[4]) ? "Flight" : "Journey", t: `${prev.n} to ${to.n}`, sub: d[4], r: spanTxt([DAY[r][i][0]]), lat: (prev.lat + to.lat) / 2, lon: (prev.lon + to.lon) / 2, p: to.id, q: full(to), ph: to.id, from: prev, to }); prev = to; }); return out; };
+  const near = () => T.here ? T.all().filter(i => i.kind != "Place").map(i => ({ ...i, km: T.km(T.here, [i.lat, i.lon]) })).sort((p, q) => p.km - q.km).slice(0, 15).map(i => ({ ...(i.kind == "Museum" ? row.Museum(MUSEUMS.find(m => m.id == i.id)) : i.kind == "To do" ? row.Do(doBy[i.id]) : own(i)), r: T.far(i.km) })) : [];
+  const own = i => ({ k: "mine:" + (i.pin || i.name), kind: "Mine", t: i.name, sub: i.sub, r: "", lat: i.lat, lon: i.lon, p: "", q: i.q, pin: i.pin });
+  const mine = () => [...T.all().filter(i => i.kind == "Mine").map(own), ...PLACES.filter(p => saved.has(p.id)).map(p => row.Place(p)), ...DO.filter(d => saved.has(d[0])).map(d => row.Do(d)), ...MUSEUMS.filter(m => saved.has(m.id)).map(row.Museum)];
+
+  /* q: the button. re: words that mean this question. a: the answer. n: what to call the results when you add a town, "easy" or "free" */
+  const TOPICS = [
+    { id: "trip", q: "Our trip", re: /^our trip$|\bitinerary\b/, a: () => ROUTES[st.trip].note, n: ["stop", "stops"], rows: () => stops(st.trip), line: 1, trips: 1 },
+    { id: "hike", q: "Where can we hike?", re: /\b(hik\w*|walks?|walking|trek\w*|trails?)\b/, a: () => "Start with Cocora: palms, river and swinging bridges in one morning.", n: ["hike", "hikes"], rows: () => DO.filter(d => d[3] == "Hike").map(d => row.Do(d)) },
+    { id: "arch", q: "What should an architect see?", re: /\b(architect\w*|buildings?|brutalis\w*)\b/, a: () => "Bogotá for brick, Barichara for earth, Cartagena for walls, Quito for gold and concrete.", n: ["place for an architect", "places for an architect"], rows: () => P(["bogota", "salmona-tour", "barichara", "earth-workshops", "medellin", "cartagena", "villa-de-leyva", "casa-terracota", "quito", "brutalist-quito", "cuenca"]) },
+    { id: "sea", q: "Where do we swim?", re: /\b(swim\w*|sea|beach\w*|snorkel\w*|islands?|caribbean)\b/, a: () => "The Caribbean, not the Pacific. The Rosario islands are easiest. In Tayrona, swim only at La Piscina and Cabo San Juan.", n: ["place to swim", "places to swim"], rows: () => P(["rosario", "rosario-snorkel", "tayrona", "tayrona-walk", "san-andres", "santa-marta"]) },
+    { id: "eat", q: "Where do we eat?", re: /\b(eat\w*|food|restaurants?|dinner|lunch|breakfast)\b/, a: () => "Book Celele in Cartagena first. The pin shows the town; the card opens the exact address.", n: ["place to eat", "places to eat"], rows: () => EAT.map(row.Eat) },
+    { id: "stay", q: "Where do we sleep?", re: /\b(sleep\w*|stay\w*|hotels?|hostels?|airbnb|rooms?)\b/, a: () => "Book Barichara first: 11 January is a public holiday. The pin shows the town.", n: ["place to sleep", "places to sleep"], rows: () => STAY.map(row.Stay) },
+    { id: "mus", q: "Which museums?", re: /\b(museums?|galler\w*|church\w*)\b/, a: () => "The Gold Museum in Bogotá, if you only have time for one. Check opening days before you go.", n: ["museum or church", "museums and churches"], rows: () => MUSEUMS.map(row.Museum) },
+    { id: "move", q: "Do we fly or drive?", re: /\b(fly|flights?|planes?|bus|buses|drive|driving|transport)\b/, a: () => `Fly between regions and drive inside them: ${FACTS[st.trip].flights} flights on this trip, and no night buses.`, n: ["journey", "journeys"], rows: () => legs(st.trip), trips: 1 },
+    { id: "do", q: "What can we do?", re: /\b(things to do|activit\w*|tours?|excursions?)\b/, a: () => "Forty-one hikes, tours, views and workshops. Add a town, or the word free, to narrow it down.".replace("Forty-one", DO.length), n: ["thing to do", "things to do"], rows: () => DO.map(d => row.Do(d)) },
+    { id: "safe", q: "Is it safe?", re: /\b(safe\w*|danger\w*|risk\w*|crime)\b/, a: () => `The main January stops are outside the UK's warning areas. Check these places before you go, and read the advice for ${a("https://www.gov.uk/foreign-travel-advice/colombia", "Colombia")} and ${a("https://www.gov.uk/foreign-travel-advice/ecuador", "Ecuador")}.`, n: ["place to check first", "places to check first"], rows: () => PLACES.filter(p => p.check).map(p => row.Place(p)) },
+    { id: "near", q: "What's near me?", re: /\bnear (me|us|here)\b|\bwhere (am|are) (i|we)\b/, a: () => T.here ? "The closest things in this guide. Distances are straight lines." : "Share your position to see what is close.", n: ["thing near you", "things near you"], rows: near, near: 1 },
+    { id: "mine", q: "Saved and our pins", re: /\b(saved|favou?rites?|our pins|my pins)\b/, a: () => "Everything you gave a heart, your bookings with a map link, and your own pins.", n: ["saved place", "saved places"], rows: mine, add: 1 }
+  ];
+  const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const STOP = new Set("a an and are at can do for from go good best nice in is it me my near of on or our see should some the there to we what where which with i us around visit find show places place things thing january february".split(" "));
+  const NAMES = PLACES.flatMap(p => norm(p.n.replace(/\(.*?\)/g, "")).split(/\/|,| and /).map(s => [s.replace(/\b(valle de|islas del|national park|canyon|carnival|salt cathedral|de indias|de cabal)\b/g, "").trim(), p])).filter(n => n[0].length > 3);
+
+  function answer(q) {
+    const n = " " + norm(q).replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim() + " ", key = n.trim();
+    const t = !key ? TOPICS[0] : TOPICS.find(t => norm(t.q).replace(/[^a-z0-9 ]+/g, " ").trim() == key) || TOPICS.find(t => t.re.test(key));
+    if (!t) { const r = search(q); return { rows: r, a: r.length ? `${r.length} ${r.length == 1 ? "result" : "results"} for “${esc(q.trim())}”` : `Nothing here for “${esc(q.trim())}”. Try a town, a dish, or a word like “lake”.` }; }
+    let rows = t.rows(), left = n; const whole = !key || norm(t.q).replace(/[^a-z0-9 ]+/g, " ").trim() == key; if (whole) return { t, rows, a: t.a() };
+    const at = NAMES.filter(([w]) => n.includes(" " + w + " ")).map(([w, p]) => (left = left.replace(w, " "), p)), c = ["Colombia", "Ecuador"].filter(c => n.includes(c.toLowerCase())), say = [];
+    if (at.length) rows = rows.filter(r => at.some(p => p.id == r.p)); else if (c.length == 1) rows = rows.filter(r => r.p && by[r.p].c == c[0]);
+    const easy = /\beasy\b/.test(n) && rows.some(r => r.eff), free = /\bfree\b/.test(n); if (easy) rows = rows.filter(r => r.eff == 1); if (free) rows = rows.filter(r => r.free);
+    const w = left.replace(new RegExp(t.re.source, "g"), " ").split(" ").filter(w => w.length > 2 && !STOP.has(w) && !/^(easy|free|colombia|ecuador)$/.test(w)), f = w.length ? rows.filter(r => w.every(v => norm(r.t + " " + r.sub).includes(v))) : []; if (f.length) rows = f;
+    const place = at.length ? [...new Set(at.map(p => p.n))].join(" and ") : c.length == 1 ? c[0] : "", ad = [easy && "easy", free && "free"].filter(Boolean).join(", ");
+    if (!place && !ad && !f.length) return { t, rows, a: t.a() };
+    return { t, rows, a: `${rows.length || "No"} ${ad ? ad + " " : ""}${t.n[rows.length == 1 ? 0 : 1]}${place ? " in " + esc(place) : ""}${rows.length ? "." : " in this guide."}`, none: !rows.length };
+  }
+
+  /* the card of the chosen place */
+  const dl = l => `<dl>${l.filter(r => r[1]).map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join("")}</dl>`;
+  const go = (r, mode) => `https://www.google.com/maps/dir/?api=1${r.from ? "&origin=" + enc(full(r.from)) : ""}&destination=${enc(r.q)}${mode ? "&travelmode=" + mode : ""}`;
+  function card(r) {
+    const p = by[r.p], d = r.kind == "To do" && doBy[r.id], m = r.kind == "Museum" && MUSEUMS.find(m => m.id == r.id), L = [], E = p ? EAT.filter(e => e[1] == p.id).slice(0, 2).map(e => esc(e[0])).join(", ") : "", S = p && STAY.find(e => e[1] == p.id); let one = r.sub, tip = "", btn = "";
+    if (r.kind == "Place") { L.push(["When", esc(p.when)], ["Arrive", esc(p.how)], ["Do first", esc(p.todo[0])], ["Eat", E], ["Sleep", S && esc(S[0])]); tip = p.tip; }
+    if (d) { one = d[9]; L.push(["Where", a("#" + p.id, esc(p.n))], ["Time", hrs(d[4])], ["Effort", eff(d[5])], ["Price", esc(d[7])], ["Start", esc(d[10])]); tip = d[8] ? "Book this one ahead." : ""; }
+    if (m) { one = m.one; L.push(["City", a("#" + p.id, esc(p.n))], ["Open", esc(m.open)], ["Entry", esc(m.fee)], ["Time", esc(m.time)]); }
+    if (r.kind == "Restaurant") { one = r.e[2]; L.push(["City", a("#" + p.id, esc(p.n))], ["Price", r.r]); tip = r.e[3]; }
+    if (r.kind == "Hotel") { one = r.e[3]; L.push(["City", a("#" + p.id, esc(p.n))], ["Type", esc(r.e[2])], ["Price", esc(r.e[4])]); }
+    if (r.from) { L.push(["Date", r.r]); }
+    if (r.kind == "Mine") btn = r.pin ? `<button type="button" class="btn b" data-unpin="${esc(r.pin)}">Remove pin</button>` : a("#now", "Bookings", "btn b");
+    else btn = r.id ? a("#" + r.id, "Read guide", "btn b") : r.e ? a(gm(r.q), "Google Maps", "btn b") : a("#" + r.p, "Read guide", "btn b");
+    return `<button type="button" class="x" data-shut aria-label="Close">×</button>${r.ph ? pic(r.ph, p.art, `data-fb="${r.p}"`) : ""}<div class="cb"><div class="ch"><h2>${esc(r.t)}</h2>${r.id ? sv(r.id, r.t) : ""}</div><p>${esc(one)}</p>${dl(L)}${r.kind == "Hotel" ? book(p) : ""}${tip ? `<p class="tip">${esc(tip)}</p>` : ""}<div class="row two2">${a(go(r), "Directions", "btn")}${btn}</div></div>`;
+  }
+
+  /* the page */
+  let map, box, res = { rows: [] }, sel = "", adding = false, last = "";
+  const wide = () => matchMedia("(min-width:861px)").matches;
+  const pad = () => wide() ? { top: 76, left: 56, bottom: 56, right: sel ? 400 : 56 } : { top: 34, left: 34, bottom: 34, right: 34 };
+  const route = () => { const s = res.rows.find(r => r.k == sel); return s?.from ? [[s.from.lat, s.from.lon], [s.to.lat, s.to.lon]] : res.t?.line ? ROUTES[st.trip].days.flatMap(d => d[2]).map(i => [by[i].lat, by[i].lon]) : []; };
+  const list = () => { const t = res.t, one = t?.trips ? `<select id="which" aria-label="Which trip">${Object.entries(ROUTES).map(([k, r]) => `<option value="${k}"${k == st.trip ? " selected" : ""}>${esc(r.n)}</option>`).join("")}</select>` : "";
+    return `${t?.id == "trip" ? soon() : ""}<div class="an"><h1>${t?.id == "trip" ? esc(ROUTES[st.trip].n) : res.a}</h1>${t?.id == "trip" ? `<p>${res.a}</p>` : ""}${one || t?.near || t?.add || res.none ? `<div class="row">${one}${t?.id == "trip" ? a("#trip-" + st.trip, "Day by day", "btn b") : ""}${t?.near ? `<button type="button" class="btn" data-near>${T.here ? "Update my position" : "Use my position"}</button>` : ""}${t?.add ? `<button type="button" class="btn b" data-add aria-pressed="${adding}">${adding ? "Now tap the map" : "Add a pin"}</button>` : ""}${res.none ? `<button type="button" class="btn b" data-ask="${esc(t.q)}">See all ${t.n[1]}</button>` : ""}</div>` : ""}<p class="sub" id="exmsg" aria-live="polite">${t?.id == "mine" && !res.rows.length ? "Nothing saved yet. Tap a heart on any place." : ""}</p></div>
+<ol class="rows">${res.rows.map((r, i) => r.lat == null ? `<li><a class="rw" href="${esc(r.href)}"><i>${i + 1}</i><span><b>${esc(r.t)}</b><small>${esc(cut(r.sub))}</small></span><em>${r.kind}</em></a></li>` : `<li><button type="button" class="rw" data-r="${i}" aria-pressed="${r.k == sel}"><i>${i + 1}</i><span><b>${esc(r.t)}</b><small>${esc(cut(r.sub))}</small></span><em>${esc(r.r || (t ? "" : r.kind))}</em></button></li>`).join("")}</ol>
+${t?.near && T.here ? `<div class="row ps">${["restaurants", "supermarket", "pharmacy", "ATM", "coffee", "bus terminal"].map(w => a(`https://www.google.com/maps/search/${enc(w)}/@${T.here.join(",")},15z`, w[0].toUpperCase() + w.slice(1), "btn b")).join("")}</div>` : ""}`; };
+  const showCard = () => { const r = res.rows.find(r => r.k == sel), c = $("excard"); if (!c) return; c.hidden = !r; c.innerHTML = r ? card(r) : ""; if (r) { c.scrollTop = 0; Photos.fill(c); } };
+  const tick = () => { document.querySelectorAll("#exlist [data-r]").forEach(b => b.setAttribute("aria-pressed", res.rows[+b.dataset.r].k == sel)); };
+  function choose(k, scroll) { sel = k; tick(); showCard(); map.pad = pad(); map.line(route()); map.select(k); if (scroll && k && wide()) document.querySelector('#exlist [aria-pressed="true"].rw')?.scrollIntoView({ block: "nearest" }); }
+  function ask(keep) { if (!$("exlist")) return; res = answer(st.q); const old = sel; sel = keep && res.rows.some(r => r.k == old) ? old : wide() && st.q.trim() && res.rows[0]?.lat != null ? res.rows[0].k : ""; if (!keep) adding = false;
+    $("exlist").innerHTML = list(); if (!keep) $("exlist").scrollTop = 0; showCard(); map.me(T.here); map.set(res.rows, { sel, line: route(), pad: pad(), fit: !keep || last != st.q }); last = st.q;
+    $("asks").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.ask == (res.t && !res.none && res.t.q)));
+    const c = $("asks").querySelector("[aria-pressed=true]"); if (c) $("asks").scrollTo({ left: c.offsetLeft - $("asks").offsetLeft - 60 }); else $("asks").scrollTo({ left: 0 }); }
+
+  const view = () => `<div class="ex"><div id="exlist"></div><div class="exmap" id="exmap"></div><div id="excard" hidden aria-live="polite"></div></div>`;
+  function mount() { const at = $("exmap"); if (!at) return; if (!box) { box = document.createElement("div"); box.className = "mapbox"; at.append(box);
+      map = GMap.make(box, { onPick: r => r.lat != null && choose(r.k, 1), onEngine: g => box.dataset.g = g ? 1 : "", onClick: (lat, lon) => adding && name(+lat.toFixed(5), +lon.toFixed(5)) }); } else at.append(box); ask(1); }
+  function name(lat, lon) { const d = document.createElement("dialog"); d.className = "nm"; d.innerHTML = `<form method="dialog"><label for="pinname">Name this pin</label><input id="pinname" required maxlength="60" autocomplete="off"><div class="row"><button class="btn" value="ok">Add pin</button><button class="btn b" value="" formnovalidate>Cancel</button></div></form>`;
+    d.onclose = () => { const n = d.querySelector("input").value.trim(); if (d.returnValue == "ok" && n) { T.addPin(n, lat, lon); adding = false; ask(1); } d.remove(); }; document.body.append(d); d.showModal(); }
+
+  $("asks").innerHTML = TOPICS.map(t => `<button type="button" data-ask="${esc(t.q)}" aria-pressed="false">${esc(t.q)}</button>`).join("");
+  const main = $("main");
+  main.addEventListener("click", e => { const b = e.target.closest("button"); if (!b || !main.querySelector(".ex")) return; const d = b.dataset;
+    if (d.r) choose(sel == res.rows[+d.r].k && !wide() ? "" : res.rows[+d.r].k);
+    else if ("shut" in d) choose("");
+    else if ("add" in d) { adding = !adding; b.textContent = adding ? "Now tap the map" : "Add a pin"; b.setAttribute("aria-pressed", adding); }
+    else if (d.unpin) { T.unpin(d.unpin); sel = ""; ask(1); }
+    else if ("near" in d) { b.textContent = "Looking…"; T.locate().then(() => { ask(); map.me(T.here); }, m => { $("exmsg").textContent = m; b.textContent = "Use my position"; }); } });
+  main.addEventListener("change", e => { if (e.target.id == "which") { st.trip = e.target.value; store.set("trip", st.trip); ask(); $("which")?.focus(); } });
+
+  /* the map on a trip page */
+  let tm; const tripMap = r => { tm?.stop(); tm = null; const el = document.querySelector("[data-tmap]"); if (!el) return; tm = GMap.make(el, { page: true, onPick: q => location.hash = q.id }); const l = ROUTES[r].days.flatMap(d => d[2]); tm.set(stops(r), { line: l.map(i => [by[i].lat, by[i].lon]), pad: 44 }); };
+  return { view, mount, ask, tripMap, rowOf: row, TOPICS };
+};
