@@ -14,7 +14,7 @@ const GMap = (() => {
   }).catch(e => { lib = 0; throw e; });
 
   /* numbered pins with names. Pins that would overlap become one, marked “+2” */
-  const ruler = document.createElement("canvas").getContext("2d"), FONT = 'Figtree,"Segoe UI",sans-serif', wide = {};
+  const ruler = document.createElement("canvas").getContext("2d"), FONT = 'Archivo,"Segoe UI",sans-serif', wide = {};
   const width = (t, f) => wide[f + t] ||= (ruler.font = f + " " + FONT, ruler.measureText(t).width);
   const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
   function pins(m) {
@@ -32,7 +32,7 @@ const GMap = (() => {
         const w = width(t, "700 14px") + 6; for (const s of [1, -1]) { const b = s > 0 ? [p.x + 17, p.y - 10, p.x + 19 + w, p.y + 10] : [p.x - 19 - w, p.y - 10, p.x - 17, p.y + 10]; if (on && s > 0 || !taken.some((o, j) => j != i && hit(b, o))) { taken.push(b); return [t, s]; } } return null; });
       const had = box.contains(document.activeElement);
       box.innerHTML = groups.map((g, i) => { const p = g[0], on = p.r.k == m.sel, many = g.length > 1 && !on, l = names[i];
-        return `<button type="button" data-g="${i}" class="pn${on ? " on" : many ? " many" : ""}${l && l[1] < 0 ? " lf" : ""}" style="left:${p.x.toFixed(1)}px;top:${p.y.toFixed(1)}px" aria-label="${esc(many ? g.length + " places here: " + g.map(q => q.r.t).join(", ") : p.r.t)}" title="${esc(g.map(q => q.r.t).join(", "))}"><i>${p.n}</i>${l ? `<span>${esc(l[0])}</span>` : ""}</button>`; }).join("") + (m.here ? (() => { const [x, y] = proj(...m.here); return `<i class="me" style="left:${x}px;top:${y}px" title="You are here"></i>`; })() : "");
+        return `<button type="button" data-g="${i}" class="pn z-${p.r.z || "none"}${on ? " on" : many ? " many" : ""}${l && l[1] < 0 ? " lf" : ""}" style="left:${p.x.toFixed(1)}px;top:${p.y.toFixed(1)}px" aria-label="${esc(`${p.n} ${l ? l[0] : p.r.t}${g.length > 1 ? ", with " + g.slice(1).map(q => q.r.t).join(", ") : ""}`)}" title="${esc(g.map(q => q.r.t).join(", "))}"><i>${p.n}</i> ${l ? `<span>${esc(l[0])}</span>` : ""}</button>`; }).join("") + (m.here ? (() => { const [x, y] = proj(...m.here); return `<i class="me" style="left:${x}px;top:${y}px" title="You are here"></i>`; })() : "");
       if (had) box.querySelector(".on")?.focus({ preventScroll: true });
       return taken;
     };
@@ -47,11 +47,11 @@ const GMap = (() => {
     ov.draw = () => { const pr = ov.getProjection(); if (pr) P.layout((lat, lng) => { const q = pr.fromLatLngToDivPixel(new G.LatLng(lat, lng)); return [q.x, q.y]; }); };
     ov.onRemove = () => P.box.remove(); ov.setMap(map);
     map.addListener("click", e => m.opt.onClick?.(e.latLng.lat(), e.latLng.lng()));
-    const fit = (pts, pad) => { const b = new G.LatLngBounds; pts.forEach(([lat, lng]) => b.extend({ lat, lng })); const la = pts.map(p => p[0]), lo = pts.map(p => p[1]);
-      if (Math.max(...la) - Math.min(...la) < .02 && Math.max(...lo) - Math.min(...lo) < .02) { map.setCenter(b.getCenter()); map.setZoom(13); } else map.fitBounds(b, pad); };
+    const fit = (pts, pad, now, far) => { const b = new G.LatLngBounds; pts.forEach(([lat, lng]) => b.extend({ lat, lng })); const la = pts.map(p => p[0]), lo = pts.map(p => p[1]);
+      if (Math.max(...la) - Math.min(...la) < .02 && Math.max(...lo) - Math.min(...lo) < .02) { map.setCenter(b.getCenter()); map.setZoom(far ? 9 : 13); } else map.fitBounds(b, pad); };
     return { google: true, layout: () => ov.draw(), fit, pan: (lat, lng) => { const b = map.getBounds?.(); if (!b || !b.contains({ lat, lng })) map.panTo({ lat, lng }); }, closer: pts => { if (map.getZoom() > 18) return false; fit(pts, 90); return true; },
-      line: legs => { line.forEach(l => l.setMap(null)); const sym = (path, w, scale) => ({ path, strokeColor: "#0f5c3c", strokeOpacity: 1, strokeWeight: w, scale });
-        line = legs.flatMap(([k, , , w]) => { const path = w.map(([x, y]) => ({ lat: MAP.latT - y / MAP.k, lng: MAP.lon0 + x / MAP.k })), o = { map, path, clickable: false }; return k == "r" ? [new G.Polyline({ ...o, strokeColor: "#fff", strokeWeight: 7, strokeOpacity: .9 }), new G.Polyline({ ...o, strokeColor: "#0f5c3c", strokeWeight: 4 })] : [new G.Polyline({ ...o, strokeOpacity: 0, icons: [{ icon: sym("M 0,-1 0,1", 2.5, k == "f" ? 3 : 1), offset: "0", repeat: k == "f" ? "12px" : "8px" }] })]; }); }, stop() { ov.setMap(null); line.forEach(l => l.setMap(null)); } };
+      line: legs => { line.forEach(l => l.setMap(null)); const sym = (path, w, scale) => ({ path, strokeColor: "#17211c", strokeOpacity: 1, strokeWeight: w, scale });
+        line = legs.flatMap(([k, , , w]) => { const path = w.map(([x, y]) => ({ lat: MAP.latT - y / MAP.k, lng: MAP.lon0 + x / MAP.k })), o = { map, path, clickable: false }; return k == "r" ? [new G.Polyline({ ...o, strokeColor: "#fff", strokeWeight: 7, strokeOpacity: .9 }), new G.Polyline({ ...o, strokeColor: "#17211c", strokeWeight: 4 })] : [new G.Polyline({ ...o, strokeOpacity: 0, icons: [{ icon: sym("M 0,-1 0,1", 2.5, k == "f" ? 3 : 1), offset: "0", repeat: k == "f" ? "12px" : "8px" }] })]; }); }, stop() { ov.setMap(null); line.forEach(l => l.setMap(null)); } };
   }
 
   /* engine 2: our own atlas map. Data: basemap.js and the two pictures in map/ */
@@ -60,7 +60,7 @@ const GMap = (() => {
   const path = (L, shut) => { const p = new Path2D; L.forEach(a => { run(a).forEach(([x, y], i) => i ? p.lineTo(x, y) : p.moveTo(x, y)); if (shut) p.closePath(); }); return p; };
   let shapes; const geo = () => { if (shapes) return shapes; const land = path(BASE.land, 1), focus = path(BASE.focus, 1), rest = new Path2D(land); rest.addPath(focus);
     return shapes = { land, focus, rest, lake: path(BASE.lake, 1), urban: path(BASE.urban, 1), border: path(BASE.border), adm: path(BASE.adm), river: BASE.river.map(r => path(r[1])), road: BASE.road.map(r => path(r[1])) }; };
-  const pics = {}, waiting = new Set, img = n => { if (!pics[n]) { const i = pics[n] = new Image; i.onload = () => { i.ok = 1; waiting.forEach(f => f()); }; i.src = `map/${n}.webp`; } return pics[n]; };
+  const pics = {}, waiting = new Set, img = n => { if (!pics[n]) { const i = pics[n] = new Image; i.onload = () => { i.ok = 1; clearTimeout(img.t); img.t = setTimeout(() => waiting.forEach(f => f()), Object.values(pics).every(p => p.ok) ? 0 : 400); }; i.src = `map/${n}.webp`; } return pics[n]; };
   const legs = {}, route = r => legs[r] ||= (BASE.route[r] || []).map(([m, a, b, w]) => [m, a, b, run(w)]);
   const WORDS = [["C O L O M B I A", -72, 2.7, 15, 0], ["E C U A D O R", -77.35, -1.55, 13, 0], ["VENEZUELA", -67.6, 8.3, 13, 1], ["PERU", -75.2, -4.7, 13, 1], ["BRAZIL", -67.2, -2.2, 13, 1], ["PANAMA", -80.6, 8.55, 11, 1], ["Caribbean Sea", -77.6, 13.2, 16, 2], ["Pacific Ocean", -81.6, 3.4, 16, 2], ["Galápagos Islands", -90.4, .75, 12, 2], ["COSTA RICA", -84.1, 10.1, 11, 1]];
 
@@ -79,7 +79,7 @@ const GMap = (() => {
     if (s > 1.5) { c.setLineDash([3 * px, 3 * px]); c.strokeStyle = "rgba(90,84,74,.38)"; c.lineWidth = .8 * px; c.stroke(G.adm); c.setLineDash([]); }
     [[2, 1.9, "#fff", "#cfc4b2", 2.2, 1.1], [1, 1, "#fff", "#c9ae86", 2.8, 1.5], [0, -.4, "#fff", "#c98f45", 3.4, 1.8]].forEach(([i, from, a, b, w, v]) => { if (z < from) return; const f = Math.min(1.5, .72 + Math.max(0, z) * .16); c.strokeStyle = a; c.globalAlpha = .85; c.lineWidth = w * f * px; c.stroke(G.road[i]); c.globalAlpha = 1; c.strokeStyle = b; c.lineWidth = v * f * px; c.stroke(G.road[i]); });
     c.strokeStyle = "rgba(94,72,96,.16)"; c.lineWidth = 6 * px; c.stroke(G.border); c.strokeStyle = "#7c6a7e"; c.lineWidth = 1.3 * px; c.setLineDash([7 * px, 3 * px, 1.5 * px, 3 * px]); c.stroke(G.border); c.setLineDash([]);
-    (o.legs || []).forEach(([m, , , w]) => { const p = new Path2D; w.forEach(([x, y], i) => i ? p.lineTo(x, y) : p.moveTo(x, y)); c.strokeStyle = "rgba(255,255,255,.92)"; c.lineWidth = (m == "r" ? 7 : 5) * px; c.stroke(p); c.strokeStyle = "#0f5c3c"; c.lineWidth = (m == "r" ? 3.6 : 2.4) * px; c.setLineDash(m == "f" ? [8 * px, 6 * px] : m == "b" ? [.1, 6 * px] : []); c.stroke(p); c.setLineDash([]); });
+    (o.legs || []).forEach(([m, , , w]) => { const p = new Path2D; w.forEach(([x, y], i) => i ? p.lineTo(x, y) : p.moveTo(x, y)); c.strokeStyle = "rgba(255,255,255,.92)"; c.lineWidth = (m == "r" ? 7 : 5) * px; c.stroke(p); c.strokeStyle = "#17211c"; c.lineWidth = (m == "r" ? 3.6 : 2.4) * px; c.setLineDash(m == "f" ? [8 * px, 6 * px] : m == "b" ? [.1, 6 * px] : []); c.stroke(p); c.setLineDash([]); });
     c.restore();
     /* names */
     const used = (o.boxes || []).slice(), free = b => !used.some(u => hit(u, b)) && used.push(b);
@@ -101,7 +101,8 @@ const GMap = (() => {
     const hold = v => { const [W, H] = size(); v.s = Math.min(14, Math.max(least(), v.s)); v.tx = Math.min(-U.x0 * v.s, Math.max(W - side() - U.x1 * v.s, v.tx)); v.ty = Math.min(-U.y0 * v.s + slack(), Math.max(H - U.y1 * v.s, v.ty)); return v; };
     const place = () => { if (r) { const k = s / r.s; cv.style.transform = `translate(${tx - (r.m + r.tx) * k}px,${ty - (r.m + r.ty) * k}px) scale(${k})`; } P.box.style.transform = `translate(${tx}px,${ty}px)`; };
     const pinsAt = () => { boxes = P.layout((lat, lon) => [X(lon) * s, Y(lat) * s]); };
-    const draw = () => { clearTimeout(late); const [W, H] = size(), M = Math.round(Math.min(W, H) * .3), w = W + 2 * M, h = H + 2 * M; if (cv.width != Math.round(w * D) || cv.height != Math.round(h * D)) { cv.width = Math.round(w * D); cv.height = Math.round(h * D); cv.style.width = w + "px"; cv.style.height = h + "px"; }
+    let up1 = false; const first = () => { up1 = true; Object.keys(wide).forEach(k => delete wide[k]); if (m.eng) { pinsAt(); draw(); } }; ["land", "sea", "wide"].forEach(img); const loaded = () => ["land", "sea", "wide"].every(n => pics[n].ok); up1 = loaded(); setTimeout(() => up1 || first(), 1200);
+    const draw = () => { clearTimeout(late); if (!up1) { r = { s, tx, ty, m: 0 }; place(); return; } const [W, H] = size(), M = Math.round(Math.min(W, H) * .3), w = W + 2 * M, h = H + 2 * M; if (cv.width != Math.round(w * D) || cv.height != Math.round(h * D)) { cv.width = Math.round(w * D); cv.height = Math.round(h * D); cv.style.width = w + "px"; cv.style.height = h + "px"; }
       r = { s, tx, ty, m: M }; c.setTransform(D, 0, 0, D, 0, 0); paint(c, w, h, s, tx + M, ty + M, { legs: L, boxes: boxes.map(b => [b[0] + tx + M, b[1] + ty + M, b[2] + tx + M, b[3] + ty + M]), skip: m.rows.map(q => q.t) }); place();
       const km = 111.3 / MAP.k / s, step = [1, 2, 5, 10, 20, 50, 100, 200, 500].filter(v => v / km < 110).at(-1) || 1; bar.firstChild.style.width = step / km + "px"; bar.lastChild.textContent = step + " km"; };
     let drew = 0; const bare = () => { const [W, H] = size(), k = s / r.s, x = tx - (r.m + r.tx) * k, y = ty - (r.m + r.ty) * k; return x > 0 || y > 0 || x + (W + 2 * r.m) * k < W || y + (H + 2 * r.m) * k < H || k > 2.2; };
@@ -114,8 +115,8 @@ const GMap = (() => {
     const about = (f, x, y) => { const n = Math.min(14, Math.max(least(), s * f)); f = n / s; return { s: n, tx: x - (x - tx) * f, ty: y - (y - ty) * f }; };
     const zoom = (f, x, y) => { cancelAnimationFrame(raf); const v = hold(about(f, x, y)); s = v.s; tx = v.tx; ty = v.ty; pinsAt(); place(); if (bare()) draw(); else soonDraw(); };
     const shift = (dx, dy) => { const v = hold({ s, tx: tx + dx, ty: ty + dy }); tx = v.tx; ty = v.ty; place(); if (r && Math.max(Math.abs(tx - r.tx), Math.abs(ty - r.ty)) > r.m * .85) draw(); };
-    const view = (pts, pad = 40) => { const p = typeof pad == "number" ? { top: pad, right: pad, bottom: pad, left: pad } : pad, [W, H] = size(), xs = pts.map(q => X(q[1])), ys = pts.map(q => Y(q[0])), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), w = Math.max(60, W - p.left - p.right), h = Math.max(60, H - p.top - p.bottom);
-      const n = x1 - x0 < 1 && y1 - y0 < 1 ? 4.5 : Math.min(9, Math.min(w / Math.max(x1 - x0, 1), h / Math.max(y1 - y0, 1))); return { s: n, tx: p.left + w / 2 - (x0 + x1) / 2 * n, ty: p.top + h / 2 - (y0 + y1) / 2 * n }; };
+    const view = (pts, pad = 40, far) => { const p = typeof pad == "number" ? { top: pad, right: pad, bottom: pad, left: pad } : pad, [W, H] = size(), xs = pts.map(q => X(q[1])), ys = pts.map(q => Y(q[0])), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), w = Math.max(60, W - p.left - p.right), h = Math.max(60, H - p.top - p.bottom);
+      const n = x1 - x0 < 1 && y1 - y0 < 1 ? (far ? 3 : 4.5) : Math.min(far ? 3.2 : 9, Math.min(w / Math.max(x1 - x0, 1), h / Math.max(y1 - y0, 1))); return { s: n, tx: p.left + w / 2 - (x0 + x1) / 2 * n, ty: p.top + h / 2 - (y0 + y1) / 2 * n }; };
     const on = new Map; let moved = 0;
     const down = e => { if (e.target.closest("button")) return; cancelAnimationFrame(raf); on.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; el.setPointerCapture(e.pointerId); };
     const move = e => { const o = on.get(e.pointerId); if (!o) return; const n = [e.clientX, e.clientY];
@@ -126,17 +127,17 @@ const GMap = (() => {
     el.addEventListener("dblclick", e => { if (e.target.closest("button")) return; const b = el.getBoundingClientRect(); fly(about(2, e.clientX - b.left, e.clientY - b.top)); });
     if (m.opt.page) el.style.touchAction = "pan-y"; else el.addEventListener("wheel", e => { e.preventDefault(); const b = el.getBoundingClientRect(); zoom(Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) / 320), e.clientX - b.left, e.clientY - b.top); }, { passive: false });
     m.el.querySelector(".zm").onclick = e => { const b = e.target.closest("button"); if (b) { const [W, H] = size(); fly(about(+b.dataset.z, W / 2, H / 2)); } };
-    waiting.add(draw); document.fonts?.ready.then(() => { Object.keys(wide).forEach(k => delete wide[k]); if (m.eng) { pinsAt(); draw(); } });
-    return { layout: () => { pinsAt(); draw(); }, fit: (pts, pad, now) => now || !r ? jump(view(pts, pad)) : fly(view(pts, pad)), closer: pts => { if (s > 13.5) return false; const v = view(pts, 110); if (v.s <= s * 1.1) { const [W, H] = size(), n = s * 2.2, x = (X(pts[0][1]) + X(pts.at(-1)[1])) / 2, y = (Y(pts[0][0]) + Y(pts.at(-1)[0])) / 2; fly({ s: n, tx: W / 2 - x * n, ty: H / 2 - y * n }); } else fly(v); return true; },
+    waiting.add(first);
+    return { layout: () => { pinsAt(); draw(); }, fit: (pts, pad, now, far) => now || !r ? jump(view(pts, pad, far)) : fly(view(pts, pad, far)), closer: pts => { if (s > 13.5) return false; const v = view(pts, 110); if (v.s <= s * 1.1) { const [W, H] = size(), n = s * 2.2, x = (X(pts[0][1]) + X(pts.at(-1)[1])) / 2, y = (Y(pts[0][0]) + Y(pts.at(-1)[0])) / 2; fly({ s: n, tx: W / 2 - x * n, ty: H / 2 - y * n }); } else fly(v); return true; },
       pan: (lat, lon) => { const p = typeof m.pad == "number" ? { left: 40, right: 40, top: 40, bottom: 40 } : m.pad, x = X(lon) * s + tx, y = Y(lat) * s + ty, [W, H] = size(); if (x < p.left || y < p.top || x > W - p.right || y > H - p.bottom) fly({ s, tx: tx + p.left + (W - p.left - p.right) / 2 - x, ty: ty + p.top + (H - p.top - p.bottom) / 2 - y }); },
-      line: l => { L = l; }, stop() { cancelAnimationFrame(raf); clearTimeout(late); waiting.delete(draw); m.el.innerHTML = ""; } };
+      line: l => { L = l; }, stop() { cancelAnimationFrame(raf); clearTimeout(late); waiting.delete(first); m.el.innerHTML = ""; } };
   }
 
   /* a still map: the picture of a place until its photo loads */
   const seen = typeof IntersectionObserver == "undefined" ? null : new IntersectionObserver(L => L.forEach(e => { if (e.isIntersecting) { seen.unobserve(e.target); shot(e.target); } }), { rootMargin: "300px" });
   function shot(el) { if (!el.isConnected) return; const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return; const [lat, lon] = el.dataset.at.split(",").map(Number), z = +el.dataset.zoom || 3.4, D = Math.min(2, window.devicePixelRatio || 1), cv = document.createElement("canvas"), c = cv.getContext("2d"); cv.width = W * D; cv.height = H * D; el.querySelector("canvas")?.remove(); el.prepend(cv);
     const go = () => { if (!el.isConnected) { waiting.delete(go); return; } const v = { s: Math.max(z, W / 1700), x: X(lon), y: Y(lat) }; v.tx = Math.min(-U.x0 * v.s, Math.max(W - U.x1 * v.s, W / 2 - v.x * v.s)); v.ty = Math.min(-U.y0 * v.s, Math.max(H - U.y1 * v.s, H / 2 - v.y * v.s)); const x = v.x * v.s + v.tx, y = v.y * v.s + v.ty; c.setTransform(D, 0, 0, D, 0, 0); paint(c, W, H, v.s, v.tx, v.ty, { small: 1, boxes: [[x - 14, y - 14, x + 14, y + 14]], skip: [el.dataset.name] });
-      c.beginPath(); c.arc(x, y, 9, 0, 7); c.fillStyle = "#fff"; c.shadowColor = "rgba(20,30,25,.45)"; c.shadowBlur = 6; c.shadowOffsetY = 1; c.fill(); c.shadowColor = "transparent"; c.beginPath(); c.arc(x, y, 6, 0, 7); c.fillStyle = "#d1490f"; c.fill(); if (land() && pics.sea?.ok) waiting.delete(go); };
+      c.beginPath(); c.arc(x, y, 9, 0, 7); c.fillStyle = "#fff"; c.shadowColor = "rgba(20,30,25,.45)"; c.shadowBlur = 6; c.shadowOffsetY = 1; c.fill(); c.shadowColor = "transparent"; c.beginPath(); c.arc(x, y, 6, 0, 7); c.fillStyle = "#141817"; c.fill(); if (land() && pics.sea?.ok) waiting.delete(go); };
     const land = () => pics.land?.ok; waiting.add(go); go(); }
   const stills = root => root.querySelectorAll("[data-at]:not([data-shot])").forEach(e => { e.dataset.shot = 1; seen ? seen.observe(e) : shot(e); });
 
@@ -148,6 +149,7 @@ const GMap = (() => {
       select(k) { m.sel = k; const r = m.rows.find(r => r.k == k); if (!m.eng) return; m.eng.layout(); if (r && r.lat != null) m.eng.pan(r.lat, r.lon); },
       line(p) { m.route = p; m.eng?.line(p); },
       fit(now) { const p = m.rows.filter(r => r.lat != null).map(r => [r.lat, r.lon]); if (p.length && m.eng && el.clientWidth) m.eng.fit(p, m.pad, now); },
+      focus(pts) { if (m.eng) { m.eng.layout(); m.eng.fit(pts, m.pad, false, 1); } },
       me(p, go) { m.here = p; if (!m.eng) return; m.eng.layout(); if (go) m.eng.fit([p], m.pad); },
       start(e) { m.eng = e; e.line(m.route); m.fit(1); opt.onEngine?.(!!e.google); },
       draw() { if (m.eng && !m.eng.google) return; m.eng?.stop(); el.replaceChildren(); m.start(Drawn(m)); },

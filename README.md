@@ -17,7 +17,7 @@ Without a key the site uses its own terrain map, with the same pins and routes. 
 1. Open https://console.cloud.google.com and create a project. Google asks for a payment card.
 2. In APIs & Services > Library, enable **Maps JavaScript API** (the big map) and **Maps Embed API** (the maps on each page, exact by name).
 3. In Credentials, create an API key.
-4. Edit the key. Under application restrictions choose **Websites** and add `https://YOUR-NAME.github.io` (the address only, without the folder: browsers do not send the folder). Under API restrictions choose the two APIs above.
+4. Edit the key. Under application restrictions choose **Websites** and add `https://durieux.me`, because the GitHub address redirects there (the address only, without the folder: browsers do not send the folder). Under API restrictions choose the two APIs above.
 5. In the quotas page of the Maps JavaScript API, lower the map loads per day, for example to 300. That stays inside the 10,000 free loads a month. A budget alert only warns you; a quota stops the use.
 6. Paste the key in `config.js`, commit and push.
 
@@ -30,18 +30,19 @@ The key is visible to anyone who opens the site. That is normal for Google Maps,
 | `data.js` | Places, museums, restaurants, hotels, guides and the outline of each trip |
 | `trips.js` | Things to do, details of each day, checklist, packing list, phrases |
 | `photos.js` | Which photo each page uses. Your own pictures go in `photos/` and `MY_PHOTOS` |
+| `alt.js` | Altitude of each place, the four climate bands and their colours, and the trip profile |
 | `config.js` | Your Google Maps key |
 | `explore.js` | The front page: the questions, their answers and the places they show (`TOPICS`) |
 | `gmap.js` | Google Maps, and the terrain map used without it |
 | `basemap.js`, `map/` | Data of the terrain map: relief, sea, rivers, roads, towns and the route lines |
 | `travel.js` | Pin positions, self-guided walks, and the Today page |
 | `app.js`, `style.css` | How it works and looks |
-| `sw.js` | Offline copy. Add new files to its list, and raise the number in `guide-5` |
+| `sw.js` | Offline copy. Add new files to its list, and raise the number in `guide-6` |
 
 To try it on your computer: `python3 -m http.server`, then open http://localhost:8000.
 
 ## Services it uses
 
-Maps: Google Maps, with your key. No key needed for the rest. Forecast: [Open-Meteo](https://open-meteo.com/). Exchange rates: [ExchangeRate-API](https://www.exchangerate-api.com). Photos: Wikipedia. Terrain map: [Natural Earth](https://www.naturalearthdata.com), public domain.
+Maps: Google Maps, with your key. No key needed for the rest. Forecast: [Open-Meteo](https://open-meteo.com/). Exchange rates: [ExchangeRate-API](https://www.exchangerate-api.com). Photos: Wikipedia. Terrain map: [Natural Earth](https://www.naturalearthdata.com), public domain. Town altitudes: [GeoNames](https://www.geonames.org). Typeface: Archivo, in `fonts/`, under the Open Font License.
 
 Bookings, costs, notes and pins are stored only in the visitor's browser, never in this repository.

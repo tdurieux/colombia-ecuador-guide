@@ -1,0 +1,56 @@
+// Altitude is the backbone of the site: it decides the colours, the packing and the trip profile.
+// Metres above sea level, rounded. Towns: GeoNames elevation data. Hikes: the point you actually reach.
+const ALT = { bogota: 2600, zipaquira: 2600, "santa-rosa": 1700, filandia: 1900, salento: 1900, cocora: 2400, manizales: 2100, riosucio: 1800, medellin: 1500, guatape: 1900, jardin: 1800, barichara: 1300, chicamocha: 450, cartagena: 0, rosario: 0, "santa-marta": 10, "ciudad-perdida": 1200, tayrona: 0, barranquilla: 20, "villa-de-leyva": 2100, leticia: 80, "san-andres": 0, guatavita: 3000, "san-agustin": 1650, tatacoa: 400, mompox: 20, cocuy: 2800, nuqui: 0, quito: 2850, otavalo: 2550, cotopaxi: 4850, quilotoa: 3900, cuenca: 2550, cajas: 3900, ingapirca: 3150, banos: 1800, mindo: 1250, chimborazo: 4850, galapagos: 0 };
+
+// Colombia's own climate bands ("pisos térmicos"): one every 1,000 metres
+const ZONES = [
+  { id: "hot", n: "Hot", from: 0, to: 1000, t: "24 °C and up", wear: "Light clothes, sun cream, swimwear. Walk early or late." },
+  { id: "mild", n: "Mild", from: 1000, to: 2000, t: "18 to 24 °C", wear: "Spring clothes and a rain jacket. A jumper after dark." },
+  { id: "cool", n: "Cool", from: 2000, to: 3000, t: "12 to 18 °C", wear: "Layers and a warm jacket at night. Slow down on the first day." },
+  { id: "cold", n: "Cold", from: 3000, to: 9000, t: "Under 12 °C", wear: "Down jacket, hat and gloves. Sleep high only after a few days at 2,500 metres." }
+];
+const zoneAt = m => ZONES.find(z => m < z.to), zoneOf = id => zoneAt(ALT[id] ?? 0);
+const metres = m => m < 100 ? "Sea level" : m.toLocaleString("en-US") + " m";
+
+const Profile = (() => {
+  const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt() + ";"), short = n => n.replace(/ \(.*\)| de Indias| de Cabal| National Park| Salt Cathedral| canyon| and the Peñol rock| and Providencia| and Puerto Nariño| Carnival| and Cuicocha| and Taganga/g, "").replace("Valle de ", "").replace("Islas del ", "");
+  const day = s => new Date(s + "T12:00"), add = (s, n) => { const d = day(s); d.setDate(d.getDate() + n); return d; };
+  const len = d => d[1] ? Math.round((day(d[1]) - day(d[0])) / 864e5) + 1 : 1;
+
+  // every stop in order, with its place on the time axis (in days)
+  const cache = {};
+  function stops(r) { if (cache[r]) return cache[r]; const by = Object.fromEntries(PLACES.map(p => [p.id, p])), out = []; let t = 0;
+    ROUTES[r].days.forEach((d, i) => { const n = len(DAY[r][i]), L = d[2]; L.forEach((id, k) => { const at = t + n * (k + .5) / L.length; out.push({ id, i, k: out.length, name: by[id].n, m: ALT[id] ?? 0, at, date: add(DAY[r][i][0], Math.floor(n * (k + .5) / L.length)), fly: k == 0 && /plane|fly|flight/i.test(d[4]) }); }); t += n; });
+    out.days = t; out.start = day(DAY[r][0][0]); return cache[r] = out; }
+
+  // a smooth line through the stops that never rises or dips more than they do
+  const smooth = p => { const n = p.length, h = [], d = [], m = [], o = []; for (let i = 0; i < n - 1; i++) { h[i] = p[i + 1][0] - p[i][0] || 1e-6; d[i] = (p[i + 1][1] - p[i][1]) / h[i]; } m[0] = d[0]; m[n - 1] = d[n - 2]; for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]);
+    for (let i = 0; i < n - 1; i++) for (let k = 0; k < 14; k++) { const t = k / 14, a = t * t, b = a * t; o.push([p[i][0] + t * h[i], (2 * b - 3 * a + 1) * p[i][1] + (b - 2 * a + t) * h[i] * m[i] + (3 * a - 2 * b) * p[i + 1][1] + (b - a) * h[i] * m[i + 1]]); } o.push(p[n - 1]); return o; };
+
+  // a wordless little version for cards
+  const mini = (r, W = 300, H = 64) => { const S = stops(r), top = Math.max(...S.map(s => s.m), 2600) * 1.08, x = v => v / S.days * W, y = m => H - m / top * H, pts = [[0, S[0].m], ...S.map(s => [s.at, s.m]), [S.days, S.at(-1).m]].map(([a, m]) => `${x(a).toFixed(1)} ${y(m).toFixed(1)}`).join("L"), id = "mp" + r;
+    return `<svg class="mini-p" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><clipPath id="${id}"><path d="M0 ${H}L${pts}L${W} ${H}Z"/></clipPath><g clip-path="url(#${id})">${ZONES.map(z => `<rect class="z-${z.id}" x="0" width="${W}" y="${y(Math.min(z.to, top)).toFixed(1)}" height="${Math.max(0, y(z.from) - y(Math.min(z.to, top)) + .5).toFixed(1)}"/>`).join("")}</g></svg>`; };
+
+  // the big one. o: { pick(stop) while dragging, done() on release, names, axis }
+  function mount(el, r, o = {}) {
+    const S = stops(r); let cur = o.at ?? -1, W = 0, H = 0, X, Y; el.classList.add("prof"); el.tabIndex = 0; el.setAttribute("role", "slider"); el.setAttribute("aria-label", "Altitude along the trip. Use the arrow keys to move from stop to stop"); el.setAttribute("aria-valuemin", 1); el.setAttribute("aria-valuemax", S.length);
+    const say = s => `${s.date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}, ${s.name}, ${metres(s.m)}`;
+    const draw = () => { W = el.clientWidth; H = el.clientHeight; if (!W || !H) return; const base = o.axis === false ? 4 : 24, head = o.names ? 34 : 30, L = 0, top = Math.max(...S.map(s => s.m), 2600); X = v => L + v / S.days * (W - L); Y = m => H - base - m / top * (H - base - head);
+      const P = smooth([[0, S[0].m], ...S.map(s => [s.at, s.m]), [S.days, S.at(-1).m]].map(([a, m]) => [X(a), Y(m)])), line = P.map(p => p.map(v => v.toFixed(1)).join(" ")).join("L"), floor = H - base + 5, u = "pr" + Math.random().toString(36).slice(2, 7);
+      const first = new Set, used = []; const names = !o.names ? "" : S.map((s, i) => ({ s, i })).filter(({ s }) => !first.has(s.id) && first.add(s.id)).sort((a, b) => b.s.m - a.s.m).map(({ s, i }) => { const x = X(s.at), t = short(s.name), w = t.length * 7.7 + 10; let a = x - w / 2, an = "middle", tx = x; if (a < 2) { a = 2; an = "start"; tx = 2; } if (a + w > W - 2) { a = W - 2 - w; an = "end"; tx = W - 2; } const y = Math.min(...P.filter(q => q[0] > a + 2 && q[0] < a + w - 2).map(q => q[1]), Y(s.m)) - 10, b = [a, y - 14, a + w, y + 5]; if (used.some(q => b[0] < q[2] && q[0] < b[2] && b[1] < q[3] && q[1] < b[3])) return ""; used.push(b); return `<text class="nm-p" x="${tx.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${an}">${esc(t)}</text>`; }).join("");
+      const step = W / S.days < 22 ? (W / S.days < 9 ? 7 : 3) : 1, axis = o.axis === false ? "" : [...Array(S.days)].map((_, i) => i % step || (i == 1 && W / S.days < 40) ? "" : `<text class="ax" x="${Math.max(2, X(i + .5) - (i ? 0 : 14)).toFixed(1)}" y="${H - 6}" text-anchor="${i ? "middle" : "start"}">${add(DAY[r][0][0], i).getDate()}${i == 0 || add(DAY[r][0][0], i).getDate() <= step ? " " + add(DAY[r][0][0], i).toLocaleDateString("en-GB", { month: "short" }) : ""}</text>`).join("");
+      el.innerHTML = `<svg width="${W}" height="${H}" aria-hidden="true"><clipPath id="${u}"><path d="M0 ${floor}L${line}L${W} ${floor}Z"/></clipPath><g clip-path="url(#${u})">${ZONES.map(z => { const a = Y(Math.min(z.to, top + 900)), b = z.from ? Y(z.from) : floor; return a < b ? `<rect class="z-${z.id}" x="0" width="${W}" y="${a.toFixed(1)}" height="${(b - a + .5).toFixed(1)}"/>` : ""; }).join("")}<image href="map/contours.svg" x="0" y="${floor - 620}" width="620" height="620"/><image href="map/contours.svg" x="620" y="${floor - 620}" width="620" height="620"/><image href="map/contours.svg" x="1240" y="${floor - 620}" width="620" height="620"/><image href="map/contours.svg" x="1860" y="${floor - 620}" width="620" height="620"/></g><path class="rg" d="M${line}"/>${[1000, 2000, 3000, 4000].filter(m => m < top - 150).map(m => `<path class="gl" d="M0 ${Y(m).toFixed(1)}H${W}"/>${o.names ? `<text class="ax gt" x="${W - 6}" y="${(Y(m) - 4).toFixed(1)}" text-anchor="end">${m.toLocaleString("en-US")} m</text>` : ""}`).join("")}${names}${axis}</svg><div class="cu" hidden><i></i><b></b></div>`; mark(cur); };
+    const mark = i => { cur = i; const s = S[i], c = el.querySelector(".cu"); if (!c) return; c.hidden = !s; if (!s) { el.setAttribute("aria-valuenow", 1); el.setAttribute("aria-valuetext", "No stop chosen"); return; } el.setAttribute("aria-valuenow", i + 1); el.setAttribute("aria-valuetext", say(s));
+      const x = X(s.at), y = Y(s.m); c.style.transform = `translate(${x}px,0)`; c.style.setProperty("--y", y + "px"); c.className = "cu z-" + zoneAt(s.m).id; const b = c.querySelector("b"); b.textContent = `${s.date.toLocaleDateString("en-GB", { day: "numeric", month: "short" })} · ${short(s.name)} · ${metres(s.m)}`; const w = b.offsetWidth; b.style.transform = `translate(${Math.min(Math.max(-w / 2, 4 - x), W - 4 - w - x)}px,0)`; };
+    const near = e => { const v = (e.clientX - el.getBoundingClientRect().left) / W * S.days; return S.reduce((a, s) => Math.abs(s.at - v) < Math.abs(S[a].at - v) ? s.k : a, 0); };
+    let held = false, keep = -1; const choose = i => { if (i == cur && held != "new") return; mark(i); keep = i; o.pick?.(S[i]); };
+    el.addEventListener("pointerdown", e => { if (e.button) return; held = "new"; keep = cur; el.setPointerCapture(e.pointerId); choose(near(e)); held = true; });
+    el.addEventListener("pointermove", e => { if (held) choose(near(e)); else if (e.pointerType == "mouse") mark(near(e)); });
+    const up = () => { if (held) o.done?.(); held = false; }; el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+    el.addEventListener("pointerleave", () => { if (!held) mark(keep); });
+    el.addEventListener("keydown", e => { const n = { ArrowRight: cur + 1, ArrowUp: cur + 1, ArrowLeft: cur - 1, ArrowDown: cur - 1, Home: 0, End: S.length - 1 }[e.key]; if (n == null) return; e.preventDefault(); choose(Math.min(S.length - 1, Math.max(0, n))); o.done?.(); });
+    const ro = new ResizeObserver(() => { if (el.clientWidth != W || el.clientHeight != H) draw(); }); ro.observe(el); draw(); keep = cur;
+    return { stops: S, set(i) { keep = i; mark(i); }, stop() { ro.disconnect(); }, draw };
+  }
+  return { mount, mini, stops, short };
+})();
