@@ -10,6 +10,10 @@ A static travel site: trips, things to do, places, museums, food, hotels and pla
 
 The site is public, and the itineraries show exact travel dates. `noindex` asks search engines to skip it, but anyone with the link can read it.
 
+## Photos of the sights
+
+A sight shows the main photo of its Wikipedia article (`wiki` in `guides.js`). Without an article, the site takes the first Wikimedia Commons photo whose file name carries the name of the sight. A wrong one? Put your own in `photos/` and add a line to `MY_PHOTOS`: `"barichara/2"` is the third sight of Barichara.
+
 ## Turn on Google Maps
 
 Without a key the site uses its own terrain map, with the same pins and routes. It has no streets. For the real Google map:
@@ -29,6 +33,8 @@ The key is visible to anyone who opens the site. That is normal for Google Maps,
 | --- | --- |
 | `data.js` | Places, museums, restaurants, hotels, guides and the outline of each trip |
 | `trips.js` | Things to do, details of each day, checklist, packing list, phrases |
+| `guides.js` | The long guide of each place: story, sights, walks with heights, plan for each date, food, safety, sources |
+| `place.js` | How a place page looks: glance, sketch map, hike profiles, day timelines |
 | `photos.js` | Which photo each page uses. Your own pictures go in `photos/` and `MY_PHOTOS` |
 | `alt.js` | Altitude of each place, the four climate bands and their colours, and the trip profile |
 | `config.js` | Your Google Maps key |
@@ -37,12 +43,12 @@ The key is visible to anyone who opens the site. That is normal for Google Maps,
 | `basemap.js`, `map/` | Data of the terrain map: relief, sea, rivers, roads, towns and the route lines |
 | `travel.js` | Pin positions, self-guided walks, and the Today page |
 | `app.js`, `style.css` | How it works and looks |
-| `sw.js` | Offline copy. Add new files to its list, and raise the number in `guide-6` |
+| `sw.js` | Offline copy. Add new files to its list, and raise the number in `guide-7` |
 
 To try it on your computer: `python3 -m http.server`, then open http://localhost:8000.
 
 ## Services it uses
 
-Maps: Google Maps, with your key. No key needed for the rest. Forecast: [Open-Meteo](https://open-meteo.com/). Exchange rates: [ExchangeRate-API](https://www.exchangerate-api.com). Photos: Wikipedia. Terrain map: [Natural Earth](https://www.naturalearthdata.com), public domain. Town altitudes: [GeoNames](https://www.geonames.org). Typeface: Archivo, in `fonts/`, under the Open Font License.
+Maps: Google Maps, with your key. No key needed for the rest. Forecast: [Open-Meteo](https://open-meteo.com/). Exchange rates: [ExchangeRate-API](https://www.exchangerate-api.com). Photos: Wikipedia and Wikimedia Commons. Terrain map: [Natural Earth](https://www.naturalearthdata.com), public domain. Town altitudes: [GeoNames](https://www.geonames.org). Typeface: Archivo, in `fonts/`, under the Open Font License.
 
 Bookings, costs, notes and pins are stored only in the visitor's browser, never in this repository.

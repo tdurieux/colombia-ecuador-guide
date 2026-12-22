@@ -61,7 +61,7 @@ const GMap = (() => {
   let shapes; const geo = () => { if (shapes) return shapes; const land = path(BASE.land, 1), focus = path(BASE.focus, 1), rest = new Path2D(land); rest.addPath(focus);
     return shapes = { land, focus, rest, lake: path(BASE.lake, 1), urban: path(BASE.urban, 1), border: path(BASE.border), adm: path(BASE.adm), river: BASE.river.map(r => path(r[1])), road: BASE.road.map(r => path(r[1])) }; };
   const pics = {}, waiting = new Set, img = n => { if (!pics[n]) { const i = pics[n] = new Image; i.onload = () => { i.ok = 1; clearTimeout(img.t); img.t = setTimeout(() => waiting.forEach(f => f()), Object.values(pics).every(p => p.ok) ? 0 : 400); }; i.src = `map/${n}.webp`; } return pics[n]; };
-  const legs = {}, route = r => legs[r] ||= (BASE.route[r] || []).map(([m, a, b, w]) => [m, a, b, run(w)]);
+  const legs = {}, route = r => legs[r] ||= (r == "all" ? [...BASE.route.four, ...BASE.route.two] : BASE.route[r] || []).map(([m, a, b, w]) => [m, a, b, run(w)]);
   const WORDS = [["C O L O M B I A", -72, 2.7, 15, 0], ["E C U A D O R", -77.35, -1.55, 13, 0], ["VENEZUELA", -67.6, 8.3, 13, 1], ["PERU", -75.2, -4.7, 13, 1], ["BRAZIL", -67.2, -2.2, 13, 1], ["PANAMA", -80.6, 8.55, 11, 1], ["Caribbean Sea", -77.6, 13.2, 16, 2], ["Pacific Ocean", -81.6, 3.4, 16, 2], ["Galápagos Islands", -90.4, .75, 12, 2], ["COSTA RICA", -84.1, 10.1, 11, 1]];
 
   function paint(c, W, H, s, tx, ty, o = {}) {

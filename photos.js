@@ -5,7 +5,9 @@
 // 2. Otherwise the site asks Wikipedia for the main free photo of each article below,
 //    and shows the photographer and licence under it. "es:" means Spanish Wikipedia.
 //    Wrong or missing photo? Change the article name here.
-// 3. If neither works (no signal, blocked network), the drawing stays.
+// 3. The sights inside a guide name their own articles, in guides.js ("wiki"). MY_PHOTOS wins there too:
+//    "barichara/2" is the third sight of Barichara.
+// 4. If none of these works (no signal, blocked network), the drawing stays.
 const MY_PHOTOS = {
 };
 const PHOTO_PAGES = {
@@ -101,11 +103,11 @@ const Photos = (() => {
   const safe = u => /^https:\/\/([\w-]+\.)*(wikimedia|wikipedia|creativecommons)\.org\//.test(u || "") ? u : "";
   const api = (lang, p) => fetch(`https://${lang}.wikipedia.org/w/api.php?` + new URLSearchParams({ action: "query", format: "json", formatversion: "2", origin: "*", ...p })).then(r => { if (!r.ok) throw r.status; return r.json(); });
   const chunk = (l, n) => l.length ? [l.slice(0, n), ...chunk(l.slice(n), n)] : [];
-  async function load() {
-    try { const c = JSON.parse(localStorage.getItem("photos2") || "null"); if (c && Date.now() - c.t < 6048e5) { Object.assign(found, c.f); return true; } } catch {}
-    const want = { en: new Set, es: new Set }, split = t => t.startsWith("es:") ? ["es", t.slice(3)] : ["en", t];
-    Object.values(PHOTO_PAGES).flat().forEach(t => { const [l, n] = split(t); want[l].add(n); });
-    const pic = {}, files = {};
+  const split = t => /^(en|es):/.test(t) ? [t.slice(0, 2), t.slice(3)] : ["en", t];
+  // { id: [article, …] } in, { id: [[photo, credit, link], …] } out
+  async function ask(pages) {
+    const want = { en: new Set, es: new Set }; Object.values(pages).flat().forEach(t => { const [l, n] = split(t); want[l].add(n); });
+    const pic = {}, files = {}, out = {};
     await Promise.all(Object.entries(want).flatMap(([l, s]) => chunk([...s], 45).map(async c => {
       const q = (await api(l, { redirects: 1, prop: "pageimages", piprop: "thumbnail|name", pithumbsize: 960, pilimit: 50, pilicense: "free", titles: c.join("|") })).query, by = {}, to = {};
       (q.pages || []).forEach(p => by[p.title] = p);
@@ -118,11 +120,27 @@ const Photos = (() => {
       try { const q = (await api("en", { prop: "imageinfo", iiprop: "extmetadata|url", iiextmetadatafilter: "Artist|LicenseShortName", titles: c.map(f => "File:" + f).join("|") })).query;
         (q.pages || []).forEach(p => { const i = p.imageinfo && p.imageinfo[0]; if (i) cred[p.title.replace(/^File:/, "").replace(/ /g, "_")] = { a: text(i.extmetadata?.Artist?.value).slice(0, 60), l: text(i.extmetadata?.LicenseShortName?.value), h: safe(i.descriptionurl) }; });
       } catch {} }));
-    for (const [id, l] of Object.entries(PHOTO_PAGES)) { const seen = new Set;
-      found[id] = l.map(t => pic[split(t).join(":")]).filter(p => p && !seen.has(p.f) && seen.add(p.f)).map(p => { const c = cred[p.f.replace(/ /g, "_")] || {}; return [p.u, (c.a || "Wikimedia Commons") + (c.l ? ", " + c.l : ""), c.h || "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(p.f)]; }); }
-    try { localStorage.setItem("photos2", JSON.stringify({ t: Date.now(), f: found })); } catch {}
-    return true;
+    for (const [id, l] of Object.entries(pages)) { const seen = new Set;
+      out[id] = l.map(t => pic[split(t).join(":")]).filter(p => p && !seen.has(p.f) && seen.add(p.f)).map(p => { const c = cred[p.f.replace(/ /g, "_")] || {}; return [p.u, (c.a || "Wikimedia Commons") + (c.l ? ", " + c.l : ""), c.h || "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(p.f)]; }); }
+    return out;
   }
+  // asks once a week, and keeps the answer on this device
+  async function keep(key, pages, extra) {
+    try { const c = JSON.parse(localStorage.getItem(key) || "null"); if (c && Date.now() - c.t < 6048e5) return Object.assign(found, c.f); } catch {}
+    const f = await ask(pages); if (extra) await extra(f); Object.assign(found, f);
+    try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), f })); } catch {}
+  }
+  const load = () => keep("photos2", PHOTO_PAGES);
+  // Sights without a Wikipedia article: look for a photo on Wikimedia Commons whose file name carries the name of the sight
+  const DULL = new Set("museo museum iglesia church catedral cathedral parque park plaza square casa house centro center centre edificio building mercado market laguna lake sendero trail playa beach calle street mirador view viewpoint barrio puente bridge torre tower santa nacional national santuario colombia ecuador from with town walk route great little north south".split(" "));
+  const plain = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  async function look({ name, town }) {
+    const words = plain(name).split(/[^a-z0-9]+/).filter(w => w.length > 4 && !DULL.has(w) && !plain(town).includes(w)); if (!words.length) return [];
+    const r = await fetch("https://commons.wikimedia.org/w/api.php?" + new URLSearchParams({ action: "query", format: "json", formatversion: "2", origin: "*", generator: "search", gsrnamespace: "6", gsrlimit: "12", gsrsearch: `${name} ${town} filetype:bitmap`, prop: "imageinfo", iiprop: "url|size|extmetadata", iiurlwidth: "960", iiextmetadatafilter: "Artist|LicenseShortName" })), q = r.ok ? (await r.json()).query : null;
+    return (q?.pages || []).sort((a, b) => a.index - b.index).filter(p => { const i = p.imageinfo?.[0], t = plain(p.title); return i && i.width >= 900 && i.width > i.height && !bad.test(p.title) && words.some(w => t.includes(w)) && safe(i.thumburl); }).slice(0, 1).map(({ title, imageinfo: [i] }) => [i.thumburl, (text(i.extmetadata?.Artist?.value).slice(0, 60) || "Wikimedia Commons") + (i.extmetadata?.LicenseShortName?.value ? ", " + text(i.extmetadata.LicenseShortName.value) : ""), safe(i.descriptionurl)]);
+  }
+  // photos of the sights in one guide, asked for when that page opens. L: [{ id, pages, name, town }]
+  const more = async (key, L) => { try { await keep("ph3-" + key, Object.fromEntries(L.map(s => [s.id, s.pages])), async f => { await Promise.all(L.filter(s => !f[s.id]?.length).map(async s => { try { f[s.id] = await look(s); } catch {} })); }); } catch {} fill(); };
   const get = id => MY_PHOTOS[id] || found[id] || [];
   // Puts a photo over the drawing in every [data-ph] box
   function fill(root = document) {
@@ -132,5 +150,5 @@ const Photos = (() => {
       i.onerror = () => { if (i.crossOrigin) { i.removeAttribute("crossorigin"); i.src = p[0]; } else i.remove(); }; if (/^https:/.test(p[0])) i.crossOrigin = "anonymous"; i.src = p[0]; b.append(i); });
   }
   const start = () => load().then(() => { ready = true; }, () => {}).then(() => { fill(); document.dispatchEvent(new Event("photos")); });
-  return { start, fill, get, get ready() { return ready; } };
+  return { start, fill, get, more, get ready() { return ready; } };
 })();

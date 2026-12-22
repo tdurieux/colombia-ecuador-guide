@@ -52,5 +52,5 @@ const Profile = (() => {
     const ro = new ResizeObserver(() => { if (el.clientWidth != W || el.clientHeight != H) draw(); }); ro.observe(el); draw(); keep = cur;
     return { stops: S, set(i) { keep = i; mark(i); }, stop() { ro.disconnect(); }, draw };
   }
-  return { mount, mini, stops, short };
+  return { mount, mini, stops, short, smooth };
 })();
