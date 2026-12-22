@@ -1,7 +1,7 @@
 // The front page: ask a question on top, get a short answer, a list and a map of just those places.
 // To change a question, its answer or its places, edit TOPICS below.
 const Explore = x => {
-  const { picE, whenOf, $, esc, a, gm, full, by, doBy, st, saved, pic, sv, eff, hrs, nice, day, iso, spot, T, store, search, soon, book } = x, enc = encodeURIComponent;
+  const { venueUrl, availability, picE, whenOf, $, esc, a, gm, full, by, doBy, st, saved, pic, sv, eff, hrs, nice, day, iso, spot, T, store, search, soon } = x, enc = encodeURIComponent;
   const cut = (s, n = 120) => s.length > n ? s.slice(0, s.lastIndexOf(" ", n)) + "…" : s;
 
   /* every pin or list line has the same shape */
@@ -9,8 +9,8 @@ const Explore = x => {
     Place: (p, r = "") => ({ k: p.id, id: p.id, kind: "Place", ic: p.k[0], cats: p.k, t: p.n, s: Profile.short(p.n), sub: p.one, r, lat: p.lat, lon: p.lon, p: p.id, q: full(p), ph: p.id }),
     Do: (d, r) => { const p = by[d[2]], c = spot(d[0]) || [p.lat, p.lon]; return { k: d[0], id: d[0], kind: "To do", ic: KIND[d[0]] || "do", ty: d[3], t: d[1], sub: `${p.n}. ${d[9]}`, r: r ?? hrs(d[4]), lat: c[0], lon: c[1], p: d[2], q: d[10] + ", " + p.c, ph: d[0], eff: d[5], free: /free|donation/i.test(d[7]) }; },
     Museum: m => { const c = spot(m.id); return { k: m.id, id: m.id, kind: "Museum", ic: KIND[m.id] || "museum", ty: ({ museum: "Museum", church: "Church", building: "Building", fort: "Fortress", ruin: "Ruins", library: "Library" })[KIND[m.id] || "museum"] || "Museum", t: m.n, sub: `${by[m.p].n}. ${m.one}`, r: "", lat: c[0], lon: c[1], p: m.p, q: m.n + ", " + full(by[m.p]), ph: m.id, free: /free/i.test(m.fee) }; },
-    Eat: e => { const p = by[e[1]]; return { k: "eat:" + e[0], kind: "Restaurant", set: "eat", ic: EATS[e[6].type][1], ty: EATS[e[6].type][0], g: Profile.short(p.n), rare: e[6].rare, t: e[0], sub: `${p.n}. ${e[2]}`, r: "$".repeat(e[4]), lat: p.lat, lon: p.lon, p: p.id, q: e[6].q, ph: p.id, e }; },
-    Stay: e => { const p = by[e[1]]; return { k: "stay:" + e[0], kind: "Hotel", set: "stay", ic: STAYS[e[6].type][1], ty: STAYS[e[6].type][0], g: Profile.short(p.n), rare: e[6].rare, t: e[0], sub: `${p.n}. ${e[2]}${e[4] ? ", " + e[4] : ""}`, r: "", lat: p.lat, lon: p.lon, p: p.id, q: e[6].q, ph: p.id, e }; }
+    Eat: e => { const p = by[e[1]]; return { k: "eat:" + p.id + ":" + e[0], kind: "Restaurant", set: "eat", ic: EATS[e[6].type][1], ty: EATS[e[6].type][0], g: Profile.short(p.n), rare: e[6].rare, t: e[0], sub: `${p.n}. ${e[2]}`, r: "$".repeat(e[4]), lat: p.lat, lon: p.lon, p: p.id, q: e[6].q, ph: p.id, e }; },
+    Stay: e => { const p = by[e[1]]; return { k: "stay:" + p.id + ":" + e[0], kind: "Hotel", set: "stay", ic: STAYS[e[6].type][1], ty: STAYS[e[6].type][0], g: Profile.short(p.n), rare: e[6].rare, t: e[0], sub: `${p.n}. ${e[2]}${e[4] ? ", " + e[4] : ""}`, r: "", lat: p.lat, lon: p.lon, p: p.id, q: e[6].q, ph: p.id, e }; }
   };
   Object.keys(row).forEach(k => { const f = row[k]; row[k] = (...v) => { const o = f(...v); o.z = zoneOf(o.p).id; return o; }; });
   const P = ids => ids.map(i => by[i] ? row.Place(by[i]) : row.Do(doBy[i]));
@@ -33,7 +33,7 @@ const Explore = x => {
     { id: "stay", q: "Where do we sleep?", re: /\b(sleep\w*|stay\w*|hotels?|hostels?|airbnb|rooms?)\b/, a: () => "Book Barichara first: 11 January is a public holiday. The pin shows the town.", n: ["place to sleep", "places to sleep"], rows: () => STAY.map(row.Stay) },
     { id: "mus", q: "Which museums?", re: /\b(museums?|galler\w*|church\w*)\b/, a: () => "The Gold Museum in Bogotá, if you only have time for one. Check opening days before you go.", n: ["museum or church", "museums and churches"], rows: () => MUSEUMS.map(row.Museum) },
     { id: "move", q: "Do we fly or drive?", re: /\b(fly|flights?|planes?|bus|buses|drive|driving|transport)\b/, a: () => `Fly between regions and drive inside them: ${FACTS[st.trip].flights} flights on this trip, and no night buses.`, n: ["journey", "journeys"], rows: () => legs(st.trip), trips: 1 },
-    { id: "do", q: "What can we do?", re: /\b(things to do|activit\w*|tours?|excursions?)\b/, a: () => "Forty-two hikes, tours, views and workshops. Add a town, or the word free, to narrow it down.".replace("Forty-two", DO.length), n: ["thing to do", "things to do"], rows: () => DO.map(d => row.Do(d)) },
+    { id: "do", q: "What can we do?", re: /\b(things to do|activit\w*|tours?|excursions?)\b/, a: () => "Hikes, tours, museums and workshops. Add a town, or the word free, to narrow it down.", n: ["thing to do", "things to do"], rows: () => [...DO.map(d => row.Do(d)), ...MUSEUMS.map(row.Museum)] },
     { id: "safe", q: "Is it safe?", re: /\b(safe\w*|danger\w*|risk\w*|crime)\b/, a: () => `The main January stops are outside the UK's warning areas. Check these places before you go, and read the advice for ${a("https://www.gov.uk/foreign-travel-advice/colombia", "Colombia")} and ${a("https://www.gov.uk/foreign-travel-advice/ecuador", "Ecuador")}.`, n: ["place to check first", "places to check first"], rows: () => PLACES.filter(p => p.check).map(p => row.Place(p)) },
     { id: "near", q: "What's near me?", re: /\bnear (me|us|here)\b|\bwhere (am|are) (i|we)\b/, a: () => T.here ? "The closest things in this guide. Distances are straight lines." : "Share your position to see what is close.", n: ["thing near you", "things near you"], rows: near, near: 1 },
     { id: "mine", q: "Saved and our pins", re: /\b(saved|favou?rites?|our pins|my pins)\b/, a: () => "Everything you gave a heart, your bookings with a map link, and your own pins.", n: ["saved place", "saved places"], rows: mine, add: 1 }
@@ -70,16 +70,16 @@ const Explore = x => {
   const dl = l => `<dl>${l.filter(r => r[1]).map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join("")}</dl>`;
   const go = (r, mode) => `https://www.google.com/maps/dir/?api=1${r.from ? "&origin=" + enc(full(r.from)) : ""}&destination=${enc(r.q)}${mode ? "&travelmode=" + mode : ""}`;
   function card(r) {
-    const p = by[r.p], d = r.kind == "To do" && doBy[r.id], m = r.kind == "Museum" && MUSEUMS.find(m => m.id == r.id), L = [], E = p ? EAT.filter(e => e[1] == p.id).slice(0, 2).map(e => esc(e[0])).join(", ") : "", S = p && STAY.find(e => e[1] == p.id); let one = r.sub, tip = "", btn = "";
-    if (r.kind == "Place") { L.push(["Altitude", `${metres(ALT[p.id])}. ${zoneOf(p.id).n}, ${zoneOf(p.id).t}`], ["When", esc(whenOf(p))], ["Arrive", esc(p.how)], ["Do first", esc(p.todo[0])], ["Eat", E], ["Sleep", S && esc(S[0])]); tip = p.tip; }
+    const p = by[r.p], d = r.kind == "To do" && doBy[r.id], m = r.kind == "Museum" && MUSEUMS.find(m => m.id == r.id), L = [], E = p ? EAT.filter(e => e[1] == p.id).slice(0, 2).map(e => a(venueUrl(e), esc(e[0]))).join(", ") : "", S = p && STAY.find(e => e[1] == p.id); let one = r.sub, tip = "", btn = "";
+    if (r.kind == "Place") { L.push(["Altitude", `${metres(ALT[p.id])}. ${zoneOf(p.id).n}, ${zoneOf(p.id).t}`], ["When", esc(whenOf(p))], ["Arrive", esc(p.how)], ["Do first", esc(p.todo[0])], ["Eat", E], ["Sleep", S && a(venueUrl(S), esc(S[0]))]); tip = p.tip; }
     if (d) { one = d[9]; L.push(["Where", a("#" + p.id, esc(p.n))], ["Time", hrs(d[4])], ["Effort", eff(d[5])], ["Price", esc(d[7])], ["Start", esc(d[10])]); tip = d[8] ? "Book this one ahead." : ""; }
     if (m) { one = m.one; L.push(["City", a("#" + p.id, esc(p.n))], ["Open", esc(m.open)], ["Entry", esc(m.fee)], ["Time", esc(m.time)]); }
     if (r.kind == "Restaurant") { one = r.e[2]; L.push(["City", a("#" + p.id, esc(p.n))], ["Price", r.r]); tip = r.e[3]; }
     if (r.kind == "Hotel") { one = r.e[3]; L.push(["City", a("#" + p.id, esc(p.n))], ["Type", esc(r.e[2])], ["Price", esc(r.e[4])]); }
     if (r.from) { L.push(["Date", r.r]); }
     if (r.kind == "Mine") btn = r.pin ? `<button type="button" class="btn b" data-unpin="${esc(r.pin)}">Remove pin</button>` : a("#now", "Bookings", "btn b");
-    else btn = r.id ? a("#" + r.id, "Read guide", "btn b") : r.e ? a(gm(r.q), "Google Maps", "btn b") : a("#" + r.p, "Read guide", "btn b");
-    return `${r.set ? picE(r.set, r.e) : r.ph ? pic(r.ph, "", `data-fb="${r.p}"`) : ""}<div class="cb"><div class="ch"><h2>${esc(r.t)}</h2>${r.id ? sv(r.id, r.t) : ""}<button type="button" class="x" data-shut aria-label="Close">×</button></div><p>${esc(one)}</p>${dl(L)}${r.kind == "Hotel" ? book(p) : ""}${tip ? `<p class="tip">${esc(tip)}</p>` : ""}<div class="row two2">${a(go(r), "Directions", "btn")}${btn}</div></div>`;
+    else btn = r.id ? a("#" + r.id, "Read guide", "btn b") : r.kind === "Hotel" ? a(availability(r.e), "Check dates", "btn b") : r.e ? a(venueUrl(r.e), r.e[6].web ? "Website" : "Google Maps", "btn b") : a("#" + r.p, "Read guide", "btn b");
+    return `${r.set ? picE(r.set, r.e) : r.ph ? pic(r.ph, "", `data-fb="${r.p}"`) : ""}<div class="cb"><div class="ch"><h2>${r.e ? a(venueUrl(r.e), esc(r.t)) : esc(r.t)}</h2>${r.id ? sv(r.id, r.t) : ""}<button type="button" class="x" data-shut aria-label="Close">×</button></div><p>${esc(one)}</p>${dl(L)}${tip ? `<p class="tip">${esc(tip)}</p>` : ""}<div class="row two2">${a(go(r), "Directions", "btn")}${btn}</div></div>`;
   }
 
   /* the page */
@@ -91,12 +91,29 @@ const Explore = x => {
     return `${t?.id == "trip" ? soon() : ""}<div class="an"><h1>${t?.id == "trip" ? esc(ROUTES[st.trip].n) : res.a}</h1>${t?.id == "trip" ? `<p>${res.a}</p>` : ""}${one || t?.near || t?.add || res.none ? `<div class="row">${one}${t?.id == "trip" ? a("#trip-" + st.trip, "Day by day", "btn b") : ""}${t?.near ? `<button type="button" class="btn" data-near>${T.here ? "Update my position" : "Use my position"}</button>` : ""}${t?.add ? `<button type="button" class="btn b" data-add aria-pressed="${adding}">${adding ? "Now tap the map" : "Add a pin"}</button>` : ""}${res.none ? `<button type="button" class="btn b" data-ask="${esc(t.q)}">See all ${t.n[1]}</button>` : ""}</div>` : ""}<p class="sub" id="exmsg" aria-live="polite">${t?.id == "mine" && !res.rows.length ? "Nothing saved yet. Tap a heart on any place." : ""}</p></div>${filters()}
 <ol class="rows">${res.rows.map((r, i) => r.lat == null ? `<li><a class="rw" href="${esc(r.href)}"><i>${i + 1}</i><span><b>${esc(r.t)}</b><small>${esc(cut(r.sub))}</small></span><em>${r.kind}</em></a></li>` : `<li${cat && !r.cats?.includes(cat) ? " hidden" : ""}><button type="button" class="rw z-${r.z || "none"}" data-r="${i}" aria-pressed="${r.k == sel}">${mark(i + 1, cat && r.cats?.includes(cat) ? cat : r.ic)}<span><b>${esc(r.t)}</b><small>${esc(cut(r.sub))}</small></span><em>${esc(r.r || (t ? "" : r.kind))}</em></button></li>`).join("")}</ol>
 ${t?.near && T.here ? `<div class="row ps">${["restaurants", "supermarket", "pharmacy", "ATM", "coffee", "bus terminal"].map(w => a(`https://www.google.com/maps/search/${enc(w)}/@${T.here.join(",")},15z`, w[0].toUpperCase() + w.slice(1), "btn b")).join("")}</div>` : ""}`; };
+  // Reserve space only when the card reaches the elevation strip. Keep the
+  // scale stable while the pointer is moving between stops of different sizes.
+  let scrubbing = false;
+  const fitProfile = () => {
+    const card = $("excard"), strip = $("exprof");
+    if (scrubbing || !card || !strip) return;
+    const overlaps = wide() && !card.hidden && card.offsetTop + card.offsetHeight > strip.offsetTop;
+    strip.classList.toggle("inset", overlaps);
+  };
+  const profileLayout = new ResizeObserver(fitProfile);
   let prof, profOf = ""; const strip = () => { const e = $("exprof"), ex = document.querySelector(".ex"), on = res.t?.id == "trip"; if (!e) return; ex.classList.toggle("pf", on); ex.classList.toggle("sel", !!sel); if (!on) { prof?.stop(); prof = null; e.innerHTML = `<div class="leg">${ZONES.map(z => `<span class="z-${z.id}">${z.n}</span>`).join("")}</div>`; return; }
-    if (!prof || profOf != st.trip || !e.querySelector(".prof")) { prof?.stop(); profOf = st.trip; e.innerHTML = `<p><span class="cats" role="group" aria-label="Show one kind of place">${Object.entries(CATS).map(([k, t]) => `<button type="button" data-cat="${k}" aria-pressed="${k == cat}">${ico(k)}${t}</button>`).join("")}</span><b>Drag along the trip</b><span class="leg">${ZONES.slice().reverse().map(z => `<span class="z-${z.id}">${z.n}</span>`).join("")}</span></p><div></div>`; prof = Profile.mount(e.lastChild, st.trip, { pick: s => { if (sel != s.id) choose(s.id, 1, 1); }, done: () => document.querySelector(".ex")?.classList.toggle("sel", !!sel) }); }
+    if (!prof || profOf != st.trip || !e.querySelector(".prof")) { prof?.stop(); profOf = st.trip; e.innerHTML = `<p><span class="cats" role="group" aria-label="Show one kind of place">${Object.entries(CATS).map(([k, t]) => `<button type="button" data-cat="${k}" aria-pressed="${k == cat}">${ico(k)}${t}</button>`).join("")}</span><b>Drag along the trip</b><span class="leg">${ZONES.slice().reverse().map(z => `<span class="z-${z.id}">${z.n}</span>`).join("")}</span></p><div></div>`; prof = Profile.mount(e.lastChild, st.trip, { pick: s => {
+      scrubbing = true;
+      if (sel != s.id) choose(s.id, 1, 1);
+    }, done: () => {
+      scrubbing = false;
+      document.querySelector(".ex")?.classList.toggle("sel", !!sel);
+      fitProfile();
+    } }); }
     const i = prof.stops.findIndex(s => s.id == sel); prof.set(i); };
-  const showCard = () => { const r = res.rows.find(r => r.k == sel), c = $("excard"); if (!c) return; c.hidden = !r; c.innerHTML = r ? card(r) : ""; if (r) { c.scrollTop = 0; Photos.fill(c); Art.all(c); } };
+  const showCard = () => { const r = res.rows.find(r => r.k == sel), c = $("excard"); if (!c) return; c.hidden = !r; c.innerHTML = r ? card(r) : ""; if (r) { c.scrollTop = 0; Photos.fill(c); Art.all(c); Shots.arm(c); } };
   const tick = () => { document.querySelectorAll("#exlist [data-r]").forEach(b => b.setAttribute("aria-pressed", res.rows[+b.dataset.r].k == sel)); };
-  function choose(k, scroll, drag) { sel = k; tick(); showCard(); if (!drag) strip(); map.pad = pad(); map.line(route()); map.select(k); if (k && !wide()) scrollTo({ top: 0, behavior: "smooth" }); if (scroll && k && wide()) document.querySelector('#exlist [aria-pressed="true"].rw')?.scrollIntoView({ block: "nearest" }); }
+  function choose(k, scroll, drag) { sel = k; tick(); showCard(); if (!drag) strip(); map.pad = pad(); map.line(route()); map.select(k); if (k && !wide()) scrollTo({ top: 0 }); if (scroll && k && wide()) document.querySelector('#exlist [aria-pressed="true"].rw')?.scrollIntoView({ block: "nearest" }); }
   function ask(keep, refit) { if (!$("exlist")) return; res = answer(st.q); if ((res.t?.id || st.q) != topic) { topic = res.t?.id || st.q; F = none(); } res.all = res.rows; if (res.all.length > 8) res.rows = res.all.filter(pass); if (res.t?.id != "trip") cat = ""; map.cat = cat; const old = sel; sel = keep && res.rows.some(r => r.k == old) ? old : wide() && st.q.trim() && res.rows.length < 4 && res.rows[0]?.lat != null ? res.rows[0].k : ""; if (!keep) adding = false;
     $("exlist").innerHTML = list(); if (!keep) $("exlist").scrollTop = 0; showCard(); strip(); map.me(T.here); map.set(res.rows, { sel, line: route(), pad: pad(), fit: !keep || refit || last != st.q }); follow(); last = st.q;
     $("asks").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.ask == (res.t && !res.none && res.t.q)));
@@ -105,7 +122,14 @@ ${t?.near && T.here ? `<div class="row ps">${["restaurants", "supermarket", "pha
   // open the map with one place chosen
   const show = id => { cat = ""; if (stops("all").some(r => r.k == id)) { st.trip = "all"; st.q = ""; sel = id; } else st.q = by[id].n; location.hash = "home"; };
   const view = () => `<div class="ex"><div id="exlist"></div><div class="exmap" id="exmap"></div><div id="exprof"></div><div id="excard" hidden aria-live="polite"></div></div>`;
-  function mount() { const at = $("exmap"); if (!at) return; if (!box) { box = document.createElement("div"); box.className = "mapbox"; at.append(box);
+  function mount() {
+    const at = $("exmap");
+    if (!at) return;
+    scrubbing = false;
+    profileLayout.disconnect();
+    profileLayout.observe(at);
+    profileLayout.observe($("excard"));
+    if (!box) { box = document.createElement("div"); box.className = "mapbox"; at.append(box);
       map = GMap.make(box, { onPick: r => r.lat != null && choose(r.k, 1), onMove: () => F.v && follow(), onGroup: L => { const p = L[0].p; if (!L[0].g || F.w == p || L.some(r => r.p != p)) return false; F.w = p; sel = ""; refilter(); return true; }, onEngine: g => box.dataset.g = g ? 1 : "", onClick: (lat, lon) => adding && name(+lat.toFixed(5), +lon.toFixed(5)) }); } else at.append(box); ask(1); }
   function name(lat, lon) { const d = document.createElement("dialog"); d.className = "nm"; d.innerHTML = `<form method="dialog"><label for="pinname">Name this pin</label><input id="pinname" required maxlength="60" autocomplete="off"><div class="row"><button class="btn" value="ok">Add pin</button><button class="btn b" value="" formnovalidate>Cancel</button></div></form>`;
     d.onclose = () => { const n = d.querySelector("input").value.trim(); if (d.returnValue == "ok" && n) { T.addPin(n, lat, lon); adding = false; ask(1); } d.remove(); }; document.body.append(d); d.showModal(); }

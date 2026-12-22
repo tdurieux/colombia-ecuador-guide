@@ -1,0 +1,102 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 204" width="720" height="204">
+  <title>From the high Andes to the Caribbean</title>
+  <style>
+    @media screen and (prefers-reduced-motion: no-preference) {
+      .clouds { animation: drift 4.8s ease-out }
+      .flock { animation: glide 4.6s ease-out }
+      .boat { animation: sail 4.8s ease-out }
+      .glints { animation: shimmer 2.2s ease-in-out 2 }
+    }
+    #still:target * { animation: none }
+    @keyframes drift { from { transform: translateX(-36px) } }
+    @keyframes glide { from { transform: translate(-84px,14px) } 60% { transform: translate(-24px,-5px) } }
+    @keyframes sail { from { transform: translateX(36px) } }
+    @keyframes shimmer { 50% { opacity: .35; transform: translateX(6px) } }
+  </style>
+  <defs>
+    <linearGradient id="sky" x2=".18" y2="1">
+      <stop stop-color="#9fcdd7"/><stop offset=".54" stop-color="#ffe4ba"/><stop offset="1" stop-color="#f19b69"/>
+    </linearGradient>
+    <linearGradient id="sea" x2="0" y2="1">
+      <stop stop-color="#428b9a"/><stop offset="1" stop-color="#9ed7c6"/>
+    </linearGradient>
+    <linearGradient id="valley" x2=".12" y2="1">
+      <stop stop-color="#83aba1"/><stop offset="1" stop-color="#286574"/>
+    </linearGradient>
+    <g id="house">
+      <path fill="#fff2cf" d="M0 0v-17l10-8 9 8V0Z"/>
+      <path fill="#dfb591" d="M19 0v-17h20V0Z"/>
+      <path fill="#be4c2b" d="M-3-16 9-27h22l12 11H18l-9-8-9 8Z"/>
+      <path fill="#284c55" d="M6 0v-11h6V0zm18-12h4v6h-4zm8 0h4v6h-4z"/>
+    </g>
+    <g id="palm" fill="#163f40">
+      <path d="M-3 0Q-4-53 4-110L6-110Q0-54 3 0Z"/>
+      <path d="M5-108q-22-21-36 1 17-9 31-1-24-5-23 23 5-12 11-12l2-7v6q5-6 13-7-15 13-6 28-1-14 9-25 16 7 20 21 3-16-13-25 17 2 25 12-4-20-26-16 13-10 26-11-17-10-31 6 4-13 12-16-13 0-17 16-6-21-27-15 14 2 20 16Z"/>
+    </g>
+    <path id="bird" d="M-16-5Q-5-6 0-1Q5-7 16-6 5-3 1 3H-1Q-6-3-16-5" fill="#254353"/>
+  </defs>
+
+  <path fill="url(#sky)" d="M0 0h720v204H0z"/>
+  <circle cx="570" cy="73" r="52" fill="#fff3c8" opacity=".36"/>
+  <circle cx="570" cy="73" r="37" fill="#fff7d9"/>
+  <g class="clouds" fill="#fff8e6" opacity=".8">
+    <path d="M-32 48h66q6-10 18-7 9-17 25-2 14-2 22 9h52q-31 7-183 0Z"/>
+    <path d="M238 33h55q5-9 13-7 15-21 34-3 12-3 21 8l61 2q-79 7-184 0Z"/>
+    <path d="M510 89q58-1 67-5t20-2q14-17 31-3 14-3 23 8l92 2q-112 6-233 0Z"/>
+  </g>
+  <g class="flock">
+    <use href="#bird" transform="translate(439 47) rotate(-8)"/>
+    <use href="#bird" transform="translate(471 35) scale(.66)"/>
+    <use href="#bird" transform="translate(465 63) scale(.44)"/>
+  </g>
+
+  <!-- Glaciated ridges and the sunlit face of the cone -->
+  <path fill="#8796ab" d="M0 86 55 59 70 66 84 60 167 95 241 83 283 58 298 63 317 53 372 89 398 82 433 102 469 93 515 119H0Z"/>
+  <path fill="#56618b" d="M0 119 74 79 105 68 139 41 156 26 183 24 198 38 228 54 237 64 313 103 350 140H0Z"/>
+  <path fill="#484c77" d="m178 31 13 47 15-18 17 44 26-9 64 8-76-39-9-10-30-16-15-14Z"/>
+  <path fill="#fff8e8" d="m65 85 40-17 34-27 17-15 27-2 15 14 30 16 9 10 31 16-44-11 10 20-37-29 4 16-22-22-9 32-6-23-33 31 13-37-33 22 7-14Z"/>
+  <path fill="#c6d5e0" d="m183 24 15 14 30 16 9 10 31 16-44-11 10 20-37-29 4 16-22-22-9 32 2-38 8-13-22 8 9-10Z"/>
+  <path fill="#fffae9" opacity=".75" d="M0 94h94l61 3-66 3H0zm202-10 66-4 124 6-136 2Z"/>
+  <path fill="url(#valley)" d="M0 85q54 1 94 18t95 3l106-19 25 4 37-6 28 6 36 17 62 12H0Z"/>
+  <path fill="#33727a" d="M0 79q51 11 116 38t137 20q79-41 139-34 34 3 60 13l36 2v38H0Z"/>
+
+  <!-- The bay and a lateen sail -->
+  <path fill="url(#sea)" d="M310 116h410v88H310Z"/>
+  <path fill="#ffe2a5" opacity=".7" d="m531 116 72 1-41 5 31 3-16 5 6 6-27 2 7-7-19-3 12-4Z"/>
+  <path class="glints" fill="none" stroke="#fff2ce" stroke-width="2.5" stroke-linecap="round" d="M488 128h37m20-5h32m-16 14h35m23-5h27m-175 11h34m78 10h34m-143 24h59m-10 9h21m38-18h62m-87 28h28"/>
+  <g class="boat">
+    <path fill="#205366" d="M510 157h49l-9 8h-33Z"/>
+    <path fill="#fff9e3" d="M535 117v37h-24zm4 8 16 29h-16Z"/>
+    <path stroke="#316873" stroke-width="2" d="M536 116v42"/>
+    <path stroke="#e9f4d8" stroke-width="2" d="M512 166h56"/>
+  </g>
+  <path fill="#a5b56d" d="M0 116q113 24 204 0t143 5l78 12 51 18-83 20-74 33H0Z"/>
+  <path fill="#678842" d="M0 111q64-9 156 25t167 7q58-21 109 1l36 11-73 16-87 33H0Z"/>
+  <path fill="#435f38" d="M0 165q134 12 231-10t165 3l48 7-37 12-49 27H0Z"/>
+  <path fill="#ebcf94" d="M241 204q32-23 88-25t17-19q71 10 3 23t-53 21Z"/>
+
+  <!-- A hillside village, bell tower and wax palms -->
+  <use href="#house" transform="translate(239 148) scale(.82)"/>
+  <use href="#house" transform="translate(343 154) scale(.8)"/>
+  <path fill="#fff6d8" d="M276 152v-31l20-13 23 12v32Z"/>
+  <path fill="#cc562b" d="m269 123 26-19h24l21 18h-24l-21-12-19 13Z"/>
+  <path fill="#ebc59a" d="M314 122h23v30h-23Z"/>
+  <path fill="#fff6d8" d="M310 150V97h19v53Z"/>
+  <path fill="#b34028" d="m307 98 12-19 13 19Z"/>
+  <path stroke="#673825" stroke-width="2" d="M319 82V69m-5 5h10"/>
+  <path fill="#254b50" d="M316 112v-6a3.5 3.5 0 0 1 7 0v6Zm-28 40v-13a7 7 0 0 1 14 0v13Z"/>
+  <circle fill="#254b50" cx="295" cy="123" r="3.5"/>
+  <use href="#house" transform="translate(209 167) scale(1.1)"/>
+  <use href="#house" transform="translate(255 168) scale(.8)"/>
+  <use href="#house" transform="translate(316 168)"/>
+  <path fill="#244e3e" d="M0 146q74 18 123 10t94 12q27-8 61 2 28-14 55 2-94 4-120 32H0Z"/>
+  <use href="#palm" transform="translate(91 189) rotate(-7) scale(1.12)"/>
+  <use href="#palm" transform="translate(137 192) rotate(4) scale(.78)"/>
+  <use href="#palm" transform="translate(45 175) scale(.62)"/>
+  <path fill="#143d3b" d="M0 168q13-15 32-5 18-12 35 6 22-4 32 10 25-8 52 5 32-2 50 20H0Z"/>
+  <path fill="#ffdf9a" d="M720 159q-67-2-95 13t-165 32h260Z"/>
+  <path fill="#36705a" d="M720 147q-46 1-68 25-49-2-107 32h175Z"/>
+  <use href="#palm" transform="translate(657 189) rotate(-20) scale(1.05)"/>
+  <use href="#palm" transform="translate(680 184) rotate(9) scale(.78)"/>
+  <path fill="#143d3b" d="M720 170q-14-12-37 1-29-5-39 14-39-3-77 19h153Z"/>
+</svg>

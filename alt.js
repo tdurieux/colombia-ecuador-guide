@@ -37,13 +37,67 @@ const Profile = (() => {
     const say = s => `${s.date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}, ${s.name}, ${metres(s.m)}`;
     const draw = () => { W = el.clientWidth; H = el.clientHeight; if (!W || !H) return; const base = o.axis === false ? 4 : 24, head = o.names ? 34 : 30, L = 0, top = Math.max(...S.map(s => s.m), 2600); X = v => L + v / S.days * (W - L); Y = m => H - base - m / top * (H - base - head);
       const P = smooth([[0, S[0].m], ...S.map(s => [s.at, s.m]), [S.days, S.at(-1).m]].map(([a, m]) => [X(a), Y(m)])), line = P.map(p => p.map(v => v.toFixed(1)).join(" ")).join("L"), floor = H - base + 5, u = "pr" + Math.random().toString(36).slice(2, 7);
-      const first = new Set, used = []; const names = !o.names ? "" : S.map((s, i) => ({ s, i })).filter(({ s }) => !first.has(s.id) && first.add(s.id)).sort((a, b) => b.s.m - a.s.m).map(({ s, i }) => { const x = X(s.at), t = short(s.name), w = t.length * 7.7 + 10; let a = x - w / 2, an = "middle", tx = x; if (a < 2) { a = 2; an = "start"; tx = 2; } if (a + w > W - 2) { a = W - 2 - w; an = "end"; tx = W - 2; } const y = Math.min(...P.filter(q => q[0] > a + 2 && q[0] < a + w - 2).map(q => q[1]), Y(s.m)) - 10, b = [a, y - 14, a + w, y + 5]; if (used.some(q => b[0] < q[2] && q[0] < b[2] && b[1] < q[3] && q[1] < b[3])) return ""; used.push(b); return `<text class="nm-p" x="${tx.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${an}">${esc(t)}</text>`; }).join("");
+      const levels = [1000, 2000, 3000, 4000].filter(m => m < top - 150);
+      const first = new Set(), used = levels.map(m => [W - 66, Y(m) - 19, W, Y(m)]);
+      const names = !o.names ? "" : S.filter(s => !first.has(s.id) && first.add(s.id)).sort((a, b) => b.m - a.m).map(s => {
+        const x = X(s.at), t = short(s.name), w = t.length * 7.7 + 10;
+        let a = x - w / 2, an = "middle", tx = x;
+        if (a < 2) { a = 2; an = "start"; tx = 2; }
+        if (a + w > W - 2) { a = W - 2 - w; an = "end"; tx = W - 2; }
+        const y = Math.min(...P.filter(q => q[0] > a + 2 && q[0] < a + w - 2).map(q => q[1]), Y(s.m)) - 10;
+        const b = [a, y - 14, a + w, y + 5];
+        if (used.some(q => b[0] < q[2] && q[0] < b[2] && b[1] < q[3] && q[1] < b[3])) return "";
+        used.push(b);
+        const leader = Y(s.m) - y > 22 ? `<path class="gl" d="M${x.toFixed(1)} ${(y + 5).toFixed(1)}V${(Y(s.m) - 6).toFixed(1)}"/>` : "";
+        return `${leader}<text class="nm-p" x="${tx.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${an}">${esc(t)}</text>`;
+      }).join("");
       const step = W / S.days < 22 ? (W / S.days < 9 ? 7 : 3) : 1, axis = o.axis === false ? "" : [...Array(S.days)].map((_, i) => i % step || (i && X(i + .5) < 64) ? "" : `<text class="ax" x="${Math.max(2, X(i + .5) - (i ? 0 : 14)).toFixed(1)}" y="${H - 6}" text-anchor="${i ? "middle" : "start"}">${add(DAY[r][0][0], i).getDate()}${i == 0 || add(DAY[r][0][0], i).getDate() <= step ? " " + add(DAY[r][0][0], i).toLocaleDateString("en-GB", { month: "short" }) : ""}</text>`).join("");
-      el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><clipPath id="${u}"><path d="M0 ${floor}L${line}L${W} ${floor}Z"/></clipPath><g clip-path="url(#${u})">${ZONES.map(z => { const a = Y(Math.min(z.to, top + 900)), b = z.from ? Y(z.from) : floor; return a < b ? `<rect class="z-${z.id}" x="0" width="${W}" y="${a.toFixed(1)}" height="${(b - a + .5).toFixed(1)}"/>` : ""; }).join("")}<image href="map/contours.svg" x="0" y="${floor - 620}" width="620" height="620"/><image href="map/contours.svg" x="620" y="${floor - 620}" width="620" height="620"/><image href="map/contours.svg" x="1240" y="${floor - 620}" width="620" height="620"/><image href="map/contours.svg" x="1860" y="${floor - 620}" width="620" height="620"/></g><path class="rg" d="M${line}"/>${[1000, 2000, 3000, 4000].filter(m => m < top - 150).map(m => `<path class="gl" d="M0 ${Y(m).toFixed(1)}H${W}"/>${o.names ? `<text class="ax gt" x="${W - 6}" y="${(Y(m) - 4).toFixed(1)}" text-anchor="end">${m.toLocaleString("en-US")} m</text>` : ""}`).join("")}${names}${axis}</svg><div class="cu" hidden><i></i><b></b></div>`; mark(cur); };
+      // Mark arrivals, thinning only the drawing when adjacent stops would overlap.
+      let lastX = -Infinity, lastY = 0;
+      const points = S.map((s, i) => {
+        const x = X(s.at), y = Y(s.m);
+        if (S[i - 1]?.id === s.id || Math.hypot(x - lastX, y - lastY) < 12) return "";
+        lastX = x; lastY = y;
+        return `<circle class="z-${zoneAt(s.m).id}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${o.names ? 4 : 3.25}"/>`;
+      }).join("");
+      const bands = ZONES.map(z => {
+        const a = Y(Math.min(z.to, top)), b = z.from ? Y(z.from) : floor;
+        return a < b ? `<rect class="z-${z.id}" width="${W}" y="${a.toFixed(1)}" height="${(b - a + .5).toFixed(1)}"/>` : "";
+      }).join("");
+      let heights = "";
+      const guides = levels.map(m => {
+        const y = Y(m).toFixed(1);
+        if (o.names) heights += `<text class="ax gt" x="${W - 6}" y="${Y(m) - 5}" text-anchor="end">${m.toLocaleString("en-US")} m</text>`;
+        return `<path class="gl" d="M0 ${y}H${W}"/>`;
+      }).join("");
+      const tile = H > 200 ? 520 : 320;
+      const contours = Array.from({length: Math.ceil(W / tile)}, (_, i) =>
+        `<image href="map/contours.svg" x="${i * tile}" y="${floor - tile}" width="${tile}" height="${tile}"/>`).join("");
+      // Redrawing during resize or when opening a card should never replay the trace.
+      const enter = !el.querySelector("svg");
+      el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" class="${enter ? "trace" : ""}">
+        <defs>
+          <clipPath id="${u}"><path d="M0 ${floor}L${line}L${W} ${floor}Z"/></clipPath>
+          <linearGradient id="${u}-light" x2="0" y2="1">
+            <stop stop-color="#fff" stop-opacity=".16"/>
+            <stop offset="1" stop-color="#081d32" stop-opacity=".09"/>
+          </linearGradient>
+        </defs>
+        ${guides}
+        <g clip-path="url(#${u})">
+          ${bands}<rect width="${W}" height="${floor}" fill="url(#${u}-light)"/>
+          <g opacity=".56">${contours}</g>
+        </g>
+        <path class="rg" pathLength="1" d="M${line}"/>
+        <g class="arrivals">${points}</g>
+        ${names}${heights}${axis}
+      </svg><div class="cu" hidden><i></i><b></b></div>`;
+      mark(cur);
+    };
     const mark = i => { cur = i; const s = S[i], c = el.querySelector(".cu"); if (!c) return; c.hidden = !s; if (!s) { el.setAttribute("aria-valuenow", 1); el.setAttribute("aria-valuetext", "No stop chosen"); return; } el.setAttribute("aria-valuenow", i + 1); el.setAttribute("aria-valuetext", say(s));
       const x = X(s.at), y = Y(s.m); c.style.transform = `translate(${x}px,0)`; c.style.setProperty("--y", y + "px"); c.className = "cu z-" + zoneAt(s.m).id; const b = c.querySelector("b"); b.textContent = `${s.date.toLocaleDateString("en-GB", { day: "numeric", month: "short" })} · ${short(s.name)} · ${metres(s.m)}`; const w = b.offsetWidth; b.style.transform = `translate(${Math.min(Math.max(-w / 2, 4 - x), W - 4 - w - x)}px,0)`; };
     const near = e => { const v = (e.clientX - el.getBoundingClientRect().left) / W * S.days; return S.reduce((a, s) => Math.abs(s.at - v) < Math.abs(S[a].at - v) ? s.k : a, 0); };
-    let held = false, keep = -1; const choose = i => { if (i == cur && held != "new") return; mark(i); keep = i; o.pick?.(S[i]); };
+    let held = false, keep = -1; const choose = i => { if (i == cur && held != "new") return; el.querySelector(".trace")?.classList.remove("trace"); mark(i); keep = i; o.pick?.(S[i]); };
     el.addEventListener("pointerdown", e => { if (e.button) return; held = "new"; keep = cur; el.setPointerCapture(e.pointerId); choose(near(e)); held = true; });
     el.addEventListener("pointermove", e => { if (held) choose(near(e)); else if (e.pointerType == "mouse") mark(near(e)); });
     const up = () => { if (held) o.done?.(); held = false; }; el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);

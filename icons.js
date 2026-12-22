@@ -1,9 +1,9 @@
 // One icon set, drawn on a 24-point grid with the same line. ico("hike") gives the drawing.
 const ICONS = {
-  trip: '<circle cx="6" cy="18.500" r="2.500"/><circle cx="18" cy="5.500" r="2.500"/><path d="M8.500 18.500H15a3.500 3.500 0 0 0 0-7H9a3.500 3.500 0 0 1 0-7h6.500"/>',
-  hike: '<path d="M8.500 3v8.500l-1 3.500H3.500v4h5l2.500-1.500 3 1.500h6.500v-2.200c0-1.800-1.300-2.800-3-3.100l-3-.7V3Z"/><path d="M14.500 6H12M14.500 9H12M3.500 19v2h17v-2"/>',
-  arch: '<path d="M4 21V9l8-5.500L20 9v12M2.500 21h19M8 21v-6.500a4 4 0 0 1 8 0V21"/>',
-  sea: '<path d="M2.500 8.500c2.400-2.700 4.700-2.700 7 0s4.700 2.700 7 0c1.700-1.900 3.300-2.500 5-1.600M2.500 13.500c2.400-2.700 4.700-2.700 7 0s4.700 2.700 7 0c1.700-1.900 3.300-2.500 5-1.600M2.500 18.500c2.400-2.700 4.700-2.700 7 0s4.700 2.700 7 0c1.700-1.900 3.300-2.500 5-1.600"/>',
+  trip: '<circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8.5"/>',
+  hike: '<path d="m2 20 9-16 5 9 2-3 4 10H2Zm5-9 3 1 2-2 3 2m-3 8 4-7"/>',
+  arch: '<path d="M3 21V10a9 9 0 0 1 18 0v11M1.5 21h21M8 21V11a4 4 0 0 1 8 0v10M3 12h5m8 0h5M12 2v5"/>',
+  sea: '<path d="M2 7q2.5 2.5 5 0t5 0 5 0 5 0M2 12q2.5 2.5 5 0t5 0 5 0 5 0M2 17q2.5 2.5 5 0t5 0 5 0 5 0"/>',
   eat: '<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 3c-2.300 1-3.500 3.500-3.500 7 0 2.300 1.300 4 3.500 4Z"/>',
   stay: '<path d="M3 19V6M3 16h18v3M21 16v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="12" r="2"/>',
   museum: '<path d="M3 9.500 12 4l9 5.500ZM5 20.500h14M3.500 20.500h17M6 12v6M10 12v6M14 12v6M18 12v6"/>',
@@ -12,7 +12,7 @@ const ICONS = {
   safe: '<path d="M12 3 19.500 6v5.500c0 4.700-3.200 8-7.500 9.500-4.300-1.500-7.500-4.800-7.500-9.500V6Z"/><path d="m9 12 2.200 2.200L15.200 10"/>',
   near: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.200"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
   heart: '<path d="M12 20.500S3.500 15 3.500 9A4.700 4.700 0 0 1 12 6.400 4.700 4.700 0 0 1 20.500 9c0 6-8.500 11.500-8.500 11.500Z"/>',
-  nature: '<path d="M5 19C4 10 9 4.500 20 4c.5 11-5 16-14 15M5 21c1-5 4-9 9-11.500"/>',
+  nature: '<path d="M5 18C2 8 10 5 21 3c0 12-6 19-16 15Zm-2 3 12-12m-5 5v-4m0 4h5"/>',
   culture: '<path d="M5 4.500c4.500 1.500 9.500 1.500 14 0V11c0 5-3 8.500-7 9.500C8 19.500 5 16 5 11Z"/><path d="M8.500 10c.8-.8 1.700-.8 2.500 0M13 10c.8-.8 1.700-.8 2.500 0M9 14.500c2 1.500 4 1.500 6 0"/>',
   view: '<path d="M2.500 19 9 8.500l4 6.500 2.500-3.500 6 7.500Z"/><circle cx="17" cy="6" r="2.300"/>',
   relax: '<path d="M3 13.500h18c0 4-3.500 6.500-9 6.500s-9-2.500-9-6.500ZM8 10c-1.500-1.700 1.500-2.800 0-4.700M12 10c-1.500-1.700 1.500-2.800 0-4.700M16 10c-1.500-1.700 1.500-2.800 0-4.700"/>',
@@ -50,7 +50,7 @@ const ICONS = {
   swim: '<circle cx="17" cy="8" r="2"/><path d="m3.500 13.500 6-5.500 5 5M2.500 17c2-1.700 4-1.700 6 0s4.500 1.700 7 0 4-1.700 6 0M2.500 21c2-1.700 4-1.700 6 0s4.500 1.700 7 0 4-1.700 6 0"/>',
   shop: '<path d="M5 8.500h14V21H5ZM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/>',
   sleep: '<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z"/>',
-  check: '<path d="M6 3.500h12v17H6ZM9 8.500l1.200 1.200L12.500 7.500M9 14.500l1.200 1.200 2.300-2.200M14.500 9H16M14.500 15H16"/>',
+  check: '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="m7.5 9 1.3 1.3L11 7.5M14 9h2.5m-9 6 1.3 1.3L11 13.5M14 15h2.5"/>',
   tour: '<path d="M5 21V3.500M5 4.500c5-2 8 2 14 0V13c-6 2-9-2-14 0"/>',
   fine: '<path d="M3 17.500h18M4.500 17.500a7.500 7.500 0 0 1 15 0M12 10V8M10.500 7.500h3M5 20.500h14"/>',
   local: '<path d="M4 11h16c0 5-3 8-8 8s-8-3-8-8ZM8 8c-1-1.300 1-2 0-3.500M12 8c-1-1.300 1-2 0-3.500M16 8c-1-1.300 1-2 0-3.500M8.500 21h7"/>',
@@ -89,6 +89,6 @@ const ico = (n, c = "") => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden
 
 // what kind of picture and icon each thing gets
 const KIND = { "salmona-tour": "building", "candelaria-walk": "square", monserrate: "viewpoint", "salt-cathedral": "cave", "cocora-loop": "trail", "coffee-farm": "farm", "hot-springs": "hotspring", "riosucio-carnival": "festival", "comuna-13": "street", metrocable: "viewpoint", penol: "viewpoint", "camino-real": "trail", "earth-workshops": "workshop", "chicamocha-hike": "trail", "chicamocha-park": "viewpoint", "cartagena-walk": "street", "san-felipe-visit": "fort", palenque: "village", "wall-sunset": "fort", "rosario-snorkel": "reef", "lost-city": "ruin", "tayrona-walk": "beach", "taganga-walk": "beach", "battle-of-flowers": "festival", "gran-parada": "festival", "casa-terracota": "workshop", "guatavita-lake": "lake", "pink-dolphins": "river", "amazon-night": "forest", "providencia-reef": "reef", "quito-walk": "square", "basilica-towers": "church", "brutalist-quito": "building", teleferiqo: "viewpoint", "otavalo-market": "market", "cuicocha-rim": "lake", "cotopaxi-refuge": "volcano", "quilotoa-loop": "trail", "quilotoa-day": "lake", "hat-workshop": "workshop", "cajas-route-1": "lake", "ingapirca-trip": "ruin",
-  "san-felipe": "fort", "san-pedro-claver": "church", compania: "church", "san-francisco": "church", mambo: "building", mamm: "building", fragmentos: "museum", "capilla-del-hombre": "building", pumapungo: "ruin" };
+  "san-felipe": "fort", "san-pedro-claver": "church", compania: "church", "san-francisco": "church", mambo: "museum", mamm: "museum", fragmentos: "museum", "capilla-del-hombre": "museum", pumapungo: "museum" };
 const EATS = { fine: ["Fine cooking", "fine"], local: ["Traditional", "local"], sea: ["Fish and sea", "fish"], grill: ["Grill", "grill"], market: ["Market and street", "market"], cafe: ["Coffee", "coffee"], sweet: ["Bakery and sweets", "sweet"], bar: ["Bars and music", "bar"], veg: ["Vegetarian", "veg"], world: ["World", "world"] };
 const STAYS = { colonial: ["Historic house", "colonial"], hacienda: ["Hacienda", "hacienda"], design: ["Design", "design"], lodge: ["Forest and river lodge", "lodge"], beach: ["By the sea", "beach"], mountain: ["Mountain lodge", "peak"], glamp: ["Cabin or dome", "glamp"], inn: ["Family inn", "inn"], hostel: ["Hostel", "hostel"], city: ["City hotel", "city"] };

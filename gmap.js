@@ -18,7 +18,10 @@ const GMap = (() => {
   const width = (t, f) => wide[f + t] ||= (ruler.font = f + " " + FONT, ruler.measureText(t).width);
   const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
   function pins(m) {
-    const box = document.createElement("div"); box.className = "pins"; let groups = [];
+    const box = document.createElement("div"); box.className = "pins"; let groups = [], visible = new Map();
+    const locationPin = document.createElement("i");
+    locationPin.className = "me";
+    locationPin.title = "You are here";
     box.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; e.stopPropagation(); const g = groups[+b.dataset.g]; if (!g) return;
       const la = g.map(p => p.r.lat), lo = g.map(p => p.r.lon), span = Math.max(Math.max(...la) - Math.min(...la), Math.max(...lo) - Math.min(...lo));
       if (g.length > 1 && span > .0003 && m.eng.closer(g.map(p => [p.r.lat, p.r.lon]))) return; if (g.length > 1 && m.opt.onGroup?.(g.map(p => p.r))) return;
@@ -32,10 +35,56 @@ const GMap = (() => {
         const w = width(t, "700 14px") + 6, main = m.cat && fits(p) ? m.cat : p.r.ic, more = on || m.cat ? [] : [...new Set(g.flatMap(q => q.r.cats || []))].filter(c => c != main);
         if (more.length) for (const s of [1, -1]) { const v = Math.max(w, more.length * 18), b = s > 0 ? [p.x + 21, p.y - 14, p.x + 22 + v, p.y + 23] : [p.x - 21 - v, p.y - 14, p.x - 19, p.y + 23]; if (!taken.some((o, j) => j != i && hit(b, o))) { taken.push(b); return [t, s, more]; } }
         for (const s of [1, -1]) { const b = s > 0 ? [p.x + 21, p.y - 9, p.x + 22 + w, p.y + 11] : [p.x - 21 - w, p.y - 10, p.x - 19, p.y + 10]; if (on && s > 0 || !taken.some((o, j) => j != i && hit(b, o))) { taken.push(b); return [t, s]; } } return null; });
-      const had = box.contains(document.activeElement);
-      box.innerHTML = groups.map((g, i) => { const p = g[0], on = p.r.k == m.sel, many = g.length > 1 && !on, l = names[i];
-        return `<button type="button" data-g="${i}" class="pn z-${p.r.z || "none"}${on ? " on" : many ? " many" : ""}${fits(p) || on ? "" : " dim"}${l && l[1] < 0 ? " lf" : ""}${l?.[2] ? " wk2" : ""}" style="left:${p.x.toFixed(1)}px;top:${p.y.toFixed(1)}px" aria-label="${esc(`${p.n} ${l ? l[0] : p.r.t}${g.length > 1 ? ", with " + g.slice(1).map(q => q.r.t).join(", ") : ""}`)}" title="${esc(g.map(q => q.r.t).join(", "))}">${mark(m.opt.num ? p.r.num : m.opt.quiet ? 0 : many && p.r.g ? g.length : p.n, m.cat && fits(p) ? m.cat : p.r.ic)} ${l ? `<span>${esc(l[0])}${l[2] ? `<small>${l[2].map(c => ico(c)).join("")}</small>` : ""}</span>` : ""}</button>`; }).join("") + (m.here ? (() => { const [x, y] = proj(...m.here); return `<i class="me" style="left:${x}px;top:${y}px" title="You are here"></i>`; })() : "");
-      if (had) box.querySelector(".on")?.focus({ preventScroll: true });
+      // Keep the button and its icon alive as the camera moves. Only a change
+      // of group, category or label needs new markup, even during a long zoom.
+      const had = box.contains(document.activeElement), next = new Map();
+      groups.forEach((g, i) => {
+        const p = g[0], row = p.r, on = row.k == m.sel, many = g.length > 1 && !on, l = names[i];
+        let pin = visible.get(row);
+        if (!pin) {
+          const button = document.createElement("button");
+          button.type = "button";
+          pin = { button };
+          box.append(button);
+        }
+        next.set(row, pin);
+        const b = pin.button;
+        b.style.left = p.x.toFixed(1) + "px";
+        b.style.top = p.y.toFixed(1) + "px";
+        if (b.dataset.g != i) b.dataset.g = i;
+        const cls = `pn z-${row.z || "none"}${on ? " on" : many ? " many" : ""}${fits(p) || on ? "" : " dim"}${l && l[1] < 0 ? " lf" : ""}${l?.[2] ? " wk2" : ""}`;
+        if (b.className !== cls) b.className = cls;
+        const num = m.opt.num ? row.num : m.opt.quiet ? 0 : many && row.g ? g.length : p.n;
+        const icon = m.cat && fits(p) ? m.cat : row.ic;
+        if (!b.firstChild || pin.num !== num || pin.icon !== icon) {
+          b.firstChild?.remove();
+          b.insertAdjacentHTML("afterbegin", mark(num, icon));
+          pin.num = num;
+          pin.icon = icon;
+        }
+        const title = g.map(q => q.r.t).join(", ");
+        const label = `${p.n} ${l ? l[0] : row.t}${g.length > 1 ? ", with " + g.slice(1).map(q => q.r.t).join(", ") : ""}`;
+        if (b.title !== title) b.title = title;
+        if (pin.label !== label) {
+          b.setAttribute("aria-label", label);
+          pin.label = label;
+        }
+        const caption = l ? `<span>${esc(l[0])}${l[2] ? `<small>${l[2].map(c => ico(c)).join("")}</small>` : ""}</span>` : "";
+        if (pin.caption !== caption) {
+          b.firstChild.nextSibling?.remove();
+          if (caption) b.insertAdjacentHTML("beforeend", caption);
+          pin.caption = caption;
+        }
+      });
+      visible.forEach(({button}, row) => { if (!next.has(row)) button.remove(); });
+      visible = next;
+      if (m.here) {
+        const [x, y] = proj(...m.here);
+        if (!locationPin.isConnected) box.append(locationPin);
+        locationPin.style.left = x + "px";
+        locationPin.style.top = y + "px";
+      } else locationPin.remove();
+      if (had && !box.contains(document.activeElement)) box.querySelector(".on")?.focus({ preventScroll: true });
       return taken;
     };
     return { box, layout };
@@ -63,10 +112,13 @@ const GMap = (() => {
   let shapes; const geo = () => { if (shapes) return shapes; const land = path(BASE.land, 1), focus = path(BASE.focus, 1), rest = new Path2D(land); rest.addPath(focus);
     return shapes = { land, focus, rest, lake: path(BASE.lake, 1), urban: path(BASE.urban, 1), border: path(BASE.border), adm: path(BASE.adm), river: BASE.river.map(r => path(r[1])), road: BASE.road.map(r => path(r[1])) }; };
   const pics = {}, waiting = new Set, img = n => { if (!pics[n]) { const i = pics[n] = new Image; i.onload = () => { i.ok = 1; clearTimeout(img.t); img.t = setTimeout(() => waiting.forEach(f => f()), Object.values(pics).every(p => p.ok) ? 0 : 400); }; i.src = `map/${n}.webp`; } return pics[n]; };
-  const legs = {}, plain = r => (BASE.route[r] || []).map(([m, a, b, w]) => [m, a, b, run(w)]);
+  // The base map also has detours to places saved for a later trip.
+  const legs = {}, plain = r => (BASE.route[r] || [])
+    .filter(([, , b]) => spots[b]?.trip !== "later" || ROUTES[r].days.some(d => d[2].includes(b)))
+    .map(([m, a, b, w]) => [m, a, b, run(w)]);
   // the whole trip: the known lines if the order is as planned, else a line for each hop (the road when we have it)
   const spots = Object.fromEntries(PLACES.map(p => [p.id, p])), hop = (a, b) => { for (const k of ["four", "two", "trek"]) for (const l of BASE.route[k] || []) if (l[0] != "f" && (l[1] == a && l[2] == b || l[1] == b && l[2] == a)) return [l[0], a, b, run(l[3])]; const p = spots[a], q = spots[b], x0 = X(p.lon), y0 = Y(p.lat), x1 = X(q.lon), y1 = Y(q.lat), d = Math.hypot(x1 - x0, y1 - y0) || 1, cx = (x0 + x1) / 2 + (y1 - y0) / d * d * .14, cy = (y0 + y1) / 2 - (x1 - x0) / d * d * .14; return [d > 90 ? "f" : "b", a, b, [...Array(25)].map((_, i) => { const t = i / 24, u = 1 - t; return [u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1]; })]; };
-  const route = r => legs[r] ||= r != "all" ? plain(r) : typeof Plan == "undefined" || !Plan.changed() ? [...plain("four"), ...plain("two")].filter(l => !["san-andres", "zipaquira"].includes(l[2]) || (typeof Plan != "undefined" && Plan.days.some(d => d.p == l[2]))) : (() => { const L = [], seen = new Set; let a = ""; Plan.days.forEach(d => { for (const b of [d.p, d.h || d.p]) { if (a && b != a) { const k = [a, b].sort().join(); if (!seen.has(k)) { seen.add(k); L.push(hop(a, b)); } } a = b; } }); return L; })();
+  const route = r => legs[r] ||= r != "all" ? plain(r) : typeof Plan == "undefined" || !Plan.changed() ? [...plain("four"), ...plain("two")].filter(l => l[2] !== "zipaquira" || (typeof Plan != "undefined" && Plan.days.some(d => d.p == l[2]))) : (() => { const L = [], seen = new Set; let a = ""; Plan.days.forEach(d => { for (const b of [d.p, d.h || d.p]) { if (a && b != a) { const k = [a, b].sort().join(); if (!seen.has(k)) { seen.add(k); L.push(hop(a, b)); } } a = b; } }); return L; })();
   const WORDS = [["C O L O M B I A", -72, 2.7, 15, 0], ["E C U A D O R", -77.35, -1.55, 13, 0], ["VENEZUELA", -67.6, 8.3, 13, 1], ["PERU", -75.2, -4.7, 13, 1], ["BRAZIL", -67.2, -2.2, 13, 1], ["PANAMA", -80.6, 8.55, 11, 1], ["Caribbean Sea", -77.6, 13.2, 16, 2], ["Pacific Ocean", -81.6, 3.4, 16, 2], ["Galápagos Islands", -90.4, .75, 12, 2], ["COSTA RICA", -84.1, 10.1, 11, 1]];
 
   /* streets: when you zoom in, the squares of OpenStreetMap take over from the terrain. Only the squares you look at are asked for, and none is kept for later (their rules).

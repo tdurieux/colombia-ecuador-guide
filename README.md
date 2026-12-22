@@ -10,9 +10,13 @@ A static travel site: trips, things to do, places, museums, food, hotels and pla
 
 The site is public, and the itineraries show exact travel dates. `noindex` asks search engines to skip it, but anyone with the link can read it.
 
-## Photos of the sights
+## Photos
 
-Every picture is a drawing until a photo loads. Restaurants and hotels keep their drawing: their photos belong to them, so the page links to them instead. A sight shows the main photo of its Wikipedia article (`wiki` in `guides.js`). Without an article, the site takes the first Wikimedia Commons photo whose file name carries the name of the sight. A wrong one? Put your own in `photos/` and add a line to `MY_PHOTOS`: `"barichara/2"` is the third sight of Barichara.
+The booklet uses local JPEG copies of Wikimedia Commons photos for destinations and sights. Each destination has two cover images. Each sight has its own photo keyed by destination and original sight index in `photos/catalog.js`. Include the photographer, licence, source page, pixel width, optional caption and licence URL for each image. Caption a related subject or nearby view when the photo does not show the exact site. The booklet links back to the originals in Photos. Use Today → Offline to save the photos before losing connectivity. Run `node scripts/check-photos.mjs` after updating sights to check for missing files, duplicate images and incomplete credits.
+
+Restaurant and hotel photo pairs live in `photos/venues.js`, keyed by the listing name so the same venue can appear at several stops. The booklet excludes example dishes and links each remaining picture to its source. Restaurants with only example photos keep their text and links. The website shows the source in the photo viewer. Food photo labels appear only on the website. The booklet labels nearby views. Use `venue` only when the source identifies that location and `example` otherwise. Use `hotel` for the property itself and `area` for nearby views. These third-party photos retain their original rights. Check permissions before publishing them.
+
+The website also loads galleries online. Sights with a direct match use their local photo. For the others the site uses the Wikipedia article in its `wiki` list in `guides.js`. For a specific Wikimedia Commons photograph, use its exact title with the `File:` prefix. Without an article, the site takes the first Wikimedia Commons photo whose file name carries the name of the sight. A wrong one? Put your own in `photos/` and add a line to `MY_PHOTOS`: `"barichara/2"` is the third sight of Barichara.
 
 ## The planner
 
@@ -41,7 +45,7 @@ The key is visible to anyone who opens the site. That is normal for Google Maps,
 | `trips.js` | Things to do, details of each day, checklist, packing list, phrases |
 | `guides.js` | The long guide of each place: story, sights, walks with heights, plan for each date, food, safety, sources |
 | `place.js`, `dayplan.js` | How a place page looks, and the drawing of one day |
-| `booklet.js`, `booklet.css` | The printed booklet: a guide to the places, with or without the day plan, for the trip, one place or your own choice. Real photos or drawings, A4 pages or folded A5 sheets. Loaded only when opened (`#booklet-all`, `#booklet-quito`, `#booklet-choice`) |
+| `booklet.js`, `booklet.css` | The printed booklet: a guide to the places, with or without the day plan, for the trip, one place or your own choice. The places guide lists destinations by country and then by name. Its contents link directly to each destination and its activities, restaurants and accommodation. A dash means that section is absent. Running heads identify entries continuing from the previous page. Editions with a day plan follow the itinerary. Each destination opens with the introductory paragraphs from `PLACES[].guide` and the story from `GUIDE[id].story`. Illustrated contents with page links, clickable titles that open Google Maps, separate controls for venue websites and Check dates, a section picker, real photos or drawings, A4 pages or folded A5 sheets. Loaded only when opened (`#booklet-all`, `#booklet-quito`, `#booklet-choice`) |
 | `visits.js` | One guide for each activity and museum: story, steps, what to look at, tickets |
 | `sights.js` | One guide for each sight: who built it, when, the story, the intent, what to look at, sources |
 | `visit.js` | The pages of the sights, activities and museums, the calendar, and the full-screen photos |
@@ -55,12 +59,12 @@ The key is visible to anyone who opens the site. That is normal for Google Maps,
 | `basemap.js`, `map/` | Data of the terrain map: relief, sea, rivers, roads, towns and the route lines |
 | `travel.js` | Pin positions, self-guided walks, and the Today page |
 | `app.js`, `style.css` | How it works and looks |
-| `sw.js` | Offline copy. Add new files to its list, and at every update raise the number in `guide-13` and in every `?v=13` of `index.html` together, so that no browser mixes old and new files |
+| `sw.js` | Offline copy. Add new files to its list, and at every update raise the number in `guide-34` and in every `?v=34` of `index.html` together, so that no browser mixes old and new files |
 
 To try it on your computer: `python3 -m http.server`, then open http://localhost:8000.
 
 ## Services it uses
 
-Maps: Google Maps, with your key. No key needed for the rest. Forecast: [Open-Meteo](https://open-meteo.com/). Exchange rates: [ExchangeRate-API](https://www.exchangerate-api.com). Photos: Wikipedia and Wikimedia Commons. Streets: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Terrain map: [Natural Earth](https://www.naturalearthdata.com), public domain. Town altitudes: [GeoNames](https://www.geonames.org). Typeface: Archivo, in `fonts/`, under the Open Font License.
+Maps: Google Maps, with your key. No key needed for the rest. Forecast: [Open-Meteo](https://open-meteo.com/). Exchange rates: [ExchangeRate-API](https://www.exchangerate-api.com). Photos: Wikipedia and Wikimedia Commons. Streets: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Terrain map: [Natural Earth](https://www.naturalearthdata.com), public domain. Town altitudes: [GeoNames](https://www.geonames.org). Typefaces: Archivo and Source Serif 4, in `fonts/`, under the Open Font License.
 
 Bookings, costs, notes and pins are stored only in the visitor's browser, never in this repository.

@@ -11,10 +11,13 @@ const PlacePage = x => {
 
   /* four small drawings under the title */
   const glance = (p, g) => { const m = ALT[p.id], D = dates(p.id), top = 5000, Y = v => 92 - v / top * 84, c = g?.climate;
-    const peak = `<svg viewBox="0 0 200 96" preserveAspectRatio="none" class="gl-a" aria-hidden="true"><defs><clipPath id="gl${p.id}"><path d="M0 92 26 78 48 70 74 40 92 22 104 8 118 26 134 38 152 62 172 76 200 92Z"/></clipPath></defs><g clip-path="url(#gl${p.id})">${ZONES.map(z => `<rect class="z-${z.id}" x="0" width="200" y="${Y(Math.min(z.to, top)).toFixed(1)}" height="${(Y(z.from) - Y(Math.min(z.to, top)) + .5).toFixed(1)}" opacity="${zoneOf(p.id) == z ? 1 : .28}"/>`).join("")}</g><path class="rg" d="M0 ${Y(m).toFixed(1)}H200" vector-effect="non-scaling-stroke"/></svg>`;
+    const peak = `<svg viewBox="0 0 200 96" preserveAspectRatio="none" class="gl-a" aria-hidden="true"><defs><clipPath id="gl${p.id}"><path d="M0 92 19 75 29 73 51 46 64 58 86 31 92 28 104 8 116 25 123 29 146 55 158 43 171 64 182 70 200 92Z"/></clipPath></defs><g clip-path="url(#gl${p.id})">${ZONES.map(z => `<rect class="z-${z.id}" x="0" width="200" y="${Y(Math.min(z.to, top)).toFixed(1)}" height="${(Y(z.from) - Y(Math.min(z.to, top)) + .5).toFixed(1)}" opacity="${zoneOf(p.id) == z ? 1 : .32}"/>`).join("")}
+      <path d="M104 8 101 35 108 31 92 66 101 62 87 92H200V8ZM51 46 41 74 57 64 64 58Z" fill="#192655" opacity=".16"/>
+      <path d="m87 30 17-22 19 21-12-5 3 10-10-12-10 13 3-10Z" fill="#fff" opacity=".83"/>
+    </g><path class="rg" d="M0 ${Y(m).toFixed(1)}H200" vector-effect="non-scaling-stroke"/></svg><i class="elevation-dot" aria-hidden="true" style="top:${Y(m) / 96 * 100}%"></i>`;
     const temp = c ? `<div class="gl-t"><span style="left:${(c.lo + 5) / 45 * 100}%;right:${100 - (c.hi + 5) / 45 * 100}%"></span><em style="left:${(c.lo + 5) / 45 * 100}%">${c.lo}°</em><em style="left:${(c.hi + 5) / 45 * 100}%">${c.hi}°</em></div>` : "";
     const cal = [["Dec", -1, 1], ["Jan", 0, 31], ["Feb", 31, 28]].map(([n, s, l]) => `<div><b>${n}</b>${[...Array(l)].map((_, i) => `<i class="${D.has(s + i) ? "on" : ""}"></i>`).join("")}</div>`).join("");
-    return `<div class="glance z-${zoneOf(p.id).id}"><div class="gl-m">${peak}<p><b>${metres(m)}</b>${m < 100 ? "" : ` of ${top.toLocaleString("en-US")}`}</p></div>${c ? `<div>${temp}<p><b>${c.lo} to ${c.hi} °C</b> night and day</p></div><div><div class="gl-r" role="img" aria-label="${RAIN[c.rain]}">${[1, 2, 3].map(i => drop(i <= c.rain)).join("")}</div><p><b>${RAIN[c.rain]}</b>${D.size ? " when you are here" : ""}</p></div>` : ""}<div><div class="gl-c" aria-hidden="true">${cal}</div><p>${D.size ? `<b>${esc(whenOf(p))}</b>` : "<b>Not on your route</b>"}</p></div></div>`; };
+    return `<div class="glance z-${zoneOf(p.id).id}"><div class="gl-m"><div style="position:relative">${peak}</div><p><b>${metres(m)}</b>${m < 100 ? "" : ` of ${top.toLocaleString("en-US")}`}</p></div>${c ? `<div>${temp}<p><b>${c.lo} to ${c.hi} °C</b> night and day</p></div><div><div class="gl-r" role="img" aria-label="${RAIN[c.rain]}">${[1, 2, 3].map(i => drop(i <= c.rain)).join("")}</div><p><b>${RAIN[c.rain]}</b>${D.size ? " when you are here" : ""}</p></div>` : ""}<div><div class="gl-c" aria-hidden="true">${cal}</div><p>${D.size ? `<b>${esc(whenOf(p))}</b>` : "<b>Not on your route</b>"}</p></div></div>`; };
 
   /* sights, beside a map you can move */
   const known = (p, g) => g.sights.map((s, i) => ({ ...s, i, ll: s.ll || SPOT[s.m] })).filter(s => s.ll);
@@ -41,14 +44,24 @@ const PlacePage = x => {
   const next = p => { const S = Profile.stops("all"), i = S.findIndex(s => s.id == p.id), j = S.findLastIndex(s => s.id == p.id); if (i < 0) return ""; const l = [i && [S[i - 1], "Before"], j < S.length - 1 && [S[j + 1], "Next"]].filter(Boolean);
     return `<nav class="nx" aria-label="Along the trip">${l.map(([s, t]) => `<a href="#${s.id}" class="z-${zoneAt(s.m).id}"><small>${t} on the trip, ${s.date.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</small><b>${esc(Profile.short(s.name))}</b><span>${metres(s.m)}</span></a>`).join("")}</nav>`; };
 
+  const gallery = p => {
+    const many = Photos.get(p.id).length;
+    return many > 1 ? `<div class="mos m${Math.min(4, many - 1)}">${[...Array(Math.min(4, many - 1))].map((_, i) => `<div class="pic" data-ph="${p.id}" data-i="${i + 1}" data-credit="1" data-alt="${esc(p.n)}"></div>`).join("")}</div>` : "";
+  };
+  // On a direct link the article often renders before its photo list arrives.
+  function fillGallery(root, p) {
+    const story = root.querySelector("#p-why .story");
+    if (story && !story.parentElement.querySelector(".mos")) story.insertAdjacentHTML("afterend", gallery(p));
+  }
+
   function html(p) {
-    const g = G(p.id), z = zoneOf(p.id), E = EAT.filter(e => e[1] == p.id), S = STAY.filter(e => e[1] == p.id), GD = GUIDES.filter(e => e[1] == p.id), D = DO.filter(d => d[2] == p.id), M = MUSEUMS.filter(m => m.p == p.id && !g?.sights.some(s => s.m == m.id)), many = Photos.get(p.id).length;
-    const tab = [["p-why", "Story"], ["p-do", "What to see"], g?.walks.length && ["p-walk", "Walks"], g && ["p-days", Plan.days.some(d => d.p == p.id) ? "Your days" : "A day here"], (E.length || g) && ["p-eat", "Eat"], (S.length || nights(p) || p.stay) && ["p-stay", "Sleep"], ["p-tips", "Practical"]].filter(Boolean);
+    const g = G(p.id), z = zoneOf(p.id), E = EAT.filter(e => e[1] == p.id), S = STAY.filter(e => e[1] == p.id), GD = GUIDES.filter(e => e[1] == p.id), D = DO.filter(d => d[2] == p.id), M = MUSEUMS.filter(m => m.p == p.id && !g?.sights.some(s => s.m == m.id));
+    const tab = [["p-why", "Story"], ["p-do", "What to do"], g?.walks.length && ["p-walk", "Walks"], g && ["p-days", Plan.days.some(d => d.p == p.id) ? "Your days" : "A day here"], (E.length || g) && ["p-eat", "Eat"], (S.length || nights(p) || p.stay) && ["p-stay", "Sleep"], ["p-tips", "Practical"]].filter(Boolean);
     const story = (g ? g.story : p.guide).map((t, i) => `<p${i ? "" : ' class="big-s"'}>${esc(t)}</p>`).join("");
     return `<div class="pp z-${z.id}">${cover(p.id, p.n, p.one, [["#places", "Places"]], null)}<div class="w">${glance(p, g)}</div>
 <nav class="tabs" aria-label="This guide"><div class="w"><div class="tb">${tab.map(([i, t]) => `<a href="#${i}" data-to>${t}</a>`).join("")}</div>${x.hop(p)}</div></nav>
-<section id="p-why"><div class="w"><h2 class="sr">Story</h2>${p.check ? `<p class="warn" style="margin-bottom:24px">Check conditions before you go: ${p.c == "Ecuador" ? "roads and weather change daily this season." : "ask your hotel or operator about safety and roads."}</p>` : ""}<div class="story">${story}</div>${many > 1 ? `<div class="mos m${Math.min(4, many - 1)}">${[...Array(Math.min(4, many - 1))].map((_, i) => `<div class="pic" data-ph="${p.id}" data-i="${i + 1}" data-credit="1" data-alt="${esc(p.n)}"></div>`).join("")}</div>` : ""}</div></section>
-${g ? `<section id="p-do" class="sights scrolly" data-pp="${p.id}"><div class="w"><div class="sgs"><h2>What to see</h2>${g.sights.map((s, i) => sight(p, g, s, i)).join("")}</div><div class="dmap"><div class="smap"></div></div></div></section>` : `<section id="p-do"><div class="w"><h2>What to do</h2><ul class="ok" style="margin-top:16px">${p.todo.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div></section>`}
+<section id="p-why"><div class="w"><h2 class="sr">Story</h2>${p.check ? `<p class="warn" style="margin-bottom:24px">Check conditions before you go: ${p.c == "Ecuador" ? "roads and weather change daily this season." : "ask your hotel or operator about safety and roads."}</p>` : ""}<div class="story">${story}</div>${gallery(p)}</div></section>
+${g ? `<section id="p-do" class="sights scrolly" data-pp="${p.id}"><div class="w"><div class="sgs"><h2>What to do</h2>${g.sights.map((s, i) => sight(p, g, s, i)).join("")}</div><div class="dmap"><div class="smap"></div></div></div></section>` : `<section id="p-do"><div class="w"><h2>What to do</h2><ul class="ok" style="margin-top:16px">${p.todo.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div></section>`}
 ${g?.walks.length ? `<section class="tint" id="p-walk"><div class="w"><h2>${g.walks.length > 1 ? "Walks" : "The walk"}</h2>${g.walks.map(w => walk(g, w)).join("")}</div></section>` : ""}
 ${g ? `<section id="p-days"><div class="w"><h2>${Plan.days.some(d => d.p == p.id) ? "Your days here" : "A day here"}</h2><p class="sub">The line is your altitude, the dark ends are night, and each bar is how long something takes. ${a("#planner", "Change the plan")}</p><div class="dcs">${days(p, g).join("")}</div></div></section>` : ""}
 ${E.length || g ? `<section class="tint" id="p-eat"><div class="w"><h2>What to eat, and where</h2>${g ? `<div class="dishes">${g.eat.map(e => `<div><h3>${esc(e.n)}</h3><p>${esc(e.t)}</p></div>`).join("")}</div>` : ""}${E.length ? `<div class="fgrid">${E.slice().sort((q, r) => (r[6].rare || 0) - (q[6].rare || 0)).map(eatCard).join("")}</div>` : ""}</div></section>` : ""}
@@ -58,12 +71,25 @@ ${D.length ? `<section><div class="w"><h2>Book something here</h2><div class="gr
 <section><div class="w">${next(p) || `<h2>Nearby</h2><div class="grid" style="margin-top:18px">${PLACES.filter(o => o != p).map(o => [Math.hypot(o.lat - p.lat, o.lon - p.lon), o]).sort((q, r) => q[0] - r[0]).slice(0, 4).map(q => placeCard(q[1])).join("")}</div>`}${g ? `<details class="srcs"><summary>Sources, read in December 2026</summary><p style="margin-bottom:12px">Prices, hours, rules and safety come from these pages. Much of the history, the details to look for, map positions and usual temperatures is general knowledge, not checked page by page. Where we could not confirm something, the guide says so.</p><ol>${g.src.map(s => `<li>${a(s[1], esc(s[0]))}</li>`).join("")}</ol></details>` : ""}</div></section></div>`;
   }
 
-  // photos of all the sights of a place
-  const photos = p => Photos.more(p.id, (G(p.id)?.sights || []).map((s, i) => ({ id: p.id + "/" + i, pages: s.wiki || [], name: s.n.replace(/[:(].*/, ""), town: s.q.split(",").slice(-2, -1)[0]?.trim() || Profile.short(p.n) })));
+  const photoInfo = (p, s, i) => ({
+    id: p.id + "/" + i, pages: s.wiki || [], name: s.n.replace(/[:(].*/, ""),
+    town: s.q.split(",").slice(-2, -1)[0]?.trim() || Profile.short(p.n)
+  });
+  const photos = p => Photos.more(p.id, (G(p.id)?.sights || []).map((s, i) => photoInfo(p, s, i)));
+  // A trip or a visit can be opened before any of the place guides.
+  function relatedPhotos(root) {
+    const ids = new Set([...root.querySelectorAll('.dy [data-ph*="/"],.card [data-ph*="/"]')].map(e => e.dataset.ph));
+    const requested = [];
+    for (const id of ids) {
+      const [place, i] = id.split("/"), sight = G(place)?.sights[i];
+      if (sight) requested.push(photoInfo(by[place], sight, i));
+    }
+    if (requested.length) Photos.more(root.querySelector(".dy") ? "trip" : "related-" + requested[0].id.split("/")[0], requested);
+  }
   let live = null, onScroll = null;
   function stop() { live?.stop(); live = null; if (onScroll) removeEventListener("scroll", onScroll); onScroll = null; }
   function mount(root) {
-    stop(); const box = root.querySelector("[data-pp]"); if (!box) return; const p = by[box.dataset.pp], g = G(p.id), el = box.querySelector(".smap"); photos(p); if (!el) return; const z = zoneOf(p.id).id;
+    stop(); const box = root.querySelector("[data-pp]"); if (!box) return relatedPhotos(root); const p = by[box.dataset.pp], g = G(p.id), el = box.querySelector(".smap"); photos(p); if (!el) return; const z = zoneOf(p.id).id;
     const jump = i => { const c = $("s-" + i); c?.scrollIntoView({ block: matchMedia("(max-width:1000px)").matches ? "start" : "center" }); };
     const L = known(p, g), med = v => v.slice().sort((q, r) => q - r)[v.length >> 1], la = med(L.map(s => s.ll[0])), lo = med(L.map(s => s.ll[1])), far = L.map(s => Math.hypot(s.ll[0] - la, s.ll[1] - lo)), mid = far.slice().sort((q, r) => q - r)[Math.max(1, Math.ceil(L.length * .7) - 1)] || 0;
     const m = live = GMap.make(el, { page: true, street: 1, gq: full(p), wheel: 1, locate: T.locate, onPick: r => jump(+r.k) }), rows = g.sights.map((s, i) => { const c = L.find(l => l.i == i)?.ll; return { k: "" + i, t: s.n, s: s.n.replace(/ \(.*\)|[:,].*/g, "").replace(/^(.{14,28}) .*$/, "$1").replace(/( (de|del|la|las|los|el|to|and|y|of|the|San|Santo|Santa))+$/, ""), sub: s.open, q: s.q, lat: c?.[0], lon: c?.[1], z, ic: s.kind || "view" }; });
@@ -74,5 +100,5 @@ ${D.length ? `<section><div class="w"><h2>Book something here</h2><div class="gr
     const read = () => { tick = 0; const line = matchMedia("(max-width:1000px)").matches ? innerHeight * .55 : innerHeight * .45; let i = -1; cards.forEach((c, n) => { const r = c.getBoundingClientRect(); if (r.top < line && r.bottom > 80) i = n; }); if (i != was) { was = i; cards.forEach((c, n) => c.classList.toggle("on", n == i)); live?.select(i < 0 ? "" : "" + i); } };
     onScroll = () => { tick ||= requestAnimationFrame(read); }; addEventListener("scroll", onScroll, { passive: true }); read();
   }
-  return { html, mount, stop, plan, own, photos, has: id => !!G(id) };
+  return { html, mount, stop, plan, own, photos, fillGallery, has: id => !!G(id) };
 };

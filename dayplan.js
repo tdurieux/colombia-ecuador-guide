@@ -1,6 +1,6 @@
 // One day, drawn: light, altitude and how long each thing takes. Used on the trip, on Today, in the guides and on paper.
 const DayPlan = x => {
-  const { esc, a, gm, full, by } = x, enc = encodeURIComponent, H0 = 5, H1 = 23;
+  const { venueUrl, esc, a, gm, full, by } = x, enc = encodeURIComponent, H0 = 5, H1 = 23;
   const mins = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; }, clock = m => String(Math.floor(m / 60) % 24).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"), long = m => m >= 600 ? "" : m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + m % 60 : "");
   const X = m => Math.min(100, Math.max(0, (m / 60 - H0) / (H1 - H0) * 100)), GO = new Set("fly bus drive taxi boat jeep train cable walk hike".split(" "));
   const NAME = { fly: "Flight", bus: "Bus", drive: "By car", taxi: "Taxi", boat: "Boat", jeep: "Jeep", train: "Train", cable: "Cable car", walk: "Walk", hike: "Hike", see: "Visit", museum: "Museum", church: "Church", view: "View", eat: "Meal", coffee: "Coffee", market: "Market", swim: "Swim", relax: "Rest", party: "Festival", shop: "Shopping", sleep: "Sleep", tour: "Tour", check: "To do" };
@@ -18,11 +18,20 @@ const DayPlan = x => {
   const chip = (href, icon, t, c = "") => `<a class="lnkc ${c}" href="${esc(href)}"${ext(href)}>${ico(icon)}${t}</a>`;
   const leg = (s, prev) => { const l = s.leg; if (!l || !l.by) return ""; const b = l.by.toLowerCase(), k = /fly|flight|plane/.test(b) ? "fly" : /bus/.test(b) ? "bus" : /boat|ferry|launch/.test(b) ? "boat" : /jeep|4x4|willys/.test(b) ? "jeep" : /cable|gondola/.test(b) ? "cable" : /metro|tram|train/.test(b) ? "train" : /foot|walk/.test(b) ? "walk" : "drive";
     return `<p class="leg2">${ico(k)}<span>${esc([l.by[0].toUpperCase() + l.by.slice(1), l.min && long(l.min) || (l.min ? Math.round(l.min / 60) + " h" : ""), l.km && l.km + " km", l.cost].filter(Boolean).join(" · "))}</span>${s.q && prev?.q && prev.q != s.q ? a(`https://www.google.com/maps/dir/?api=1&origin=${enc(prev.q)}&destination=${enc(s.q)}${k == "walk" ? "&travelmode=walking" : /bus|train|cable/.test(k) ? "&travelmode=transit" : ""}`, "Route") : ""}</p>`; };
-  const row = (s, i, L, p, here) => { const g = sight(s.r), e = EAT.find(e => e[1] == p && s.t.includes(e[0])), m = g && g.s.m;
-    return `<li class="k-${GO.has(s.k) ? "go" : /eat|coffee|market/.test(s.k) ? "eat" : "do"}">${leg(s, L[i - 1])}<div class="dst"><span class="dic">${ico(s.k)}</span><div><p class="dtm"><b>${s.at}</b>${s.min && s.min < 600 ? ` to ${clock(mins(s.at) + s.min)} · ${long(s.min)}` : ""}<span>${NAME[s.k] || ""}</span></p><p class="dtt">${esc(s.t)}</p>${s.why ? `<p class="dwy">${esc(s.why)}</p>` : ""}<p class="lks">${g ? chip(here == g.id ? "#s-" + g.n : g.s.m ? "#" + g.s.m : `#sight-${g.id}-${g.n}`, g.s.kind || "see", esc(g.s.n.replace(/[:(].*/, "").trim()), here == g.id ? "in" : "") : ""}${m && here == g.id ? chip("#" + m, "museum", "Museum guide") : ""}${e ? chip(e[6].web || gm(e[6].q), EATS[e[6].type][1], esc(e[0])) : ""}${s.q ? chip(gm(s.q), "pin", "Map") : ""}${s.url || g?.s.url ? chip(s.url || g.s.url, "web", "Details") : ""}</p></div></div></li>`; };
+  // A planned meal can have a custom title. Keep its saved destination.
+  const venues = (s, p) => {
+    if (s.r?.startsWith("eat:")) {
+      const e = EAT.find(e => e[0] === s.r.slice(4));
+      return e ? [e] : [];
+    }
+    const list = s.k === "sleep" ? STAY : EAT;
+    return list.filter(e => e[1] === p && s.t.includes(e[0])).sort((a, b) => s.t.indexOf(a[0]) - s.t.indexOf(b[0]));
+  };
+  const row = (s, i, L, p, here) => { const g = sight(s.r), m = g && g.s.m;
+    return `<li class="k-${GO.has(s.k) ? "go" : /eat|coffee|market/.test(s.k) ? "eat" : "do"}">${leg(s, L[i - 1])}<div class="dst"><span class="dic">${ico(s.k)}</span><div><p class="dtm"><b>${s.at}</b>${s.min && s.min < 600 ? ` to ${clock(mins(s.at) + s.min)} · ${long(s.min)}` : ""}<span>${NAME[s.k] || ""}</span></p><p class="dtt">${esc(s.t)}</p>${s.why ? `<p class="dwy">${esc(s.why)}</p>` : ""}<p class="lks">${g ? chip(here == g.id ? "#s-" + g.n : g.s.m ? "#" + g.s.m : `#sight-${g.id}-${g.n}`, g.s.kind || "see", esc(g.s.n.replace(/[:(].*/, "").trim()), here == g.id ? "in" : "") : ""}${m && here == g.id ? chip("#" + m, "museum", "Museum guide") : ""}${venues(s, p).map(e => chip(venueUrl(e), s.k === "sleep" ? "stay" : EATS[e[6].type][1], esc(e[0]))).join("")}${s.q ? chip(gm(s.q), "pin", "Map") : ""}${s.url || g?.s.url ? chip(s.url || g.s.url, "web", "Details") : ""}</p></div></div></li>`; };
   // o: { p place id, t title, date, L steps, rain, cost, here (id of the guide page you are on), open, chartOnly }
   const card = o => { const L = o.L; if (!L.length) return `<article class="dc2 z-${zoneOf(o.p).id}">${o.t ? `<header>${o.date ? `<time>${esc(o.date)}</time>` : ""}<h3>${esc(o.t)}</h3></header>` : ""}<p class="sub">Nothing planned yet.</p></article>`;
     const list = `<ol class="dls">${L.map((s, i) => row(s, i, L, o.p, o.here)).join("")}</ol>${o.rain || o.cost ? `<div class="dft">${o.rain ? `<p>${ico("rain")}<span><b>If it rains or something is shut</b> ${esc(o.rain)}</span></p>` : ""}${o.cost ? `<p>${ico("money")}<span><b>Cost for one person</b> ${esc(o.cost)}</span></p>` : ""}</div>` : ""}`;
     return `<article class="dc2 z-${zoneOf(o.p).id}">${o.t ? `<header>${o.date ? `<time>${esc(o.date)}</time>` : ""}<h3>${esc(o.t)}</h3></header>` : ""}${chart(L, o.p)}${o.open === false ? `<details class="hrs"><summary>Hour by hour<span>${L.length} steps, ${L[0].at} to ${clock(Math.min(1439, mins(L.at(-1).at) + Math.min(180, L.at(-1).min || 60)))}</span></summary>${list}</details>` : list}</article>`; };
-  return { card, chart, sight, clock, mins, NAME };
+  return { card, chart, sight, clock, mins, NAME, venues };
 };
