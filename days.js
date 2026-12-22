@@ -1,8 +1,9 @@
 // The trip, one line per day. Your own changes from the planner sit on top of this, in your browser only.
 // [date, place, title, sleep in, [things to do], [restaurants], tip, travel to get here, [other plans for the same date]]
 const DAYS = [
-["2027-01-01","bogota","A quiet holiday and thin air","bogota",[],["El Chato"],"Check that restaurants open: it is New Year's Day.","",[]],
-["2027-01-02","bogota","Salmona and gold, for four","bogota",["candelaria-walk","monserrate"],["La Puerta Falsa","Plaza de La Perseverancia"],"Zipaquirá takes most of a day, so choose.","Taxi",["zipaquira"]],
+["2026-12-31","bogota","Land for New Year's Eve","bogota",[],[],"Book tonight's dinner now: many kitchens close early.","",[]],
+["2027-01-01","bogota","A quiet holiday, then the lights","bogota",["monserrate"],[],"Ask on the 31st which kitchens open today.","",[]],
+["2027-01-02","bogota","Salmona and gold, for four","bogota",["candelaria-walk"],["La Puerta Falsa","Plaza de La Perseverancia"],"Zipaquirá takes most of a day, so choose.","Taxi",["zipaquira"]],
 ["2027-01-03","filandia","Evening in Filandia","santa-rosa",[],["Helena Adentro"],"Book the return taxi from Filandia before dinner.","Plane to Pereira, 1 h",["santa-rosa"]],
 ["2027-01-04","cocora","The full loop","santa-rosa",["cocora-loop"],["Etnia Arte y Sabor"],"Be in Salento before 8:00.","Car and Willys jeep",["salento"]],
 ["2027-01-05","santa-rosa","A day in warm water","santa-rosa",["hot-springs"],[],"Take a dry layer for the evening.","Car, 40 min",[]],
@@ -54,10 +55,6 @@ const DAYS = [
 ["2027-02-20","villa-de-leyva","Market day and the empty square","villa-de-leyva",[],[],"The first two days are a weekend, so it will be lively.","Bus or car, 3–4 h",[]],
 ["2027-02-21","villa-de-leyva","First light, clay and bones","villa-de-leyva",["casa-terracota"],[],"","",[]],
 ["2027-02-22","villa-de-leyva","Monday in the country","villa-de-leyva",[],[],"","",[]],
-["2027-02-23","leticia","Down to the river","leticia",[],[],"Fly home from Bogotá.","Plane, 2 h",["san-andres"]],
-["2027-02-24","leticia","Upstream to Puerto Nariño","leticia",["pink-dolphins"],[],"","",["san-andres"]],
-["2027-02-25","leticia","Forest with the Tikuna, then the night","leticia",["amazon-night"],[],"","",["san-andres"]],
-["2027-02-26","leticia","Monkeys, then back to town","leticia",[],[],"","",["san-andres"]],
-["2027-02-27","leticia","Last morning, then Bogotá","bogota",[],[],"","Plane to Bogotá, 2 h",["san-andres"]],
-["2027-02-28","leticia","Home from Bogotá","",[],[],"","",["san-andres"],"bogota"]
+["2027-02-23","zipaquira","Under the salt, then Bogotá","bogota",["salt-cathedral"],[],"Book the car in Villa de Leyva two days before, with a long stop in Zipaquirá.","Car, about 2 h 30",[]],
+["2027-02-24","bogota","Home from Bogotá","",[],[],"Be at the airport three hours before the flight.","",[]]
 ];

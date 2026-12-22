@@ -1,12 +1,12 @@
 // The planner: the trip as a list of days that you can move. DAYS (days.js) is the starting point.
-// Your version stays in this browser (localStorage "plan1") and drives the map, the profile, Today and the calendar.
+// Your version stays in this browser (localStorage "plan2"; "plan1" is from when the trip began on 1 January) and drives the map, the profile, Today and the calendar.
 const Plan = (() => {
-  const START = DAYS[0][0], KEY = "plan1", iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"), day = s => new Date(s + "T12:00"), date = i => { const d = day(START); d.setDate(d.getDate() + i); return iso(d); };
+  const START = DAYS[0][0], KEY = "plan2", iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"), day = s => new Date(s + "T12:00"), date = i => { const d = day(START); d.setDate(d.getDate() + i); return iso(d); };
   const by = Object.fromEntries(PLACES.map(p => [p.id, p])), base = Object.fromEntries(DAYS.map(d => [d[0], d])), clone = o => JSON.parse(JSON.stringify(o)), str = (s, n = 200) => String(s ?? "").slice(0, n);
   // one day: g = "place|date" of the guide plan it uses, p = place, h = sleep in, n = own title, s = own steps (else the guide's)
   const fresh = () => DAYS.map(d => ({ g: d[1] + "|" + d[0], p: d[9] || d[1], h: d[3] }));
   const tidy = L => (Array.isArray(L) ? L : []).slice(0, 120).filter(d => d && by[d.p]).map(d => ({ g: /^[a-z-]*\|[\d-]*$/.test(d.g) ? d.g : "", p: d.p, h: by[d.h] ? d.h : "", ...(d.n ? { n: str(d.n, 80) } : {}), ...(Array.isArray(d.s) ? { s: d.s.slice(0, 30).map(x => ({ at: /^\d\d:\d\d$/.test(x.at) ? x.at : "12:00", min: Math.min(1440, Math.max(5, +x.min || 60)), k: str(x.k, 12).replace(/[^a-z]/g, ""), t: str(x.t, 260), ...(x.why ? { why: str(x.why, 400) } : {}), ...(x.m != null ? { m: +x.m || 0 } : {}), ...(x.q ? { q: str(x.q, 160) } : {}), ...(/^https?:\/\//.test(x.url) ? { url: str(x.url, 400) } : {}), ...(x.leg && typeof x.leg == "object" ? { leg: { by: str(x.leg.by, 20), ...(+x.leg.min ? { min: +x.leg.min } : {}), ...(+x.leg.km ? { km: +x.leg.km } : {}), ...(x.leg.cost ? { cost: str(x.leg.cost, 60) } : {}) } } : {}), ...(/^(sight|do|eat):/.test(x.r) ? { r: str(x.r, 90) } : {}) })) } : {}) }));
-  let P, past = []; try { const v = JSON.parse(localStorage.getItem(KEY) || "null"); P = v ? tidy(v) : null; } catch {} if (!P?.length) P = fresh();
+  let P, past = []; try { const v = JSON.parse(localStorage.getItem(KEY) || "null"), old = v ? null : JSON.parse(localStorage.getItem("plan1") || "null"); P = v ? tidy(v) : old ? [fresh()[0], ...tidy(old)] : null; } catch {} if (!P?.length) P = fresh();
   const pack = L => JSON.stringify(L), changed = () => pack(P) != pack(fresh());
   const guide = d => { const [id, t] = d.g.split("|"); return typeof GUIDE == "undefined" || !t ? null : GUIDE[id]?.days.find(x => x.d == t) || null; };
   const src = d => { const [id, t] = d.g.split("|"); return base[t]?.[1] == id ? base[t] : null; };

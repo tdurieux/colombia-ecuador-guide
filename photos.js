@@ -109,11 +109,11 @@ const Photos = (() => {
     const want = { en: new Set, es: new Set }; Object.values(pages).flat().forEach(t => { const [l, n] = split(t); want[l].add(n); });
     const pic = {}, files = {}, out = {};
     await Promise.all(Object.entries(want).flatMap(([l, s]) => chunk([...s], 45).map(async c => {
-      const q = (await api(l, { redirects: 1, prop: "pageimages", piprop: "thumbnail|name", pithumbsize: 960, pilimit: 50, pilicense: "free", titles: c.join("|") })).query, by = {}, to = {};
+      const q = (await api(l, { redirects: 1, prop: "pageimages", piprop: "thumbnail|name|original", pithumbsize: 960, pilimit: 50, pilicense: "free", titles: c.join("|") })).query, by = {}, to = {};
       (q.pages || []).forEach(p => by[p.title] = p);
       [...(q.normalized || []), ...(q.redirects || [])].forEach(r => to[r.from] = r.to);
       c.forEach(n => { let t = n; for (let i = 0; i < 3 && to[t]; i++) t = to[t]; const p = by[t];
-        if (p && p.thumbnail && !bad.test(p.pageimage) && safe(p.thumbnail.source)) { pic[l + ":" + n] = { u: p.thumbnail.source, f: p.pageimage }; files[p.pageimage] = 1; } });
+        if (p && p.thumbnail && !bad.test(p.pageimage) && safe(p.thumbnail.source)) { pic[l + ":" + n] = { u: p.thumbnail.source, f: p.pageimage, w: p.original?.width || p.thumbnail.width }; files[p.pageimage] = 1; } });
     })));
     const cred = {};
     await Promise.all(chunk(Object.keys(files), 45).map(async c => {
@@ -121,7 +121,7 @@ const Photos = (() => {
         (q.pages || []).forEach(p => { const i = p.imageinfo && p.imageinfo[0]; if (i) cred[p.title.replace(/^File:/, "").replace(/ /g, "_")] = { a: text(i.extmetadata?.Artist?.value).slice(0, 60), l: text(i.extmetadata?.LicenseShortName?.value), h: safe(i.descriptionurl) }; });
       } catch {} }));
     for (const [id, l] of Object.entries(pages)) { const seen = new Set;
-      out[id] = l.map(t => pic[split(t).join(":")]).filter(p => p && !seen.has(p.f) && seen.add(p.f)).map(p => { const c = cred[p.f.replace(/ /g, "_")] || {}; return [p.u, (c.a || "Wikimedia Commons") + (c.l ? ", " + c.l : ""), c.h || "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(p.f)]; }); }
+      out[id] = l.map(t => pic[split(t).join(":")]).filter(p => p && !seen.has(p.f) && seen.add(p.f)).map(p => { const c = cred[p.f.replace(/ /g, "_")] || {}; return [p.u, (c.a || "Wikimedia Commons") + (c.l ? ", " + c.l : ""), c.h || "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(p.f), p.w]; }); }
     return out;
   }
   // asks once a week, and keeps the answer on this device
@@ -130,25 +130,30 @@ const Photos = (() => {
     const f = await ask(pages); if (extra) await extra(f); Object.assign(found, f);
     try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), f })); } catch {}
   }
-  const load = () => keep("photos2", PHOTO_PAGES);
+  const load = () => keep("photos3", PHOTO_PAGES);
   // Sights without a Wikipedia article: look for a photo on Wikimedia Commons whose file name carries the name of the sight
   const DULL = new Set("museo museum iglesia church catedral cathedral parque park plaza square casa house centro center centre edificio building mercado market laguna lake sendero trail playa beach calle street mirador view viewpoint barrio puente bridge torre tower santa nacional national santuario colombia ecuador from with town walk route great little north south".split(" "));
   const plain = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  async function look({ name, town }) {
+  async function look({ name, town }, max = 1) {
     const words = plain(name).split(/[^a-z0-9]+/).filter(w => w.length > 4 && !DULL.has(w) && !plain(town).includes(w)); if (!words.length) return [];
-    const r = await fetch("https://commons.wikimedia.org/w/api.php?" + new URLSearchParams({ action: "query", format: "json", formatversion: "2", origin: "*", generator: "search", gsrnamespace: "6", gsrlimit: "12", gsrsearch: `${name} ${town} filetype:bitmap`, prop: "imageinfo", iiprop: "url|size|extmetadata", iiurlwidth: "960", iiextmetadatafilter: "Artist|LicenseShortName" })), q = r.ok ? (await r.json()).query : null;
-    return (q?.pages || []).sort((a, b) => a.index - b.index).filter(p => { const i = p.imageinfo?.[0], t = plain(p.title); return i && i.width >= 900 && i.width > i.height && !bad.test(p.title) && words.some(w => t.includes(w)) && safe(i.thumburl); }).slice(0, 1).map(({ title, imageinfo: [i] }) => [i.thumburl, (text(i.extmetadata?.Artist?.value).slice(0, 60) || "Wikimedia Commons") + (i.extmetadata?.LicenseShortName?.value ? ", " + text(i.extmetadata.LicenseShortName.value) : ""), safe(i.descriptionurl)]);
+    const r = await fetch("https://commons.wikimedia.org/w/api.php?" + new URLSearchParams({ action: "query", format: "json", formatversion: "2", origin: "*", generator: "search", gsrnamespace: "6", gsrlimit: max > 1 ? "40" : "12", gsrsearch: `${name} ${town} filetype:bitmap`, prop: "imageinfo", iiprop: "url|size|extmetadata", iiurlwidth: "960", iiextmetadatafilter: "Artist|LicenseShortName" })), q = r.ok ? (await r.json()).query : null;
+    return (q?.pages || []).sort((a, b) => a.index - b.index).filter(p => { const i = p.imageinfo?.[0], t = plain(p.title); return i && i.width >= 900 && (max > 1 || i.width > i.height) && !bad.test(p.title) && words.some(w => t.includes(w)) && safe(i.thumburl); }).slice(0, max).map(({ title, imageinfo: [i] }) => [i.thumburl, (text(i.extmetadata?.Artist?.value).slice(0, 60) || "Wikimedia Commons") + (i.extmetadata?.LicenseShortName?.value ? ", " + text(i.extmetadata.LicenseShortName.value) : ""), safe(i.descriptionurl), i.width]);
   }
+  // the same photo in another size. Wikimedia keeps a few fixed widths
+  const size = (p, w) => { const m = /^(https:\/\/upload\.wikimedia\.org\/.*)\/thumb\/(.+)\/\d+px-[^/]+$/.exec(p[0]), full = p[3] || 0; if (!m) return p[0]; const b = [330, 500, 960, 1280, 1920, 3840].find(q => q >= w) || 3840; if (full && b >= full) return full <= 4000 ? m[1] + "/" + m[2] : p[0].replace(/\/\d+px-/, `/${[1920, 1280, 960, 500, 330].find(q => q < full)}px-`); return p[0].replace(/\/\d+px-/, `/${b}px-`); };
   // photos of the sights in one guide, asked for when that page opens. L: [{ id, pages, name, town }]
-  const more = async (key, L) => { try { await keep("ph3-" + key, Object.fromEntries(L.map(s => [s.id, s.pages])), async f => { await Promise.all(L.filter(s => !f[s.id]?.length).map(async s => { try { f[s.id] = await look(s); } catch {} })); }); } catch {} fill(); };
+  const more = async (key, L) => { try { await keep("ph4-" + key, Object.fromEntries(L.map(s => [s.id, s.pages])), async f => { await Promise.all(L.filter(s => !f[s.id]?.length).map(async s => { try { f[s.id] = await look(s); } catch {} })); }); } catch {} fill(); };
+  // a handful of photos of one thing, for its own page
+  const plenty = async (id, o) => { const key = id + "*"; try { await keep("ph5-" + id, { [key]: o.pages }, async f => { let L = f[key] || []; try { L = [...L, ...await look(o, 7)]; } catch {} const seen = new Set((found[id] || []).map(p => p[0])); f[key] = L.filter(p => !seen.has(p[0]) && seen.add(p[0])).slice(0, 7); }); } catch {} return (found[key] || []).length > 0; };
+  const list = id => id ? [...get(id), ...(found[id + "*"] || [])] : [];
   const get = id => MY_PHOTOS[id] || found[id] || [];
   // Puts a photo over the drawing in every [data-ph] box
   function fill(root = document) {
-    root.querySelectorAll("[data-ph]:not([data-done])").forEach(b => { const l = get(b.dataset.ph).length ? get(b.dataset.ph) : get(b.dataset.fb), p = l[(+b.dataset.i || 0) % (l.length || 1)]; if (!p) return; b.dataset.done = 1;
+    root.querySelectorAll("[data-ph]:not([data-done])").forEach(b => { const l = b.dataset.list || !get(b.dataset.ph).length && list(b.dataset.ph).length ? list(b.dataset.ph) : get(b.dataset.ph).length ? get(b.dataset.ph) : get(b.dataset.fb), p = l[(+b.dataset.i || 0) % (l.length || 1)]; if (!p) return; b.dataset.done = 1;
       const i = new Image; i.alt = b.dataset.alt || ""; i.loading = b.dataset.eager ? "eager" : "lazy"; i.decoding = "async"; i.referrerPolicy = "no-referrer-when-downgrade";
       i.onload = () => { b.classList.add("has"); if (b.dataset.credit) { const c = document.createElement(p[2] ? "a" : "span"); c.className = "cred"; c.textContent = "Photo: " + p[1].replace(/^Photo: /, ""); if (p[2]) c.href = p[2]; b.append(c); } };
-      i.onerror = () => { if (i.crossOrigin) { i.removeAttribute("crossorigin"); i.src = p[0]; } else i.remove(); }; if (/^https:/.test(p[0])) i.crossOrigin = "anonymous"; i.src = p[0]; b.append(i); });
+      i.onerror = () => { if (i.crossOrigin) { i.removeAttribute("crossorigin"); i.src = p[0]; } else if (i.src != p[0]) i.src = p[0]; else i.remove(); }; if (/^https:/.test(p[0])) i.crossOrigin = "anonymous"; i.src = size(p, (b.clientWidth || 480) * Math.min(2, window.devicePixelRatio || 1) * .9); b.append(i); });
   }
   const start = () => load().then(() => { ready = true; }, () => {}).then(() => { fill(); document.dispatchEvent(new Event("photos")); });
-  return { start, fill, get, more, get ready() { return ready; } };
+  return { start, fill, get, list, size, plenty, more, get ready() { return ready; } };
 })();
