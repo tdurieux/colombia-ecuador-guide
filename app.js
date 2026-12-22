@@ -115,7 +115,7 @@ let typing; const setQ = (q, now) => { st.q = q; $("q").value = q; $("qx").hidde
 $("q").oninput = e => setQ(e.target.value);
 $("q").onkeydown = e => { if (e.key == "Escape") setQ("", 1); if (e.key == "Enter") { X.ask(); $("q").blur(); } };
 $("qx").onclick = () => { setQ("", 1); $("q").focus(); };
-document.addEventListener("click", e => { const b = e.target.closest("[data-ask]"); if (b) { setQ(b.dataset.ask == "Our trip" ? "" : b.dataset.ask, 1); if (matchMedia("(max-width:860px)").matches) scrollTo({ top: 0, behavior: "instant" }); } });
+document.addEventListener("click", e => { const b = e.target.closest("[data-ask]"); if (b) { setQ(b.dataset.ask == "Our trip" ? "" : b.dataset.ask, 1); if (matchMedia("(max-width:1000px)").matches) scrollTo({ top: 0, behavior: "instant" }); } });
 
 /* files */
 const file = (n, t, s) => { const l = document.createElement("a"); l.href = URL.createObjectURL(new Blob([s], { type: t })); l.download = n; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 5e3); };

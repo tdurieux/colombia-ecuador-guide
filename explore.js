@@ -73,7 +73,7 @@ const Explore = x => {
 
   /* the page */
   let map, box, res = { rows: [] }, sel = "", adding = false, last = "";
-  const wide = () => matchMedia("(min-width:861px)").matches;
+  const wide = () => matchMedia("(min-width:1001px)").matches;
   const pad = () => wide() ? { top: 96, left: 60, bottom: 60, right: sel ? 440 : 130 } : { top: 136, left: 40, bottom: sel ? Math.max(48, innerHeight * .54 - (innerHeight - 54 - Math.min(innerHeight * .56, 470)) + 30) : 48, right: 100 };
   const route = () => res.t?.trips ? GMap.route(st.trip) : [];
   const list = () => { const t = res.t, one = t?.trips ? `<select id="which" aria-label="Which trip">${Object.entries(ROUTES).map(([k, r]) => `<option value="${k}"${k == st.trip ? " selected" : ""}>${esc(r.n)}</option>`).join("")}</select>` : "";

@@ -55,7 +55,7 @@ const GMap = (() => {
   }
 
   /* engine 2: our own atlas map. Data: basemap.js and the two pictures in map/ */
-  const X = lon => (lon - MAP.lon0) * MAP.k, Y = lat => (MAP.latT - lat) * MAP.k, U = { x0: X(-93), y0: Y(17), x1: X(-63), y1: Y(-8) };
+  const X = lon => (lon - MAP.lon0) * MAP.k, Y = lat => (MAP.latT - lat) * MAP.k, U = { x0: X(-93), y0: Y(17), x1: X(-63), y1: Y(-8) }, O = { x0: X(-99.5), y0: Y(20.5), x1: X(-42.5), y1: Y(-12.5) };
   const run = a => { const o = []; let x = 0, y = 0; for (let i = 0; i < a.length; i += 2) o.push([(x += a[i]) / 20, (y += a[i + 1]) / 20]); return o; };
   const path = (L, shut) => { const p = new Path2D; L.forEach(a => { run(a).forEach(([x, y], i) => i ? p.lineTo(x, y) : p.moveTo(x, y)); if (shut) p.closePath(); }); return p; };
   let shapes; const geo = () => { if (shapes) return shapes; const land = path(BASE.land, 1), focus = path(BASE.focus, 1), rest = new Path2D(land); rest.addPath(focus);
@@ -65,11 +65,11 @@ const GMap = (() => {
   const WORDS = [["C O L O M B I A", -72, 2.7, 15, 0], ["E C U A D O R", -77.35, -1.55, 13, 0], ["VENEZUELA", -67.6, 8.3, 13, 1], ["PERU", -75.2, -4.7, 13, 1], ["BRAZIL", -67.2, -2.2, 13, 1], ["PANAMA", -80.6, 8.55, 11, 1], ["Caribbean Sea", -77.6, 13.2, 16, 2], ["Pacific Ocean", -81.6, 3.4, 16, 2], ["Galápagos Islands", -90.4, .75, 12, 2], ["COSTA RICA", -84.1, 10.1, 11, 1]];
 
   function paint(c, W, H, s, tx, ty, o = {}) {
-    const G = geo(), px = 1 / s, land = img("land"), sea = img("sea"), at = (x, y) => [x * s + tx, y * s + ty], z = Math.log2(s);
+    const G = geo(), px = 1 / s, land = img("land"), sea = img("sea"), outer = img("wide"), at = (x, y) => [x * s + tx, y * s + ty], z = Math.log2(s);
     c.save(); c.fillStyle = "#bdd5e3"; c.fillRect(0, 0, W, H); c.imageSmoothingQuality = "high"; c.translate(tx, ty); c.scale(s, s); c.lineJoin = c.lineCap = "round";
-    if (sea.ok) c.drawImage(sea, U.x0, U.y0, U.x1 - U.x0, U.y1 - U.y0);
+    if (sea.ok) c.drawImage(sea, O.x0, O.y0, O.x1 - O.x0, O.y1 - O.y0);
     c.strokeStyle = "rgba(255,255,255,.5)"; c.lineWidth = 7 * px; c.stroke(G.land);
-    c.save(); c.clip(G.land, "evenodd"); c.fillStyle = "#e6ead9"; c.fillRect(U.x0 - 900, U.y0 - 900, 4000, 4000); if (land.ok) c.drawImage(land, U.x0, U.y0, U.x1 - U.x0, U.y1 - U.y0); c.restore();
+    c.save(); c.clip(G.land, "evenodd"); c.fillStyle = "#c6d4c4"; c.fillRect(O.x0, O.y0, O.x1 - O.x0, O.y1 - O.y0); if (outer.ok) c.drawImage(outer, O.x0, O.y0, O.x1 - O.x0, O.y1 - O.y0); if (land.ok) c.drawImage(land, U.x0, U.y0, U.x1 - U.x0, U.y1 - U.y0); c.restore();
     if (z > 2.2) { c.fillStyle = `rgba(243,243,235,${Math.min(.5, (z - 2.2) * .3)})`; c.fill(G.land, "evenodd"); }
     c.fillStyle = "rgba(247,247,243,.58)"; c.fill(G.rest, "evenodd");
     c.strokeStyle = "rgba(74,112,134,.75)"; c.lineWidth = .9 * px; c.stroke(G.land);
@@ -97,8 +97,8 @@ const GMap = (() => {
     const P = pins(m); m.el.innerHTML = `<div class="dm"><canvas aria-hidden="true"></canvas></div><div class="zm"><button type="button" data-z="1.7" aria-label="Zoom in">+</button><button type="button" data-z=".588" aria-label="Zoom out">−</button></div><div class="sb" aria-hidden="true"><i></i><span></span></div>`;
     const el = m.el.querySelector(".dm"), cv = el.querySelector("canvas"), c = cv.getContext("2d"), bar = m.el.querySelector(".sb"); el.append(P.box);
     let s = 1, tx = 0, ty = 0, r = null, boxes = [], late, raf = 0, L = []; const D = Math.min(2, window.devicePixelRatio || 1);
-    const size = () => [el.clientWidth || 1, el.clientHeight || 1], slack = () => !m.opt.page && el.clientWidth < 700 ? 150 : 0, least = () => { const [W, H] = size(); return Math.max(W / (U.x1 - U.x0), (H - slack()) / (U.y1 - U.y0)) * 1.002; };
-    const hold = v => { const [W, H] = size(); v.s = Math.min(14, Math.max(least(), v.s)); v.tx = Math.min(-U.x0 * v.s, Math.max(W - U.x1 * v.s, v.tx)); v.ty = Math.min(-U.y0 * v.s + slack(), Math.max(H - U.y1 * v.s, v.ty)); return v; };
+    const size = () => [el.clientWidth || 1, el.clientHeight || 1], low = () => !m.opt.page && matchMedia("(max-width:1000px)").matches, slack = () => low() ? 150 : 0, side = () => low() ? Math.max(0, el.clientWidth - 420) * .7 : !m.opt.page && m.sel && el.clientWidth >= 440 && m.pad.right > 300 ? m.pad.right - 60 : 0, least = () => { const [W, H] = size(); return Math.max((W - side()) / (U.x1 - U.x0), (H - slack()) / (U.y1 - U.y0)) * 1.002; };
+    const hold = v => { const [W, H] = size(); v.s = Math.min(14, Math.max(least(), v.s)); v.tx = Math.min(-U.x0 * v.s, Math.max(W - side() - U.x1 * v.s, v.tx)); v.ty = Math.min(-U.y0 * v.s + slack(), Math.max(H - U.y1 * v.s, v.ty)); return v; };
     const place = () => { if (r) { const k = s / r.s; cv.style.transform = `translate(${tx - (r.m + r.tx) * k}px,${ty - (r.m + r.ty) * k}px) scale(${k})`; } P.box.style.transform = `translate(${tx}px,${ty}px)`; };
     const pinsAt = () => { boxes = P.layout((lat, lon) => [X(lon) * s, Y(lat) * s]); };
     const draw = () => { clearTimeout(late); const [W, H] = size(), M = Math.round(Math.min(W, H) * .3), w = W + 2 * M, h = H + 2 * M; if (cv.width != Math.round(w * D) || cv.height != Math.round(h * D)) { cv.width = Math.round(w * D); cv.height = Math.round(h * D); cv.style.width = w + "px"; cv.style.height = h + "px"; }
