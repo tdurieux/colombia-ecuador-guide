@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 1132">
+<title>The northern Andes, from the Caribbean to Cotopaxi</title>
+<desc>Decorative map in a single blue-green ink. Cartagena's clock tower, wax palms, mountain towns, volcanoes and the forest of Amazonia.</desc>
+<defs>
+  <!-- Small cuts reused at different scales, like a set of printer's blocks. -->
+  <path id="wave" d="M0 0q7 1 11-5 5 7 12 4 5 0 8-5 4 6 11 5"/>
+  <g id="sea"><use xlink:href="#wave"/><use xlink:href="#wave" x="48" y="1"/><use xlink:href="#wave" x="22" y="12"/></g>
+  <g id="peak" stroke-width="1.7" fill="#fff9e6">
+    <path d="M-19 0l8-12 9-14 3 2 6 10 5 5 6 9-19-1Z"/>
+    <path fill="#116768" stroke="none" d="M-14-2l10-16-2 8 6-4-3 6 6-2 6 8Z"/>
+  </g>
+  <path id="hill" d="M-10 0Q-2-12 9-1"/>
+  <g id="hills"><use xlink:href="#hill"/><use xlink:href="#hill" x="22"/><use xlink:href="#hill" x="11" y="-10"/><use xlink:href="#hill" x="33" y="-10"/><use xlink:href="#hill" x="45"/></g>
+  <g id="range">
+    <use xlink:href="#peak" transform="translate(0 -35) scale(.72 .85)"/>
+    <use xlink:href="#peak" transform="translate(32 -38) scale(.9 1.15)"/>
+    <use xlink:href="#peak" transform="translate(66 -29) scale(.68)"/>
+    <use xlink:href="#peak" transform="translate(-13 -10) scale(.72)"/>
+    <use xlink:href="#peak" transform="translate(18 -6) scale(.95)"/>
+    <use xlink:href="#peak" transform="translate(50 0) scale(.75 .9)"/>
+  </g>
+  <g id="palm" stroke-width="2.6">
+    <path d="M0 0q4-48-2-89M-3-88q-11-8-19 8m20-8q-8-16-22-9m22 9q-5-17-13-18m13 18q3-16 13-16m-13 16q10-14 22-6m-22 6q14-5 18 10m-18-10q-8-1-10 14m10-14q8 6 6 15"/>
+  </g>
+  <g id="tree" stroke-width="2.1">
+    <path d="M0 0l-1-22m-6 10 7 5 6-5M-10-13q-4-7 3-9 2-9 10-6 5 0 5 6 6 1 3 8"/>
+  </g>
+  <g id="forest">
+    <use xlink:href="#tree" x="21" y="-27"/><use xlink:href="#tree" x="52" y="-25"/>
+    <use xlink:href="#tree"/><use xlink:href="#tree" x="34" y="4"/><use xlink:href="#tree" x="67" y="1"/>
+  </g>
+  <g id="flock"><path d="M0 0q8-2 12 5 4-8 12-8m3-10q7 0 10 5 3-6 10-7m0 22q6-1 9 4 3-6 9-6"/></g>
+  <g id="town" fill="#fff9e6" stroke-width="1.7">
+    <path d="M-46 0v-12l10-8 10 8v12zm24-1v-20l15-11 13 12V0zM10 0v-38l8-15 9 16v36zm21 0v-14l8-6 11 8V0Z"/>
+    <path d="M18-50v-13m-4 5h8"/>
+    <path stroke="#116768" d="M-39-5v-6m7 6v-6m11-8H6m7-16h12m-7 5v8m-8 4h16m-8 11v6m20-7v4m6-4v4"/>
+    <path fill="#116768" stroke="none" d="M-14 0v-9a5 5 0 0 1 10 0v9Z"/>
+  </g>
+  <g id="star" fill="#fff9e6" stroke-width="1">
+    <path d="M0-12 2-2 10 0 2 2 0 12-2 2-10 0-2-2Z"/>
+  </g>
+  <pattern id="ink" patternUnits="userSpaceOnUse" width="157" height="173" patternTransform="rotate(13)">
+    <path d="M8 12l1 1m57 69 1-3m50 82h1M68 36l1 1m21 107v1M34 157h1m-13-35 2 1m100-80h2m13 69v1m-34-18 1 1M9 65h1M95 11v1m45 54h1M44 50l-1 2M77 82h1" fill="none" stroke="#fff9e6" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M72 71l1-2m24-33h1m-64 75h1m95 23v1m-31-68v1m-50 67h1m104-83h1M28 43v1M10 91h1M87 119v1M48 9h1" stroke="#073b32" stroke-width="1.8" stroke-linecap="round"/>
+  </pattern>
+</defs>
+<path id="paper" fill="#fff9e6" d="M0 0H800V1132H0Z"/>
+<g fill="none" stroke="#fff9e6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+  <path id="field" stroke="none" fill="#116768" d="M15 16 195 17 377 15 661 16 784 15 783 292 785 570 784 1116 489 1115 296 1117 15 1116 16 870 15 503 16 152Z"/>
+  <path id="frame" stroke-width="2.8" d="M24 24 263 25 532 23 775 25 776 363 775 707 776 1107 510 1108 312 1106 24 1107 25 858 23 533Z"/>
+  <path id="grid" opacity=".6" stroke-width="1.4" d="M210 25 211 266 209 660 211 1105M400 24 399 469 401 768 400 1107M589 25 590 483 588 904 590 1106M25 205 355 206 775 205M25 386 445 385 776 386M25 566 434 567 775 565M25 746 411 745 775 747M25 927 394 928 775 926"/>
+  <!-- Caribbean coast and Pacific shelf -->
+  <path stroke-width="3.1" d="M25 107q24-9 40 4l21 8 26-1 13 14 29-8 26-14 19 4 18 23 17 6 6 13 16-1 13 18 14 8 8 18 13-6-4-15-9-9 7-14 22-11 8-11 12 1 18 8 24-16-1-11 13-14 17 6 25-11 14-14 37 2 17 8 24-17 42-7 12-12 40-7 15-24M25 185l33-6 28 8 21-7 19 10 13-5-1-17 18-3 19 23 16 3 9 20 24 14 17 37 14 8 15 69 22 56-3 53-8 35 5 14-8 19 8 7-1 13-17 15 8 13-11 15-3 16-18 7-3 12 6 12-14 12 2 12-21 7 5 13-20 1-10 19-17 3-1 14-22 12-12 23 4 18-21 16 2 21-13 12 6 9-3 21 17 7 10 20 2 14 16 7 17-11-9 26-16 5-6 19 11 27 21 9 7 25 21 25 1 31 16 22 4 22"/>
+  <path stroke-width="1.4" d="M25 195l34-7 26 9 21-5 23 9 19-11 3-12 16 18 16 2 10 19 18 11M273 480l4 15-9 23 8 10-17 20 6 16-12 19-3 7-16 7-4 15 5 10-12 14-1 8-18 4 3 10-15 2-13 20-20 4-3 13-21 9-11 29 3 13-21 16 1 19-13 13 5 14-3 25 23 10 6 14 5 18 19 9-9 23 15 34 19 8 6 24 21 25 1 28 16 26 3 20"/>
+  <path d="M375 99l-5 4 3 5 3-4Zm-17 16-6-3 2 6Zm-4-13-5-4m-10 15-3 2m-5-5 2-5M241 546l-3 8 4 4 2-8ZM178 877l-9-1 3 10 4-2Z"/>
+  <use xlink:href="#sea" x="49" y="71"/><use xlink:href="#wave" x="135" y="91"/>
+  <use xlink:href="#sea" x="246" y="100"/>
+  <use xlink:href="#town" transform="translate(454 155) scale(.9)"/>
+  <use xlink:href="#range" transform="translate(543 156) scale(.83)"/>
+  <use xlink:href="#peak" transform="translate(644 134) scale(1.4)"/>
+  <use xlink:href="#peak" transform="translate(609 107) scale(.86)"/>
+  <use xlink:href="#hills" x="676" y="86"/><use xlink:href="#hills" x="691" y="109"/>
+  <use xlink:href="#hills" x="63" y="152"/><use xlink:href="#flock" x="349" y="62"/>
+  <use xlink:href="#forest" x="665" y="191"/><use xlink:href="#forest" x="676" y="257"/>
+  <use xlink:href="#forest" x="690" y="323"/>
+  <use xlink:href="#hills" x="662" y="371"/><use xlink:href="#hills" x="692" y="398"/>
+  <use xlink:href="#range" transform="translate(666 478) scale(.81 1)"/>
+  <use xlink:href="#peak" x="740" y="433"/>
+  <!-- Compass and ship -->
+  <g transform="translate(103 326)">
+    <circle r="49" stroke-width="1.6"/><circle r="44" stroke-width="1.2"/>
+    <path d="M-34-35 34 36M-34 34 34-34M0-61 9-9 57 0 9 9 0 59-9 9-58 0-9-9Z" fill="#116768"/>
+    <path fill="#fff9e6" stroke="none" d="M0 0V-61L-9-9ZM0 0H57L9-9ZM0 0V59L9 9ZM0 0H-58L-9 9Z"/>
+    <circle r="5" fill="#116768"/>
+  </g>
+  <use xlink:href="#wave" x="66" y="437"/><use xlink:href="#sea" x="99" y="454"/>
+  <g id="ship" transform="translate(147 604)">
+    <path d="M-37-4l73-1-14 11-43 1ZM-2-68V-4m1-64 18 4-18 4"/>
+    <path fill="#fff9e6" d="M-9-56Q-4-26-8-13l-28 1q17-13 27-44ZM5-52q22 16 23 39l-23 1Z"/>
+    <use xlink:href="#sea" x="-49" y="20"/>
+  </g>
+  <use xlink:href="#flock" x="69" y="540"/><use xlink:href="#wave" x="60" y="655"/>
+  <use xlink:href="#wave" x="56" y="711"/><use xlink:href="#wave" x="39" y="815"/>
+  <use xlink:href="#sea" x="45" y="970"/><use xlink:href="#sea" x="74" y="1041"/>
+  <use xlink:href="#wave" x="55" y="1079"/>
+  <!-- The cordilleras and the two great river basins -->
+  <path d="M476 422c-43 62 1 43-27 90-14 25 20 45-7 73s-13 43-46 58c-30 13 3 42-47 60M525 501q18 26 12 58c-7 42 70 7 96 49s66 22 86 43q22 21 56 13M643 610q37-15 42-37t61-20l30-18"/>
+  <path stroke-width="3.3" d="M374 746c53 60 68 45 95 62s40 10 56 35 52 8 61 43 40 29 62 39 5 47 49 58 51 3 78 39M390 960c27 11 51-10 76 9s36 25 79 15 53 24 84 19 39-2 61-21M448 678c36 39 84 6 127 64s62 13 93 71 59 12 107 36"/>
+  <path d="M419 775c35 28 43 19 62 33s39 9 50 31 57 10 62 44 43 25 62 37 11 48 46 56 50 5 74 35M499 848q34 15 18-13M565 723q47 10 62 54M720 852c-21 19 11 51-53 77M540 984c-46 54-3 66-52 122M356 876q37 44 89 40t35 56"/>
+  <use xlink:href="#range" transform="translate(329 529) scale(.84)"/>
+  <use xlink:href="#peak" x="321" y="563"/><use xlink:href="#peak" x="366" y="566"/>
+  <use xlink:href="#range" transform="translate(481 541) scale(.68 .83)"/>
+  <use xlink:href="#town" x="602" y="540"/>
+  <use xlink:href="#hills" x="685" y="517"/>
+  <use xlink:href="#palm" transform="translate(322 664) rotate(-5) scale(.74)"/>
+  <use xlink:href="#palm" transform="translate(340 662) rotate(4) scale(.86)"/>
+  <use xlink:href="#palm" transform="translate(365 661) rotate(12) scale(.62)"/>
+  <path d="M303 667q43-13 76-3M328 673l21-2"/>
+  <use xlink:href="#range" transform="translate(464 655) scale(.93)"/>
+  <use xlink:href="#hills" x="544" y="638"/><use xlink:href="#hills" x="603" y="664"/>
+  <use xlink:href="#peak" x="407" y="718"/><use xlink:href="#peak" x="437" y="684"/>
+  <use xlink:href="#range" transform="translate(253 765) scale(.83)"/>
+  <use xlink:href="#peak" x="337" y="748"/><use xlink:href="#peak" x="363" y="733"/>
+  <use xlink:href="#hills" x="377" y="827"/><use xlink:href="#hills" x="396" y="851"/>
+  <use xlink:href="#town" transform="translate(207 827) scale(.73)"/>
+  <use xlink:href="#peak" x="294" y="816"/><use xlink:href="#peak" x="339" y="799"/>
+  <path d="M147 780H315M364 780H756" stroke-dasharray="2 7" stroke-width="1.6"/>
+  <!-- Snow line on Cotopaxi -->
+  <g transform="translate(308 921)">
+    <path stroke-width="3" d="M-83 0l30-19 24-25 16-23 22 1 17 24 19 19L80-2 0 0Z"/>
+    <path fill="#fff9e6" d="M-52-19l22-24 17-24 22 1 17 24 18 19-22-10 4 10-25-20-10 12-1-8-21 20 3-11Z"/>
+    <path d="M-19-11l17-19m-4 20 8-12m10-2 12 13M-40-8l9-5m19-54 8-1 6 2"/>
+  </g>
+  <use xlink:href="#range" transform="translate(270 1044) scale(.94 1.15)"/>
+  <use xlink:href="#range" transform="translate(365 1080) scale(.79)"/>
+  <use xlink:href="#peak" x="313" y="1087"/><use xlink:href="#peak" x="367" y="992"/>
+  <use xlink:href="#forest" x="450" y="760"/><use xlink:href="#forest" x="529" y="830"/>
+  <use xlink:href="#forest" x="673" y="771"/><use xlink:href="#forest" x="695" y="833"/>
+  <use xlink:href="#forest" x="423" y="901"/><use xlink:href="#forest" x="571" y="975"/>
+  <use xlink:href="#tree" x="540" y="936"/><use xlink:href="#tree" x="718" y="949"/>
+  <use xlink:href="#forest" x="548" y="1084"/><use xlink:href="#forest" x="634" y="1070"/>
+  <use xlink:href="#tree" x="741" y="1082"/><use xlink:href="#tree" x="707" y="1092"/>
+  <use xlink:href="#star" x="735" y="691"/><use xlink:href="#star" x="185" y="718"/>
+  <use xlink:href="#star" x="80" y="888"/><use xlink:href="#flock" x="693" y="895"/>
+  <use xlink:href="#flock" x="434" y="1020"/>
+  <g font-family="Arial,sans-serif" font-size="16" font-weight="bold" letter-spacing="2.3" text-anchor="middle" fill="#fff9e6" stroke="#116768" stroke-width="6" paint-order="stroke">
+    <text x="231" y="65" font-size="14">MAR CARIBE</text>
+    <text x="450" y="183" transform="rotate(-3 450 183)">CARTAGENA</text>
+    <text x="103" y="252">N</text>
+    <text x="605" y="564">BOGOTÁ</text>
+    <text x="327" y="693" transform="rotate(-4 327 693)">COCORA</text>
+    <text x="128" y="503" font-size="15">PACÍFICO</text>
+    <text x="210" y="852">QUITO</text>
+    <text x="309" y="951">COTOPAXI</text>
+    <text x="641" y="709" transform="rotate(4 641 709)">AMAZONÍA</text>
+    <text x="83" y="785" font-size="14">0°</text>
+  </g>
+  <path d="M398 193l104-5m73 385 55-1M185 861l48-1m27 101 93-2"/>
+</g>
+<path fill="url(#ink)" opacity=".58" d="M0 0H800V1132H0Z"/>
+</svg>

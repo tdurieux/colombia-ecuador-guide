@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1132">
+<defs><pattern xmlns="http://www.w3.org/2000/svg" id="ink" patternUnits="userSpaceOnUse" width="157" height="173" patternTransform="rotate(13)">
+    <path d="M8 12l1 1m57 69 1-3m50 82h1M68 36l1 1m21 107v1M34 157h1m-13-35 2 1m100-80h2m13 69v1m-34-18 1 1M9 65h1M95 11v1m45 54h1M44 50l-1 2M77 82h1" fill="none" stroke="#fff9e6" stroke-width="1.3" stroke-linecap="round" />
+    <path d="M72 71l1-2m24-33h1m-64 75h1m95 23v1m-31-68v1m-50 67h1m104-83h1M28 43v1M10 91h1M87 119v1M48 9h1" stroke="#073b32" stroke-width="1.8" stroke-linecap="round" />
+  </pattern>
+<path xmlns="http://www.w3.org/2000/svg" id="wave" d="M0 0q7 1 11-5 5 7 12 4 5 0 8-5 4 6 11 5" />
+  <g xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" id="sea"><use xlink:href="#wave" /><use xlink:href="#wave" x="48" y="1" /><use xlink:href="#wave" x="22" y="12" /></g>
+  <g xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" id="ship">
+    <path d="M-37-4l73-1-14 11-43 1ZM-2-68V-4m1-64 18 4-18 4" />
+    <path fill="#fff9e6" d="M-9-56Q-4-26-8-13l-28 1q17-13 27-44ZM5-52q22 16 23 39l-23 1Z" />
+    <use xlink:href="#sea" x="-49" y="20" />
+  </g>
+  <g xmlns="http://www.w3.org/2000/svg" id="star" fill="#fff9e6" stroke-width="1">
+    <path d="M0-12 2-2 10 0 2 2 0 12-2 2-10 0-2-2Z" />
+  </g>
+  <g xmlns="http://www.w3.org/2000/svg" id="flock"><path d="M0 0q8-2 12 5 4-8 12-8m3-10q7 0 10 5 3-6 10-7m0 22q6-1 9 4 3-6 9-6" /></g>
+  </defs>
+<style>#ocean{display:none}#ocean:target{display:inline}</style>
+<g id="ocean" fill="none" stroke="#fff9e6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><use href="#sea" x="85" y="126"/><use href="#sea" x="538" y="219"/><use href="#wave" x="191" y="302"/><use href="#flock" x="590" y="366"/><use href="#star" x="513" y="306"/><use href="#star" x="122" y="799"/><use href="#ship" transform="translate(254 931) rotate(-4) scale(1.3)"/><use href="#flock" x="144" y="864"/><use href="#sea" x="466" y="926"/><use href="#sea" x="117" y="1019"/><use href="#wave" x="340" y="992"/></g>
+<path fill="#116768" fill-rule="evenodd" d="M15 16 195 17 377 15 661 16 784 15 783 292 785 570 784 1116 489 1115 296 1117 15 1116 16 870 15 503 16 152ZM24 24 263 25 532 23 775 25 776 363 775 707 776 1107 510 1108 312 1106 24 1107 25 858 23 533Z"/>
+<path fill="#fff9e6" fill-rule="evenodd" d="M0 0H800V1132H0ZM15 16 195 17 377 15 661 16 784 15 783 292 785 570 784 1116 489 1115 296 1117 15 1116 16 870 15 503 16 152Z"/>
+<g stroke="#fff9e6" fill="none" stroke-linejoin="round"><path xmlns="http://www.w3.org/2000/svg" id="grid" opacity=".38" stroke-width="1.4" d="M210 25 211 266 209 660 211 1105M400 24 399 469 401 768 400 1107M589 25 590 483 588 904 590 1106M25 205 355 206 775 205M25 386 445 385 776 386M25 566 434 567 775 565M25 746 411 745 775 747M25 927 394 928 775 926" />
+  
+  <path xmlns="http://www.w3.org/2000/svg" id="frame" stroke-width="2.8" d="M24 24 263 25 532 23 775 25 776 363 775 707 776 1107 510 1108 312 1106 24 1107 25 858 23 533Z" />
+  </g>
+<path fill="url(#ink)" opacity=".58" d="M0 0H800V1132H0Z"/>
+</svg>
