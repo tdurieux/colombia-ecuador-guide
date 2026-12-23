@@ -7,7 +7,8 @@ const files = ["data", "trips", "photos/catalog", "guides", "visits", "sights", 
 const source = files.map(file => readFileSync(new URL("../" + file + ".js", import.meta.url), "utf8")).join("\n");
 export const { audio, guide, places, museums, activities } = runInNewContext(source + `
   completeAudioGuides();
-  ({ audio: AUDIO, guide: GUIDE, places: PLACES, museums: MUSEUMS, activities: DO })
+  // Only the long guides have narrated chapters.
+  ({ audio: AUDIO, guide: GUIDE, places: PLACES.filter(p => GUIDE[p.id]), museums: MUSEUMS, activities: DO })
 `);
 
 // Project onto spoken fields only. Changing a visual cue or citation should

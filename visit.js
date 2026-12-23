@@ -16,10 +16,10 @@ const DayCal = (() => {
 
 /* photos in big. Every picture on the page is in the list, so you can leaf through them */
 const Shots = (() => {
-  const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt() + ";"), BOX = ".cover>.cph,.mos .pic,.sg .pic,.dy>.pic,.vgal .pic,.venue-pair .pic";
+  const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt() + ";"), BOX = ".cover>.cph,.mos .pic,.sg .pic,.dy>.pic,.vgal .pic,.venue-pair .pic,.city-photos .pic";
   const list = root => { const seen = new Set, out = []; root.querySelectorAll(BOX).forEach(b => { if (b.closest(".venue-pair") && !root.matches?.(".venue-pair")) return; const id = b.dataset.ph, P = Photos.list(id).length ? Photos.list(id) : Photos.list(b.dataset.fb), name = b.dataset.alt || b.closest(".cover")?.querySelector("h1")?.textContent || "", one = !b.matches(".cph") || !P.length;
       (P.length ? one ? [P[(+b.dataset.i || 0) % P.length]] : P : [null]).forEach(p => { const k = p ? p[0] : "art" + id; if (seen.has(k)) return; seen.add(k); out.push({ p, name, box: b }); }); }); return out; };
-  function open(root, box) { const L = list(box?.closest(".venue-pair") || root); if (!L.length) return; const d = document.createElement("dialog"), hit = Photos.list(box?.dataset.ph)[+box?.dataset.i || 0]; let i = Math.max(0, L.findIndex(s => s.box == box || hit && s.p?.[0] == hit[0])), x0 = null; d.className = "shots"; d.setAttribute("aria-label", "Photos");
+  function open(root, box) { const L = list(box?.closest(".venue-pair,.city-photos") || root); if (!L.length) return; const d = document.createElement("dialog"), hit = Photos.list(box?.dataset.ph)[+box?.dataset.i || 0]; let i = Math.max(0, L.findIndex(s => s.box == box || hit && s.p?.[0] == hit[0])), x0 = null; d.className = "shots"; d.setAttribute("aria-label", "Photos");
     const show = () => {
       const s = L[i], p = s.p;
       const title = s.box.closest(".venue-pair")

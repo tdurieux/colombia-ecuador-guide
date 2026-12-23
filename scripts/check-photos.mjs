@@ -6,6 +6,7 @@ import { runInNewContext } from "node:vm";
 
 const read = path => readFileSync(new URL("../" + path, import.meta.url));
 const guide = runInNewContext(read("guides.js") + "\nGUIDE");
+const options = runInNewContext(read("data.js") + "\nPLACES.filter(p => p.option)");
 const photos = runInNewContext(read("photos/catalog.js") + "\nGUIDE_PHOTOS");
 const files = new Map(), sources = new Set();
 
@@ -34,6 +35,7 @@ for (const [id, place] of Object.entries(guide)) {
   check(id, 2);
   place.sights.forEach((_, i) => check(id + "/" + i, 1));
 }
+for (const p of options) check(p.id, 2);
 for (const key of Object.keys(photos)) if (key.startsWith("audio/")) check(key, 1);
 const { EAT, STAY } = runInNewContext(read("food.js") + "\n({ EAT, STAY })");
 const venues = runInNewContext(read("photos/venues.js") + "\nVENUE_PHOTOS");
@@ -49,4 +51,4 @@ for (const entries of [EAT, STAY]) {
     }
   }
 }
-console.log(files.size + " distinct photos checked across " + Object.keys(guide).length + " destinations and " + (EAT.length + STAY.length) + " listings.");
+console.log(files.size + " distinct photos checked across " + (Object.keys(guide).length + options.length) + " destinations and " + (EAT.length + STAY.length) + " listings.");

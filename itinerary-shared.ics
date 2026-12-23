@@ -1,0 +1,234 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Trip guide//Colombia Ecuador 2027 proposal//EN
+X-WR-CALNAME:Colombia · All four
+BEGIN:VEVENT
+SUMMARY:Arrive in Bogotá
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+DTSTAMP:20261223T181736Z
+UID:proposal-2026-12-31@colombia-ecuador-guide.local
+DESCRIPTION:Airport taxi to Chapinero. Eat within walking distance or at t
+ he hotel.\n\nOvernight — Bogotá\nProposed itinerary. No reservations ma
+ de.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:A gentle walk through Chapinero
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-01@colombia-ecuador-guide.local
+DESCRIPTION:Late breakfast and a short walk around Quinta Camacho. If every
+ one feels well\, take a taxi to El Virrey and walk towards Parque de la 93
+ .\n\nOvernight — Bogotá\nProposed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Museo Botero and La Candelaria
+DTSTART;VALUE=DATE:20270102
+DTEND;VALUE=DATE:20270103
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-02@colombia-ecuador-guide.local
+DESCRIPTION:Optional Monserrate ride at 07:00 if clear and everyone feels w
+ ell. Museo Botero at 09:30\, Plaza de Bolívar\, García Márquez centre a
+ nd a menú del día. Torres del Parque in the afternoon. Leave the centre 
+ before dusk.\n\nOvernight — Bogotá\nProposed itinerary. No reservations
+  made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Fly to Pereira\, drive to Salento
+DTSTART;VALUE=DATE:20270103
+DTEND;VALUE=DATE:20270104
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-03@colombia-ecuador-guide.local
+DESCRIPTION:Morning flight Bogotá → Pereira\, then a prearranged car fo
+ r four with luggage\, about an hour by road. Allow 5–6 h total. Explore 
+ Salento on foot.\n\nOvernight — Salento\nProposed itinerary. No reservat
+ ions made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Wax palms and the hummingbirds at Acaime
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-04@colombia-ecuador-guide.local
+DESCRIPTION:Willys jeep around 07:00 from Salento. Allow 4–5 h for the fo
+ rest loop or 5–7 h with Acaime for hummingbirds and a hot drink. Check t
+ he spur is open. If muddy use the short palm trail or try on the 6th.\n\nO
+ vernight — Salento\nProposed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Coffee farm & Filandia
+DTSTART;VALUE=DATE:20270105
+DTEND;VALUE=DATE:20270106
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-05@colombia-ecuador-guide.local
+DESCRIPTION:El Ocaso coffee tour in the morning\, then Filandia for lunch 
+ and basketry. Allow 45–60 min each way to Filandia. Return before dark.
+ \n\nOvernight — Salento\nProposed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Salento · spare day or hot springs
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270107
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-06@colombia-ecuador-guide.local
+DESCRIPTION:Spare day for a wet Cocora morning. Otherwise choose a slow da
+ y or prebook Santa Rosa thermal baths with a return driver. Allow a full d
+ ay for the latter.\n\nOvernight — Salento\nProposed itinerary. No reserv
+ ations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:From Salento to Laureles
+DTSTART;VALUE=DATE:20270107
+DTEND;VALUE=DATE:20270108
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-07@colombia-ecuador-guide.local
+DESCRIPTION:Car to Pereira and flight to Olaya Herrera (EOH)\, 4–5 h tota
+ l. Check the baggage allowance and airport codes. If the flight does not w
+ ork\, take a daylight bus or driver from Salento and allow 6–8 h. Save t
+ he café walk for another day if delayed.\n\nOvernight — Medellín\nProp
+ osed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:By bus to El Peñol and Guatapé
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-08@colombia-ecuador-guide.local
+DESCRIPTION:Aim for the 06:00 bus at Terminal del Norte\, counter 14. Allow
+  2–3 h each way and COP 25\,000 each way per person. Ask for La Piedra. 
+ Climb first\, then lunch in Guatapé and a mid-afternoon bus home.\n\nOver
+ night — Medellín\nProposed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Comuna 13\, the cable car and Provenza
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270110
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-09@colombia-ecuador-guide.local
+DESCRIPTION:Comuna 13 with a resident guide\, Line J if operating\, then a 
+ rest. Dinner together in Provenza with a booked ride home\, or a quieter e
+ vening in Laureles.\n\nOvernight — Medellín\nProposed itinerary. No res
+ ervations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Botero & the Botanical Garden
+DTSTART;VALUE=DATE:20270110
+DTEND;VALUE=DATE:20270111
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-10@colombia-ecuador-guide.local
+DESCRIPTION:Plaza Botero and Museo de Antioquia from 10:00. Botanical Gard
+ en or a long lunch.\n\nOvernight — Medellín\nProposed itinerary. No res
+ ervations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Fly Medellín to Cartagena
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-11@colombia-ecuador-guide.local
+DESCRIPTION:Reyes holiday. Leave plenty of time for José María Córdova 
+ airport (MDE). Nonstop to Cartagena (CTG)\, 5–6 h hotel to hotel. Sunset
+  on the walls if on time.\n\nOvernight — Cartagena\nProposed itinerary. 
+ No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Cartagena’s walled city and Getsemaní
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-12@colombia-ecuador-guide.local
+DESCRIPTION:Beyond Colombia at 10:00. Meet by Botero’s sculpture on Plaza
+  Santo Domingo for the three-hour English walk through the walled city and
+  Getsemaní. Bring a tip\, have lunch afterwards and confirm the boat and 
+ luggage storage.\n\nOvernight — Cartagena\nProposed itinerary. No reserv
+ ations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Boat to Isla Grande
+DTSTART;VALUE=DATE:20270113
+DTEND;VALUE=DATE:20270114
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-13@colombia-ecuador-guide.local
+DESCRIPTION:Take the hotel boat from its authorised pier. Majagua lists an
+  08:30 sailing from La Bodeguita. Confirm with your own hotel. Allow 2–3
+  h including check-in and about an hour afloat. Pack a small dry bag.\n\nO
+ vernight — Isla Grande\nProposed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Rosario Islands
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-14@colombia-ecuador-guide.local
+DESCRIPTION:Early guided snorkel if the sea permits. No scheduled transfer
+ s.\n\nOvernight — Isla Grande\nProposed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Return by boat to Cartagena
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-15@colombia-ecuador-guide.local
+DESCRIPTION:Return by the hotel boat when cleared by the port. The afternoo
+ n crossing can be rough. Wear a life jacket and keep dinner flexible.\n\nO
+ vernight — Cartagena\nProposed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:San Felipe & farewell dinner
+DTSTART;VALUE=DATE:20270116
+DTEND;VALUE=DATE:20270117
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-16@colombia-ecuador-guide.local
+DESCRIPTION:San Felipe at opening\, free afternoon and the last shared din
+ ner. Also the spare day for a delayed crossing.\n\nOvernight — Cartagena
+ \nProposed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Two fly home from Cartagena\, two stay
+DTSTART;VALUE=DATE:20270117
+DTEND;VALUE=DATE:20270118
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-17@colombia-ecuador-guide.local
+DESCRIPTION:Two fly home from CTG. Budget 30–45 min for pickup and city 
+ traffic\, then the airline’s full reporting time. Two stay in the same h
+ otel.\n\nOvernight — Cartagena for two\nProposed itinerary. No reservati
+ ons made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

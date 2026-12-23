@@ -49,6 +49,7 @@ function audioLink(id, mode = "") {
   if (typeof AUDIO === "undefined" || typeof GUIDE === "undefined") return "";
   const visit = AUDIO.visits?.[id];
   if (visit) return AudioGuide.link("visit", id, visit.title, mode);
+  if (by[id] && !AUDIO.places?.[id]) return "";
   if (by[id]) return AudioGuide.link("place", id, by[id].n, mode);
   const museum = musBy[id];
   const [place, index] = museum
@@ -65,18 +66,19 @@ const TYPES = { Architecture: "arch", Culture: "culture", Views: "view", Hike: "
 // Editorial sources can cover a whole region. Only use a venue's own page or listing for its name.
 const venueUrl = e => e[6].web || (isRental(e) ? e[5] : gm(e[6].q));
 const isRental = e => e[5]?.startsWith("https://www.airbnb.com/rooms/");
-const availability = e => {
-  const p = by[e[1]], n = nights(p) || p.stay;
+const availability = (e, n = nights(by[e[1]])) => {
   if (isRental(e)) return e[5] + (n ? `?check_in=${n[0]}&check_out=${n[1]}&adults=${n[2]}` : "");
-  return "https://www.booking.com/searchresults.html?ss=" + enc(e[6].q) + stayQ(p);
+  if (e[5]?.startsWith("https://www.booking.com/hotel/")) return e[5].split("?")[0] + stayQ(n).replace(/^&/, "?");
+  return "https://www.booking.com/searchresults.html?ss=" + enc(e[6].q) + stayQ(n);
 };
 const photoSearch = q => "https://www.google.com/search?udm=2&q=" + enc(q);
 const stayActions = e => {
-  const { q, web } = e[6];
+  const { q, web } = e[6], stays = staysFor(by[e[1]]);
   return a(gm(q), ico("pin") + "Map", "lnkc")
     + (web && !isRental(e) ? a(web, ico("web") + "Website", "lnkc") : "")
     + a(photoSearch(q), ico("photo") + "Photos", "lnkc")
-    + a(availability(e), ico("stay") + (isRental(e) ? "Airbnb" : "Dates"), "lnkc")
+    + (stays.length > 1 ? stays.map(n => a(availability(e, n), ico("stay") + nice(n[0], {day:"numeric",month:"short"}) + " · " + n[2] + " guests", "lnkc")).join("")
+      : a(availability(e), ico("stay") + (isRental(e) ? "Airbnb" : "Dates"), "lnkc"))
     + (e[5] && e[5] !== venueUrl(e) ? a(e[5], ico("source") + "Source", "lnkc") : "");
 };
 const eatCard = e => {
@@ -106,11 +108,23 @@ const eatCard = e => {
   </article>`;
 };
 const stayCard = e => { const x = e[6]; return `<article class="fc">${picE("stay", e)}<div class="fb"><h3>${a(venueUrl(e), esc(e[0]))}${x.rare ? `<span class="rare" title="Worth a detour">${ico("star")}</span>` : ""}</h3><p class="fm">${a("#" + e[1], esc(Profile.short(by[e[1]].n)))}${x.area ? ", " + esc(x.area) : ""}${e[4] ? ` <b>${esc(e[4])}</b>` : x.level ? ` <b aria-label="Price level ${x.level} of 4">${"$".repeat(x.level)}<i>${"$".repeat(4 - x.level)}</i></b>` : ""}</p><p>${esc(e[3])}</p>${x.tip ? `<p class="ft">${esc(x.tip)}</p>` : ""}${x.old ? '<p class="ft">Not checked again in December 2026.</p>' : ""}<p class="lks">${stayActions(e)}</p></div></article>`; };
-// your nights in a place, from the plan
-const nights = p => { const L = Plan.days.map((d, i) => d.h == p.id ? i : -1).filter(i => i >= 0); if (!L.length) return null; let b = L[0]; while (L.includes(b + 1)) b++; return [Plan.date(L[0]), Plan.date(b + 1), Plan.date(L[0]) < "2027-01-17" ? 4 : 2]; };
-const stayQ = p => { const n = nights(p) || p.stay; return n ? `&checkin=${n[0]}&checkout=${n[1]}&group_adults=${n[2]}&no_rooms=${n[2] / 2}` : ""; };
+// A change of party size also starts a new booking, even at the same hotel.
+const staysFor = (p, route = "all") => {
+  const stays = [], rows = DAY[route] || DAY.all;
+  rows.forEach(([start, , hotel], i) => {
+    if (hotel !== p.id) return;
+    const guests = start < "2027-01-17" ? 4 : 2;
+    const end = rows[i + 1]?.[0] || Plan.date(i + 1);
+    const last = stays.at(-1);
+    if (last && last[1] === start && last[2] === guests) last[1] = end;
+    else stays.push([start, end, guests]);
+  });
+  return stays;
+};
+const nights = p => staysFor(p)[0];
+const stayQ = n => n ? `&checkin=${n[0]}&checkout=${n[1]}&group_adults=${n[2]}&no_rooms=${n[2] / 2}` : "";
 const guideLi = g => `<li><b>${a(g[3], esc(g[0]))}</b><small>${esc(g[2])}</small></li>`;
-const book = p => { const N = nights(p) || p.stay; return N ? `<div class="row" style="margin:8px 0">${a(`https://www.airbnb.com/s/${enc(full(p).replace(/, /g, "--"))}/homes?checkin=${N[0]}&checkout=${N[1]}&adults=${N[2]}`, "Airbnb", "btn")}${a(`https://www.booking.com/searchresults.html?ss=${enc(full(p))}&checkin=${N[0]}&checkout=${N[1]}&group_adults=${N[2]}&no_rooms=${N[2] / 2}`, "Booking.com", "btn b")}</div><small>${nice(N[0])} to ${nice(N[1])}, ${N[2]} people</small>` : ""; };
+const book = p => staysFor(p).map(N => `<div class="row" style="margin:8px 0">${a(`https://www.airbnb.com/s/${enc(full(p).replace(/, /g, "--"))}/homes?checkin=${N[0]}&checkout=${N[1]}&adults=${N[2]}`, "Airbnb", "btn")}${a(`https://www.booking.com/searchresults.html?ss=${enc(full(p))}&checkin=${N[0]}&checkout=${N[1]}&group_adults=${N[2]}&no_rooms=${N[2] / 2}`, "Booking.com", "btn b")}</div><small>${nice(N[0])} to ${nice(N[1])}, ${N[2]} people</small>`).join("");
 const chips = (k, o, ic) => `<div class="row sc">${Object.entries(o).map(([v, t]) => `<button type="button" class="chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${st[k] == v}">${ic?.[v] ? ico(ic[v]) : ""}${esc(t)}</button>`).join("")}</div>`;
 const sel = (k, label, o) => `<select id="f-${k}" data-k="${k}" aria-label="${label}">${Object.entries(o).map(([v, t]) => { const o = (v, t) => `<option value="${esc(v)}"${st[k] == v ? " selected" : ""}>${esc(t)}</option>`; return typeof t == "object" ? `<optgroup label="${esc(v)}">${Object.entries(t).map(q => o(...q)).join("")}</optgroup>` : o(v, t); }).join("")}</select>`;
 const cities = L => Object.fromEntries([["all", "All cities"], ...PLACES.filter(p => L.some(e => (e.p || e) == p.id)).map(p => [p.id, p.n])]);
@@ -130,7 +144,8 @@ const V = {};
 V.home = () => X.view();
 
 // the plan of one entry: for the whole trip one day from the planner, for the other versions every date it covers
-const hours = (r, i) => { if (r == "all") { const L = Plan.steps(i); return L.length ? DP.card({ p: Plan.days[i].p, L, open: false, ...Plan.extra(i) }) : ""; } const x = DAY[r][i], L = []; for (let z = day(x[0]); iso(z) <= (x[1] || x[0]); z.setDate(z.getDate() + 1)) L.push(...PP.plan(iso(z), ROUTES[r].days[i][2])); return L.map(([p, g, d]) => DP.card({ p: p.id, t: d.n, date: Plan.label(d.d), L: PP.own(p.id, d.steps), open: false, rain: d.rain, cost: d.cost })).join(""); };
+const scheduledDays = (r, i) => { const x = DAY[r][i], L = []; for (let z = day(x[0]); iso(z) <= (x[1] || x[0]); z.setDate(z.getDate() + 1)) L.push(...PP.plan(iso(z), ROUTES[r].days[i][2])); return L; };
+const hours = (r, i) => { if (r == "all") { const L = Plan.steps(i); return L.length ? DP.card({ p: Plan.days[i].p, L, open: false, ...Plan.extra(i) }) : ""; } return scheduledDays(r, i).map(([p, g, d]) => DP.card({ p: p.id, t: d.n, date: Plan.label(d.d), L: PP.own(p.id, d.steps), open: false, rain: d.rain, cost: d.cost })).join(""); };
 // chapters: the written ones while the order is as planned, else one per stop
 const chaps = () => { if (!Plan.changed()) return CHAPTERS; const o = []; Plan.days.forEach((d, i) => { const k = d.h || d.p; if (!o.length || o.at(-1)[3] != k && d.p != o.at(-1)[3]) o.push([Profile.short(by[k].n), i, Plan.date(i) < "2027-01-18" ? 4 : 2, k]); }); return o; };
 const chap = r => r == "all" ? `<section class="chs"><div class="w"><h2 class="sr">Chapters</h2><div class="chg">${chaps().map(([n, i, who, ph], k, C) => { const to = (C[k + 1]?.[1] ?? ROUTES.all.days.length) - 1, f = DAY.all[i][0], l = DAY.all[to][1] || DAY.all[to][0], o = { day: "numeric", month: "short" }; return `<a href="#d-${i}" data-to class="chp z-${zoneOf(ph).id}">${pic(ph).replace("<div","<span").replace(/<\/div>$/, "</span>")}<small>${nice(f, f.slice(0, 7) == l.slice(0, 7) ? { day: "numeric" } : o)}–${nice(l, o)} · ${who == 4 ? "four of us" : "two of us"}</small><b>${esc(n)}</b></a>`; }).join("")}</div></div></section>` : "";
@@ -138,13 +153,13 @@ const chap = r => r == "all" ? `<section class="chs"><div class="w"><h2 class="s
 V.overview = () => {
   const chapters = chaps(), today = idxOn("all", iso()), count = TODO.filter(t => done.has(t[0])).length;
   const quick = (url, icon, title, caption) => a(url, `${ico(icon)}<span><b>${esc(title)}</b><small>${esc(caption)}</small></span>${ico("next")}`);
-  const cards = chapters.map(([title, i, , id], j) => {
+  const cards = chapters.map(([title, i, who, id], j) => {
     const end = (chapters[j + 1]?.[1] ?? DAY.all.length) - 1;
     const dates = spans(DAY.all.slice(i, end + 1).map(d => d[0]));
     const names = [...new Set(ROUTES.all.days.slice(i, end + 1).flatMap(d => d[2]))].map(k => Profile.short(by[k].n));
     return `<a class="ov-chapter z-${zid(id)}" href="#day-${i}">
       ${pic(id, "", "", 0)}
-      <small><b>${String(j + 1).padStart(2, "0")}</b>${esc(dates)}</small>
+      <small><b>${String(j + 1).padStart(2, "0")}</b>${esc(dates)} · ${esc(by[id].c)} · ${who} people</small>
       <h3>${esc(title)}${ico("next")}</h3>
       <p>${esc(names.join(" · "))}</p></a>`;
   }).join("");
@@ -161,6 +176,7 @@ V.overview = () => {
       ${quick("#booklet-all", "print", "Travel booklet", "Read or print the guide")}
     </nav>
     <section class="ov-route"><div class="row"><h2>Along the route</h2><a href="#guide">Travel guide ${ico("next")}</a></div>
+    ${Plan.changed() ? "" : `<p class="ov-split"><a href="#trip-four">All four travel in Colombia</a> through 17 January. <a href="#trip-two">Two continue to Ecuador</a> on 18 January and fly back to Colombia on 4 February.</p>`}
     <div class="ov-grid">${cards}</div></section>
   </div>`;
 };
@@ -168,7 +184,7 @@ V.overview = () => {
 // The itinerary and the daily travel tools share a single Trip navigation.
 const tripChoices = r => {
   const routes = Object.entries(ROUTES);
-  const short = { all: "Full trip", four: "Friends", two: "For two", trek: "Lost City" };
+  const short = { all: "Full trip", four: "For four", two: "For two", trek: "Lost City" };
   return `<div class="trip-options" role="group" aria-label="Choose a trip">
     ${routes.map(([k, q]) => `<a href="#trip-${k}"${k === r ? ' aria-current="page"' : ""}>${esc(q.s)}</a>`).join("")}
   </div>
@@ -186,7 +202,7 @@ const tripNav = r => `<div class="w"><nav class="section-nav trip-nav" aria-labe
 const dayPic = (r, i, d) => { const id = d[2].at(-1), first = !i || ROUTES[r].days[i - 1][2].at(-1) != id, g = r == "all" && !first ? Plan.steps(i).map(s => DP.sight(s.r)).find(q => q && q.s.kind && !used.has(q.id + q.n)) : 0; if (g) { used.add(g.id + g.n); return `<div class="pic z-${zid(g.id)}" data-ph="${g.s.m || g.id + "/" + g.n}">${Art.box("sight", g.s.kind, zid(g.id), g.id + "/" + g.n)}</div>`; } return pic(d[2].find(k => Photos.get(k).length) || id, 0, "", 0); }, used = new Set;
 const dayHTML = (r, i, t) => {
   const d = ROUTES[r].days[i], x = DAY[r][i], p = by[d[2].at(-1)], night = by[x[2]];
-  const prev = i ? by[DAY[r][i - 1][2] || ROUTES[r].days[i - 1][2].at(-1)] : r == "two" ? by.cartagena : null;
+  const prev = i ? by[DAY[r][i - 1][2] || ROUTES[r].days[i - 1][2].at(-1)] : by[ROUTES[r].origin] || null;
   const meals = x[4].filter(k => eatBy[k]);
   if (!i) used.clear();
 
@@ -194,8 +210,8 @@ const dayHTML = (r, i, t) => {
   const same = night === p && d[2].length === 1;
   const lodging = night && STAY.some(e => e[1] === night.id);
   const overnight = night && a((lodging ? "#stay/" : "#") + night.id,
-    same && lodging ? "Where to stay" : "Sleep in " + esc(night.n));
-  const directions = d[4] && prev && prev !== p
+    x[0] === "2027-01-17" ? "Two stay in " + esc(night.n) : same && lodging ? "Where to stay" : "Sleep in " + esc(night.n));
+  const directions = d[4] && !/flight|fly|boat/i.test(d[4]) && prev && prev !== p
     ? a(`https://www.google.com/maps/dir/?api=1&origin=${enc(full(prev))}&destination=${enc(full(p))}`, "Directions") : "";
   const fact = (icon, label, content) => content
     ? `<div><dt>${ico(icon)}<span class="sr">${label}</span></dt><dd>${content}</dd></div>` : "";
@@ -231,13 +247,14 @@ const trip = r => { const R = ROUTES[r], F = FACTS[r], acts = [...new Set(DAY[r]
       <button type="button" data-print aria-label="Printed booklet">${ico("print")}<span><span class="wide-label">Printed </span>booklet</span></button>
     </div>
   </div>
+${r === "all" && Plan.changed() ? "" : `<div class="w"><p class="sub trip-party">${esc(R.note)} <a href="#home" data-mt="${r}">View this route on the map</a></p></div>`}
 <div class="heroprof" data-prof="hero"></div>
 <div class="w"><dl class="facts"><div><dt>Highest</dt><dd>${esc(Profile.short(hi.name))}, ${metres(hi.m)}</dd></div><div><dt>Lowest</dt><dd>${esc(Profile.short(lo.name))}, ${metres(lo.m).toLowerCase()}</dd></div><div><dt>Flights inside</dt><dd>${F.flights}</dd></div><div><dt>Effort</dt><dd>${eff(F.effort)} ${["", "Easy", "Average", "Demanding"][F.effort]}</dd></div></dl></div></div>
 ${chap(r)}<nav class="tabs" aria-label="This trip"><div class="w"><div class="tb"><a href="#t-cal" data-to>Calendar</a><a href="#t-days" data-to>Day by day</a><a href="#t-pack" data-to>What to wear</a><a href="#t-know" data-to>Before you book</a><a href="#t-in" data-to>What it covers</a><a href="#t-cost" data-to>Cost</a></div>${dayHop(r)}</div></nav>
-<section id="t-cal"><div class="w"><h2>Calendar</h2><p class="sub">Choose a day to read its plan. The colours are the climate, a longer bar is a longer stay.</p>${DayCal.html(r, iso())}</div></section>
+<section id="t-cal"><div class="w"><h2>Calendar</h2><p class="sub">${r === "all" && Plan.changed() ? 'Showing your saved itinerary. To restore the suggested route, choose <a href="#planner">Edit trip</a> and then Start again.' : ""} Choose a day to read its plan. Times are approximate.</p>${DayCal.html(r, iso())}</div></section>
 <section id="t-days" class="scrolly"><div class="w"><div class="dys"><h2>Day by day</h2>${R.days.map((_, i) => { const C = r == "all" ? chaps() : [], c = C.findIndex(c => c[1] == i); return (c >= 0 ? `<p class="chn"><b>${c + 1}</b>${esc(C[c][0])}</p>` : "") + dayHTML(r, i, t); }).join("")}</div><div class="dmap"><div class="tmap" data-tmap="${r}"></div><div class="sideprof" data-prof="side"></div></div></div></section>
 <section class="tint" id="t-pack"><div class="w"><h2>What to wear, by altitude</h2><p class="sub">Temperature here depends far more on height than on the season. This trip crosses ${["", "one band", "two bands", "three bands", "four bands"][zs.length]}.</p><div class="bands">${zs.map(z => `<div class="bnd z-${z.id}"><h3>${z.n}</h3><p><b>${z.t}</b><br>${z.id == "cold" ? "Above 3,000 m" : z.from ? `${z.from.toLocaleString("en-US")}–${z.to.toLocaleString("en-US")} m` : "Below 1,000 m"}</p><p>${z.wear}</p><p class="bp">${[...new Set(S.filter(s => zoneAt(s.m) == z).map(s => s.id))].map(k => a("#" + k, esc(Profile.short(by[k].n)))).join(", ")}</p></div>`).join("")}</div></div></section>
-<section id="t-fit"><div class="w two" style="margin-top:0"><div><h2>Is this trip right for you?</h2><ul class="ok">${F.for.map(x => `<li>${esc(x)}</li>`).join("")}</ul><ul class="ok no"><li>${esc(F.not)}</li></ul></div><div id="t-know"><h2>Before you book</h2><ul class="ok"><li><b>10 August 2026: a magnitude 7.4 earthquake</b> hit western Colombia. The coffee region is open again, but some churches and hotels are not. Ask yours before you pay. ${a("https://en.wikipedia.org/wiki/2026_Colombian_earthquake", "What happened")}</li><li>Read the UK advice for ${a("https://www.gov.uk/foreign-travel-advice/colombia", "Colombia")} and ${a("https://www.gov.uk/foreign-travel-advice/ecuador", "Ecuador")} again before each leg.</li><li>The yellow fever vaccine must be at least 10 days old when you enter the parks.</li>${r == "two" || r == "all" ? `<li>Ecuador has a strong El Niño season: check ${a("https://estadovias.ec/", "road closures")} the evening before.</li>` : "<li>11 January is a public holiday in Colombia, so that weekend is busy.</li>"}<li>Choose bookings you can change or cancel.</li></ul><p style="margin-top:18px">${a("#plan", "Open the checklist", "btn")}</p></div></div></section>
+<section id="t-fit"><div class="w two" style="margin-top:0"><div><h2>Is this trip right for you?</h2><ul class="ok">${F.for.map(x => `<li>${esc(x)}</li>`).join("")}</ul><ul class="ok no"><li>${esc(F.not)}</li></ul></div><div id="t-know"><h2>Before you book</h2><ul class="ok"><li><b>10 August 2026: a magnitude 7.4 earthquake</b> hit western Colombia. The coffee region is open again, but some churches and hotels are not. Ask yours before you pay. ${a("https://en.wikipedia.org/wiki/2026_Colombian_earthquake", "What happened")}</li><li>Read the UK advice for ${a("https://www.gov.uk/foreign-travel-advice/colombia", "Colombia")} ${r === "all" || r === "two" ? "and " + a("https://www.gov.uk/foreign-travel-advice/ecuador", "Ecuador") + " " : ""}again before each leg.</li><li>Check yellow fever requirements with a travel clinic now. Allow at least 10 days before park entry if required.</li><li>${a("https://diplomatie.belgium.be/fr/pays/colombie/voyager-en-colombie-conseils-aux-voyageurs/derniere-mise-jour-en-colombie", "Check advice on crowds")} before either carnival. Skip parades if the warning persists.</li>${r == "two" || r == "all" ? `<li>Review ${a("https://diplomatie.belgium.be/fr/pays/equateur/voyager-en-equateur-conseils-aux-voyageurs/derniere-mise-jour-en-equateur", "Ecuador travel advice")} on 14 January and ${a("https://www.ecu911.gob.ec/consulta-de-vias/", "road closures")} before each move. Keep Quito as a base if the mountain roads are closed.</li><li>Decide by 31 January. If skipping Carnival, stay in Cuenca through 6 February, fly to Quito on the 7th and continue to Bucaramanga on the 10th.</li><li>${a("#trip-trek", "The Lost City alternative")} replaces the inland finish only if access is confirmed.</li>` : r == "trek" ? "<li>Confirm security, access and refunds on 8 February. Do not rely on Tayrona reopening on the 16th.</li>" : "<li>11 January is a public holiday in Colombia. Allow extra time for the airport.</li>"}<li>Choose bookings you can change or cancel.</li></ul><p style="margin-top:18px">${a("#plan", "Open the checklist", "btn")}</p></div></div></section>
 <section class="tint" id="t-in"><div class="w"><h2>What it covers</h2><p class="sub">${acts.length} things to do. “Book ahead” marks the ones that fill up.</p><div class="grid">${acts.map(doCard).join("")}</div></div></section>
 <section id="t-cost"><div class="w"><h2>What it could cost</h2>${budget(r)}</div></section>`; };
 
@@ -245,10 +262,10 @@ ${chap(r)}<nav class="tabs" aria-label="This trip"><div class="w"><div class="tb
 /* the bar with filters, the same on every list. It stays in sight while you scroll */
 const DEF = { guide: { where: "all", kind: "all", savedOnly: "", order: "trip" }, things: { type: "All", len: "any", eff: "0", city: "all" }, museums: { mus: "all", musT: "all" }, eat: { eat: "all", eatT: "all", eatR: "", eatL: "0" }, stay: { stay: "all", stayT: "all", stayR: "", stayL: "0" } };
 const tripIds = () => [...new Set(Plan.days.flatMap(d => [d.p, d.h]).filter(Boolean))];
-const inP = (v, id) => v == "all" || v == id || by[id].trip === v || (v == "trip" ? tripIds().includes(id) : by[id].c == v);
+const inP = (v, id) => v == "all" || v == id || (v === "four" || v === "two" ? DAY[v].some((d,i) => d[2] === id || ROUTES[v].days[i][2].includes(id)) : by[id].trip === v) || (v == "trip" ? tripIds().includes(id) : by[id].c == v);
 const says = (...t) => { const w = norm(st.find).split(/\s+/).filter(Boolean); if (!w.length) return true; const x = norm(t.join(" ")); return w.every(v => x.includes(v)); };
 const regions = {
-  trip: "On our trip", four: "With friends", two: "Just the two of us", later: "For another time",
+  trip: "On our trip", four: ROUTES.four.s, two: ROUTES.two.s, later: "For another time",
   Colombia: "All of Colombia", Ecuador: "All of Ecuador"
 };
 function where(entries) {
@@ -358,20 +375,19 @@ function guideStop(p, dates, expanded, picks) {
     if (!expanded) return link;
     return `<div class="guide-group"><h3>${link}</h3><div>${items.map(([name, url, ref]) => ref ? `<div class="guide-activity">${a(url, esc(name))}${audioLink(ref, "icon")}</div>` : a(url, esc(name))).join("")}</div></div>`;
   }).join("");
-  if (!sections && !says(p.n, p.c, p.one, p.k.join(" "), p.todo.join(" "))) return "";
+  if (!sections && !says(p.n, p.c, p.one, p.k.join(" "), p.todo.join(" "), p.option?.title || "")) return "";
   const zone = zoneOf(id);
   return `<article class="guide-stop z-${zone.id}">
-    <a class="guide-place" href="#${id}">
+    <div class="guide-summary">
       ${pic(id, "", "", 0)}
       <div class="guide-copy">
-        <div class="guide-meta"><span>${esc(p.c)}</span>${ico("peak")}${label(id)}</div>
-        <h2>${esc(p.n)}</h2>
+        <h2><a class="guide-place" href="#${id}">${esc(p.n)}</a></h2>
+        <div class="guide-meta"><span>${esc(p.c)}</span>${ico("peak")}${label(id)}${audioLink(id)}</div>
         <p>${esc(p.one)}</p>
       </div>
-    </a>
+    </div>
     ${sv(id, p.n)}
-    ${audioLink(id)}
-    ${dates ? `<div class="guide-dates">${ico("today")}${esc(spans(dates, "short"))}</div>` : ""}
+    ${dates ? `<div class="guide-dates">${ico("today")}${esc(spans(dates, "short"))}</div>` : p.option ? `<div class="guide-dates">${ico("clock")}${esc(p.when)}</div>` : ""}
     ${sections ? `<div class="guide-links" role="group" aria-label="Recommendations for ${esc(p.n)}">${sections}</div>` : ""}
   </article>`;
 }
@@ -442,25 +458,40 @@ const tripWith = id => ["all", "trek"].find(r => ROUTES[r].days.some(d => d[2].i
 const coordinates = p => [Math.abs(p.lat).toFixed(2) + "° " + (p.lat < 0 ? "S" : "N"), Math.abs(p.lon).toFixed(2) + "° " + (p.lon < 0 ? "W" : "E")].join("  ·  ");
 const cover = (id, n, one, up, facts) => `<div class="cover${n.length > 13 ? " long" : ""}${facts ? "" : " big"} z-${zoneOf(home(id)).id}"><div class="cph" data-ph="${id}"${doBy[id] ? ` data-fb="${home(id)}"` : ""} data-eager="1" data-credit="1" data-alt="${esc(n)}">${draw1(id)}</div><div class="w"><p class="crumb">${up.map(([h, t]) => a(h, esc(t))).join(" / ")}${by[id] ? " / " + esc(by[id].c) : ""}</p><div class="ct"><h1>${esc(n)}</h1>${sv(id, n)}</div><p class="lead">${esc(one)}</p><div class="cover-meta">${audioLink(id, "hero")}${by[id] ? `<p class="coordinates">${coordinates(by[id])}</p>` : ""}</div>${facts ? `<dl class="facts">${facts.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join("")}</dl>` : ""}</div></div>`;
 /* plan */
-function cost(r) { const b = st.b, n = nDays(r), rooms = Math.ceil(b.people / 2), acts = [...new Set(DAY[r].flatMap(d => d[3]))].map(k => doBy[k][6]).filter(x => x), sum = acts.reduce((s, x) => s + x, 0);
-  return [["Rooms", (n - 1) * rooms * b.room], ["Food", n * b.people * b.food], ["Flights inside", FACTS[r].flights * b.people * b.hop], ["Activities", sum * b.people], ["Taxis, buses", n * b.people * b.extra]]; }
+const splitBudget = r => r === "all" && !st.b.touched;
+function cost(r) {
+  const b = st.b, mixed = splitBudget(r);
+  // The 17th is a shared day. Only the continuing pair need a room that night.
+  let rooms = r === "two" ? Math.ceil(b.people / 2) : 0, meals = 0, tickets = 0;
+  for (const [date, , sleep, activities] of DAY[r]) {
+    const people = mixed ? (date < "2027-01-18" ? 4 : 2) : b.people;
+    meals += people;
+    if (sleep) rooms += Math.ceil((mixed && date === "2027-01-17" ? 2 : people) / 2);
+    for (const id of activities) tickets += (doBy[id][6] || 0) * people;
+  }
+  const flights = mixed ? FACTS.four.flights * 4 + FACTS.two.flights * 2 : FACTS[r].flights * b.people;
+  return [["Rooms", rooms * b.room], ["Food", meals * b.food], ["Flights inside", flights * b.hop], ["Activities", tickets], ["Taxis, buses", meals * b.extra]];
+}
 const usd = n => "$" + Math.round(n).toLocaleString("en-US");
-const bars = r => { const c = cost(r), t = c.reduce((s, x) => s + x[1], 0), m = Math.max(...c.map(x => x[1]), 1); return `<p class="d big">${usd(t / st.b.people)} each</p><p class="sub">${usd(t)} for ${st.b.people}, without flights from home. Room, food, flight and taxi prices are assumptions, so change them. Activities only counts those with a published price.</p><div class="cost">${c.map(([n, v]) => `<div><span>${n}</span><span><i style="width:${Math.max(1, v / m * 100)}%"></i></span><b>${usd(v)}</b></div>`).join("")}</div>`; };
-const budget = r => { const f = (k, l) => `<label for="b-${k}">${l}<input id="b-${k}" data-b="${k}" type="number" min="0" inputmode="numeric" value="${st.b[k]}"></label>`; if (!st.b.touched) st.b.people = FACTS[r].people; return `<div class="form" data-r="${r}" style="margin-top:16px">${f("people", "People")}${f("room", "Room per night, $")}${f("food", "Food per person a day, $")}${f("hop", "One flight, $")}${f("extra", "Taxis per person a day, $")}</div><div id="bars" style="margin-top:22px">${bars(r)}</div>`; };
+const bars = r => { const c = cost(r), t = c.reduce((s, x) => s + x[1], 0), m = Math.max(...c.map(x => x[1]), 1);
+  const total = splitBudget(r) ? usd(t) + " total" : usd(t / st.b.people) + " each";
+  const group = splitBudget(r) ? "Four through 17 January, then two. One room on the night of the 17th." : usd(t) + " for " + st.b.people + "." + (r === "two" ? " Includes the extra night in Cartagena on 17 January." : "");
+  return `<p class="d big">${total}</p><p class="sub">${group} Excludes flights from home. Adjust the estimates above. Only activities with a published price are included.</p><div class="cost">${c.map(([n, v]) => `<div><span>${n}</span><span><i style="width:${Math.max(1, v / m * 100)}%"></i></span><b>${usd(v)}</b></div>`).join("")}</div>`; };
+const budget = r => { const f = (k, l) => `<label for="b-${k}">${l}<input id="b-${k}" data-b="${k}" type="number" min="${k === "people" ? 1 : 0}" inputmode="numeric" ${k === "people" && splitBudget(r) ? 'placeholder="4 → 2"' : `value="${st.b[k]}"`}></label>`; if (!st.b.touched) st.b.people = FACTS[r].people; return `<div class="form" data-r="${r}" style="margin-top:16px">${f("people", "People")}${f("room", "Room per night, $")}${f("food", "Food per person a day, $")}${f("hop", "One flight, $")}${f("extra", "Taxis per person a day, $")}</div><div id="bars" style="margin-top:22px">${bars(r)}</div>`; };
 V.plan = () => { const n = TODO.filter(t => done.has(t[0])).length, box = (id, t, x = "") => `<label for="c-${id}"><input type="checkbox" id="c-${id}" data-c="${esc(id)}"${done.has(id) ? " checked" : ""}><span>${t}</span>${x}</label>`;
-  return `<section class="first"><div class="w"><h1>Book and prepare</h1><p class="lead" id="cn">${n} of ${TODO.length} done. Ticks are kept on this device only.</p><div class="bar"><i id="cb" style="width:${n / TODO.length * 100}%"></i></div><div class="chk">${TODO.map(t => box(t[0], a(t[3], esc(t[1])), `<time>${nice(t[2], { day: "numeric", month: "short" })}</time>`)).join("")}</div></div></section>
+  return `<section class="first"><div class="w"><h1>Book and prepare</h1><p class="lead" id="cn">${n} of ${TODO.length} done. Ticks are kept on this device only.</p><div class="bar"><i id="cb" style="width:${n / TODO.length * 100}%"></i></div><div class="chk">${TODO.map(t => box(t[0], a(t[3], esc(t[1])) + (t[4] === "two" ? " · For two" : ""), `<time>${nice(t[2], { day: "numeric", month: "short" })}</time>`)).join("")}</div></div></section>
 <section class="tint"><div class="w"><h2>Budget</h2><div class="row" style="margin-top:14px">${Object.entries(ROUTES).map(([k, r]) => `<button type="button" class="chip" data-bt="${k}" aria-pressed="${st.b.trip == k}">${esc(r.s)}</button>`).join("")}</div>${budget(st.b.trip)}
 <h3 style="margin-top:34px">Pesos to dollars</h3><div class="form" style="max-width:640px;margin-top:8px"><label for="x-cop">Colombian pesos<input id="x-cop" type="number" min="0" value="100000"></label><label for="x-rate">Pesos for $1 (check today's rate)<input id="x-rate" type="number" min="1" value="${st.b.rate}"></label><label for="x-usd">US dollars<input id="x-usd" readonly value="${(1e5 / st.b.rate).toFixed(2)}"></label></div><p class="sub">Ecuador uses US dollars.</p></div></section>
 <section><div class="w"><h2>Packing list</h2><div class="cols" style="margin-top:20px">${Object.entries(PACK).map(([g, l]) => `<div class="grp"><h3 class="d">${g}</h3><div class="chk">${l.map(t => box("p-" + norm(t).replace(/[^a-z]+/g, "-").slice(0, 28), esc(t))).join("")}</div></div>`).join("")}</div></div></section>
 <section class="tint"><div class="w"><h2>Useful Spanish</h2><ul class="say cols" style="margin-top:16px">${SAY.map(([e, s]) => `<li class="grp" style="margin:0"><b lang="es">${esc(s)}</b><small>${esc(e)}</small><button type="button" class="btn b" data-copy="${esc(s)}">Copy</button></li>`).join("")}</ul></div></section>
-<section><div class="w two" style="margin-top:0"><div><h2>Safety and weather</h2><ul class="ok"><li>Bogotá, Medellín, the coffee region, Barichara and Cartagena are outside the UK's warning areas.</li><li>Fly any leg over six hours. The night buses to the Caribbean cross areas the UK warns about.</li><li>Taxis by app or called by the hotel. Never leave a drink.</li><li>Coffee region: open again after the earthquake of 10 August 2026. Ask each hotel, and stay out of fenced buildings.</li><li>Ecuador: a state of emergency covers ${a("https://www.elcomercio.com/actualidad/seguridad/noboa-estado-excepcion-siete-provincias-ecuador/", "seven provinces near the coast")} for 60 days from 15 December. Quito, Otavalo, Cotopaxi and Cuenca are not in it.</li><li>Ecuador: more rain is possible in ${a("https://www.teleamazonas.com/actualidad/noticias/ecuador/fenomeno-nino-ecuador-2027-pronostico-lluvias-136333/", "February and March")}.</li></ul><ul class="ok no"><li>Avoid Ecuador's mainland coast and land travel between the two countries.</li><li>Check first: Santa Marta, Tayrona, Ciudad Perdida and Leticia.</li><li>Leave out for now: San Agustín and Tatacoa, because of attacks in Huila.</li></ul></div><aside><dl><dt>Colombia</dt><dd>Emergency 123</dd><dt>Ecuador</dt><dd>Emergency 911</dd><dt>UK advice</dt><dd>${a("https://www.gov.uk/foreign-travel-advice/colombia", "Colombia")}, ${a("https://www.gov.uk/foreign-travel-advice/ecuador", "Ecuador")}</dd><dt>Roads</dt><dd>${a("https://estadovias.ec/", "Ecuador, live")}</dd></dl></aside></div></section>
+<section><div class="w two" style="margin-top:0"><div><h2>Safety and weather</h2><ul class="ok"><li>Bogotá, Medellín, the coffee region, Barichara and Cartagena are outside the UK's warning areas.</li><li>Use daylight transfers with trusted drivers. Recheck crowd advice before attending Carnival.</li><li>Taxis by app or called by the hotel. Never leave a drink.</li><li>Coffee region: open again after the earthquake of 10 August 2026. Ask each hotel, and stay out of fenced buildings.</li><li>Ecuador: a state of emergency covers ${a("https://www.elcomercio.com/actualidad/seguridad/noboa-estado-excepcion-siete-provincias-ecuador/", "seven provinces near the coast")} for 60 days from 15 December. Quito, Otavalo, Cotopaxi and Cuenca are not in it.</li><li>Ecuador: more rain is possible in ${a("https://www.teleamazonas.com/actualidad/noticias/ecuador/fenomeno-nino-ecuador-2027-pronostico-lluvias-136333/", "February and March")}.</li></ul><ul class="ok no"><li>Avoid Ecuador's mainland coast and land travel between the two countries.</li><li>Check first: Santa Marta, Tayrona, Ciudad Perdida and Leticia.</li><li>Leave out for now: San Agustín and Tatacoa, because of attacks in Huila.</li></ul></div><aside><dl><dt>Colombia</dt><dd>Emergency 123</dd><dt>Ecuador</dt><dd>Emergency 911</dd><dt>UK advice</dt><dd>${a("https://www.gov.uk/foreign-travel-advice/colombia", "Colombia")}, ${a("https://www.gov.uk/foreign-travel-advice/ecuador", "Ecuador")}</dd><dt>Roads</dt><dd>${a("https://www.ecu911.gob.ec/consulta-de-vias/", "Ecuador, live")}</dd></dl></aside></div></section>
 <section class="tint"><div class="w"><h2>Guides and further reading</h2><ul class="li cols" style="margin-top:16px">${GUIDES.map(guideLi).join("")}</ul></div></section>`; };
 
 /* on the road */
 const T = Travel({ $, esc, a, gm, full, by, doBy, store, iso, day, nice, framed, items, idxOn, saved, done, draw: () => draw(), file: (...x) => file(...x), profiles: () => X.profiles(), today: t => { const i = Plan.days.findIndex((_, i) => Plan.date(i) == t); return i < 0 ? "" : DP.card({ p: Plan.days[i].p, L: Plan.steps(i), ...Plan.extra(i) }); } });
 V.now = () => tripNav() + T.views.now();
 const X = Explore({
-  guidePicks,
+  guidePicks, audioLink,
   filterCity(id) {
     const key = guideKeys[view];
     if (!key || st[key] === id) return false;
@@ -489,7 +520,7 @@ function find(q) { const w = norm(q.trim()).split(/\s+/).filter(Boolean), at = {
 // Guide lists use the header search in place. Explicit map actions still use setQ.
 let typing; const setQ = (q, now) => { st.q = q; $("q").value = q; $("qx").hidden = !q; clearTimeout(typing); if (view != "home") { location.hash = "home"; return; } now ? X.ask() : typing = setTimeout(() => X.ask(), 140); };
 const searchLabels = {
-  guide: "Search places and picks", things: "Search things to do", eat: "Search restaurants",
+  guide: "Search the guide", things: "Search things to do", eat: "Search restaurants",
   stay: "Search stays", museums: "Search museums and churches"
 };
 function syncSearch() {
@@ -522,14 +553,33 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-ask]
 /* files */
 const file = (n, t, s) => { const l = document.createElement("a"); l.href = URL.createObjectURL(new Blob([s], { type: t })); l.download = n; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 5e3); };
 const dls = { ics(r) { const D = s => s.replace(/-/g, ""), T = s => s.replace(/([\\;,])/g, "\\$1").replace(/\n/g, "\\n"), next = s => { const d = day(s); d.setDate(d.getDate() + 1); return iso(d); };
-  const L = ROUTES[r].days.flatMap((d, i) => { const x = DAY[r][i]; return ["BEGIN:VEVENT", `UID:${r}-${x[0]}@colombia-ecuador-guide`, "DTSTAMP:20261222T120000Z", "DTSTART;VALUE=DATE:" + D(x[0]), "DTEND;VALUE=DATE:" + D(next(x[1] || x[0])), "SUMMARY:" + T(d[1]), "DESCRIPTION:" + T([d[3], r == "all" && Plan.steps(i).map(q => q.at + " " + q.t).join("\n"), d[4] && "Travel: " + d[4], x[3].length && "To do: " + x[3].map(k => doBy[k][1]).join("; "), x[4].length && "Eat: " + x[4].join("; "), x[5] && "Tip: " + x[5]].filter(Boolean).join("\n")), ...(x[2] ? ["LOCATION:" + T(full(by[x[2]]))] : []), "END:VEVENT"]; });
+  const L = ROUTES[r].days.flatMap((d, i) => { const x = DAY[r][i]; return ["BEGIN:VEVENT", `UID:${r}-${x[0]}@colombia-ecuador-guide`, "DTSTAMP:20261223T180000Z", "DTSTART;VALUE=DATE:" + D(x[0]), "DTEND;VALUE=DATE:" + D(next(x[1] || x[0])), "SUMMARY:" + T(d[1]), "DESCRIPTION:" + T([d[3], (r == "all" ? Plan.steps(i) : scheduledDays(r, i).flatMap(([, , d]) => d.steps)).map(q => [q.at, q.t].filter(Boolean).join(" ")).join("\n"), d[4] && "Travel: " + d[4], x[3].length && "To do: " + x[3].map(k => doBy[k][1]).join("; "), x[4].length && "Eat: " + x[4].join("; "), x[5] && "Tip: " + x[5]].filter(Boolean).join("\n")), ...(x[2] ? ["LOCATION:" + T(full(by[x[2]]))] : []), "END:VEVENT"]; });
   const fold = l => { const o = []; let s = "", n = 0; for (const ch of l) { const b = new TextEncoder().encode(ch).length; if (n + b > 73) { o.push(s); s = " "; n = 1; } s += ch; n += b; } o.push(s); return o.join("\r\n"); };
   file(`trip-${r}.ics`, "text/calendar", ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Colombia Ecuador guide//EN", ...L, "END:VCALENDAR"].map(fold).join("\r\n") + "\r\n"); },
 kml(r) { const ids = [...new Set(ROUTES[r].days.flatMap(d => d[2]))].map(i => by[i]); file(`trip-${r}.kml`, "application/vnd.google-earth.kml+xml", `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${esc(ROUTES[r].n)}</name>${ids.map(p => `<Placemark><name>${esc(p.n)}</name><description>${esc(p.when + ". " + p.one)}</description><Point><coordinates>${p.lon},${p.lat}</coordinates></Point></Placemark>`).join("")}</Document></kml>`); } };
 
 /* events */
-const quickIcons = { "#overview": "world", "#trip-all": "trip", "#guide": "pin" };
-$("bot").querySelectorAll("a").forEach(link => link.insertAdjacentHTML("afterbegin", ico(quickIcons[link.hash])));
+const pageIcons = { overview: "world", "trip-all": "trip", guide: "map", plan: "check", "booklet-all": "source" };
+const menuToggle = $("menu-toggle");
+const menuOpen = () => menuToggle.getAttribute("aria-expanded") === "true";
+function setMenu(open) {
+  menuToggle.setAttribute("aria-expanded", String(open));
+}
+menuToggle.onclick = () => setMenu(!menuOpen());
+$("nav").addEventListener("click", () => setMenu(false));
+for (const event of ["pointerdown", "focusin"]) {
+  document.addEventListener(event, e => {
+    if (menuOpen() && !e.target.closest("#menu-toggle,#nav")) setMenu(false);
+  });
+}
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && menuOpen()) {
+    setMenu(false);
+    menuToggle.focus({ preventScroll: true });
+  }
+});
+matchMedia("(width < 740px), (max-width:1000px) and (height <= 500px)").addEventListener("change", () => setMenu(false));
+addEventListener("hashchange", () => setMenu(false));
 document.querySelector(".skip").onclick = e => { e.preventDefault(); main.focus(); main.scrollIntoView(); };
 main.addEventListener("click", e => { const mt = e.target.closest("[data-mt]"); if (mt) { st.trip = mt.dataset.mt; st.q = ""; } const t = e.target.closest("button,a[data-to]"); if (!t) return; const d = t.dataset;
   if ("to" in d) { e.preventDefault(); $(t.hash.slice(1)).scrollIntoView(); }
@@ -578,7 +628,7 @@ document.addEventListener("keydown", e => {
 });
 main.addEventListener("change", e => { const d = e.target.dataset; if (d.k) { st[d.k] = e.target.value; if (guideKeys[view] === d.k) syncGuideLocation(); refresh(); } if ("hop" in d) location.hash = e.target.value;
   if (d.c) { e.target.checked ? done.add(d.c) : done.delete(d.c); store.set("done", [...done]); const n = TODO.filter(t => done.has(t[0])).length; $("cn").textContent = `${n} of ${TODO.length} done. Ticks are kept on this device only.`; $("cb").style.width = n / TODO.length * 100 + "%"; } });
-main.addEventListener("input", e => { const d = e.target.dataset; if (d.b) { st.b[d.b] = Math.max(d.b == "people" ? 1 : 0, +e.target.value || 0); st.b.touched = 1; $("bars").innerHTML = bars(e.target.closest("[data-r]").dataset.r); }
+main.addEventListener("input", e => { const d = e.target.dataset; if (d.b) { st.b[d.b] = Math.max(d.b == "people" ? 1 : 0, +e.target.value || 0); if (d.b === "people") st.b.touched = !!e.target.value; $("bars").innerHTML = bars(e.target.closest("[data-r]").dataset.r); }
   if (/^x-(cop|rate)$/.test(e.target.id)) { st.b.rate = +$("x-rate").value || 1; $("x-usd").value = ((+$("x-cop").value || 0) / st.b.rate).toFixed(2); } });
 let shutAgain = []; addEventListener("beforeprint", () => { shutAgain = [...main.querySelectorAll("details:not([open])")]; shutAgain.forEach(x => x.open = true); Art.all(main); GMap.stills(main); }); addEventListener("afterprint", () => { shutAgain.forEach(x => x.open = false); shutAgain = []; });
 
@@ -593,7 +643,7 @@ const NAV = [["overview", "Overview"], ["trip-all", "Trip"], ["guide", "Guide"],
 let goto = null; const toDay = (i, t) => { if (view == "now") return T.showDay(t); if (view == "planner") { Bd.show(i); return; } const e = view.startsWith("trip-") && $("d-" + i); if (e) e.scrollIntoView(); else location.hash = "day-" + i; };
 let view = "overview"; const T0 = document.title;
 // the printed booklet is a file of its own, loaded when somebody opens it
-let Bk = null, bkFiles = 0, toPaper = false; const loadBook = () => bkFiles ||= Promise.all([loadGuides(), new Promise((ok, no) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "booklet.css" + VER; l.onload = ok; l.onerror = no; document.head.append(l); }), ...["booklet.js", "booklet-map.js"].map(file => new Promise((ok, no) => { const s = document.createElement("script"); s.src = file + VER; s.onload = ok; s.onerror = no; document.head.append(s); }))]).then(() => { Bk = Booklet({ a, gm, venueUrl, availability, esc, by, full, whenOf, nights, PP, DP, done, framed }); }, () => { bkFiles = 0; throw 0; });
+let Bk = null, bkFiles = 0, toPaper = false; const loadBook = () => bkFiles ||= Promise.all([loadGuides(), new Promise((ok, no) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "booklet.css" + VER; l.onload = ok; l.onerror = no; document.head.append(l); }), ...["booklet.js", "booklet-map.js"].map(file => new Promise((ok, no) => { const s = document.createElement("script"); s.src = file + VER; s.onload = ok; s.onerror = no; document.head.append(s); }))]).then(() => { Bk = Booklet({ a, gm, venueUrl, availability, esc, by, full, whenOf, staysFor, PP, DP, done, framed }); }, () => { bkFiles = 0; throw 0; });
 async function paperBook(k) { const key = ROUTES[k] || by[k] || k == "choice" ? k : "all"; try { await loadBook(); } catch { if (view.startsWith("booklet")) main.innerHTML = '<div class="w" style="padding-block:60px"><p>The booklet could not load. Check the connection and open it again.</p></div>'; return; } if (view != "booklet" + (k ? "-" + k : "") && view != "booklet") return; main.innerHTML = Bk.html(key); Bk.mount(main.querySelector(".bk-page")); if (toPaper) { toPaper = false; Bk.press(); } }
 const bookOf = () => view.startsWith("trip-") ? view.slice(5) : by[view] ? view : view == "planner" ? "all" : "";
 addEventListener("keydown", e => { if (!(e.metaKey || e.ctrlKey) || e.altKey || e.key.toLowerCase() != "p" || framed) return; if (view.startsWith("booklet") && Bk) { e.preventDefault(); Bk.press(); } else if (bookOf()) { e.preventDefault(); toPaper = true; location.hash = "booklet-" + bookOf(); } });
@@ -615,12 +665,12 @@ function draw() { const h = view, r = h.startsWith("trip-") && ROUTES[h.slice(5)
   const bk = h.startsWith("booklet"); if (bk) paperBook(h.slice(8)); else Bk?.stop();
   const cur = bk ? "booklet-all" : r || h === "now" || h === "planner" ? "trip-all"
     : h === "home" || guideKeys[h] || by[h] || v || musBy[h] || doBy[h] ? "guide" : h;
-  $("nav").innerHTML = NAV.map(([i, t]) => `<a href="#${i}"${i == cur ? ' aria-current="page"' : ""}>${t}</a>`).join(""); document.body.classList.toggle("home", h === "home"); document.body.classList.toggle("browsing", !!guideKeys[h]); document.body.classList.toggle("guide-map", mapView); syncSearch(); Photos.fill(main); GMap.stills(main); T.mount(main);
+  $("nav").innerHTML = NAV.map(([i, t]) => `<a href="#${i}"${i == cur ? ' aria-current="page"' : ""}>${ico(pageIcons[i])}${t}</a>`).join(""); document.body.classList.toggle("home", h === "home"); document.body.classList.toggle("browsing", !!guideKeys[h]); document.body.classList.toggle("guide-map", mapView); syncSearch(); Photos.fill(main); GMap.stills(main); T.mount(main);
   const guideMap = X.mount();
   X.tripMap(r);
   X.profiles(r);
   PP.mount(main, guideMap, reading && (v?.p || by[home(h)]), v || musBy[h] || doBy[h]);
-   h == "planner" ? Bd.mount() : Bd.stop(); Art.fill(main); $("bot").querySelectorAll("a").forEach(l => l.hash == "#" + cur ? l.setAttribute("aria-current", "page") : l.removeAttribute("aria-current")); spy(); Shots.arm(main); PV.mount(h, main); if (typeof AudioGuide != "undefined") AudioGuide.mount(main, guideMap); if (goto != null && r) {
+   h == "planner" ? Bd.mount() : Bd.stop(); Art.fill(main); spy(); Shots.arm(main); PV.mount(h, main); if (typeof AudioGuide != "undefined") AudioGuide.mount(main, guideMap); if (goto != null && r) {
     // The full day plans change the height of every previous day as they load.
     const i = goto, request = visit;
     goto = null;
@@ -657,7 +707,7 @@ document.addEventListener("photos", () => { if (by[view]) PP.fillGallery(main, b
 addEventListener("claude:export", e => { if ($("plist")) e.detail.setRows("#plist", PLACES.map(p => ({ Place: p.n, Country: p.c, When: whenOf(p), Guide: p.guide.join(" "), Highlights: p.todo.join("; "), "Getting there": p.how, "Good to know": p.tip, Price: p.fee || "", Saved: saved.has(p.id) ? "yes" : "", "Google Maps": gm(full(p)) }))); if ($("dolist")) e.detail.setRows("#dolist", DO.map(d => ({ Activity: d[1], Place: by[d[2]].n, Type: d[3], Time: hrs(d[4]), Price: d[7], Details: d[9], Start: d[10], Link: d[11], Saved: saved.has(d[0]) ? "yes" : "" })).concat(MUSEUMS.map(m => ({ Activity: m.n, Place: by[m.p].n, Type: MK[mk(m)], Time: m.time, Price: m.fee, Details: m.one, Start: m.n, Link: m.src || "", Saved: saved.has(m.id) ? "yes" : "" })))); });
 window.claude?.hot?.snapshot(() => ({ ...st }));
 // The long guides are a separate file, fetched once the first screen is up
-let guides = 0; const loadGuides = () => guides ||= Promise.all(["guides.js", "visits.js", "sights.js", "audio.js"].map(f => new Promise((ok, no) => { const l = document.createElement("script"); l.src = f + VER; l.onload = ok; l.onerror = () => { guides = 0; no(); }; document.head.append(l); }))).then(() => { completeAudioGuides(); for (const k in SIGHT) { const [p, i] = k.split("/"), s = GUIDE[p]?.sights[i]; if (s && !s.wiki?.length && SIGHT[k].wiki) s.wiki = SIGHT[k].wiki; }
+let guides = 0; const loadGuides = () => guides ||= Promise.all(["guides.js", "visits.js", "sights.js", "audio.js", "audio-art.js", "audio-studies.js"].map(f => new Promise((ok, no) => { const l = document.createElement("script"); l.src = f + VER; l.onload = ok; l.onerror = () => { guides = 0; no(); }; document.head.append(l); }))).then(() => { completeAudioGuides(); addGuideStudies(AUDIO, GuideArt.plates); for (const k in SIGHT) { const [p, i] = k.split("/"), s = GUIDE[p]?.sights[i]; if (s && !s.wiki?.length && SIGHT[k].wiki) s.wiki = SIGHT[k].wiki; }
   PLACES.forEach(p => { const g = GUIDE[p.id]; if (!g) return; const add = (kind, t, sub, more, h = "#" + p.id) => IX.push([kind, t, sub, h, more, norm(t), norm([kind, t, sub, more].join(" "))]); g.sights.forEach((s, i) => s.m || add(s.kind === "museum" ? "Museum" : "Sight", s.n, p.n + ". " + s.t, s.look + " " + (SIGHT[p.id + "/" + i]?.facts || []).map(f => f[1]).join(" "), `#sight-${p.id}-${i}`)); g.walks.forEach(w => add("Walk", w.n, p.n + ". " + w.h, w.route.map(q => q.n).join(" ") + " hike walk")); g.eat.forEach(e => add("Dish", e.n, p.n + ". " + e.t, "food eat")); });
   if (view == "home") X.guidesReady();
   if (view === "guide" || view === "things" || view === "museums") refresh();

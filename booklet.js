@@ -1,7 +1,7 @@
 // The printed guide: real pages, laid out like a small travel book. Loaded only when you open it.
 // It follows your plan. Pages are 210 × 297 mm; the folded booklet puts two of them, at 71 %, on each side of an A4 sheet.
 const Booklet = x => {
-  const { a, gm, venueUrl, availability, esc, by, full, nights, PP, DP, done, framed } = x;
+  const { a, gm, venueUrl, availability, esc, by, full, staysFor, PP, DP, done, framed } = x;
   const day = s => new Date(s + "T12:00"), fmt = (s, o) => day(s).toLocaleDateString("en-GB", o), dm = s => fmt(s, { day: "numeric", month: "short" }), sh = n => Profile.short(n), z = id => zoneOf(id).id, G = id => GUIDE[id];
   const first = t => { const m = /^.*?[.!?](?=\s|$)/.exec(t); return m && m[0].length > 40 ? m[0] : /^.*?[.!?](?=\s|$).*?[.!?](?=\s|$)/.exec(t)?.[0] || t; };
   const H = (n, c, t) => `<div role="heading" aria-level="${n}" class="${c}">${t}</div>`, pic = (id, c = "", w = 1920) => `<div class="bk-art ${c}"><img src="art/${id}.svg" alt="">${shot(id, w, sh(by[id].n))}</div>`, draw = (kind, zone, seed, c = "", key = "", name = "", w = 960) => `<div class="bk-art ${c}">${Art.draw("sight", kind || "view", zone, Art.hash(seed))}${key ? shot(key, w, name) : ""}</div>`;
@@ -97,8 +97,8 @@ const Booklet = x => {
   };
 
   /* what goes in */
-  const dayList = r => { if (r != "trek") return Plan.days.map((d, i) => ({ i, t: Plan.date(i), p: d.p, h: d.h, n: Plan.title(i), L: Plan.steps(i), way: Plan.travel(i), tip: ROUTES.all.days[i] && DAY.all[i][5], ...Plan.extra(i) })).filter(d => r == "all" || (r == "four") == (d.t < "2027-01-18"));
-    return ROUTES.trek.days.flatMap((q, i) => { const e = DAY.trek[i], o = []; for (let t = day(e[0]); t <= day(e[1] || e[0]); t.setDate(t.getDate() + 1)) { const s = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"), f = PP.plan(s, q[2])[0]; o.push({ t: s, p: f ? f[0].id : q[2].at(-1), h: e[2], n: f ? f[2].n : q[1], L: f ? PP.own(f[0].id, f[2].steps) : [], way: o.length ? "" : q[4], tip: o.length ? "" : e[5], rain: f?.[2].rain, cost: f?.[2].cost }); } return o; }); };
+  const dayList = r => { if (r != "trek") return Plan.days.map((d, i) => ({ i, t: Plan.date(i), p: d.p, h: r === "four" && Plan.date(i) === "2027-01-17" ? "" : d.h, n: Plan.title(i), L: Plan.steps(i), way: Plan.travel(i), tip: ROUTES.all.days[i] && DAY.all[i][5], ...Plan.extra(i) })).filter(d => r == "all" || (r == "four") == (d.t < "2027-01-18"));
+    return ROUTES.trek.days.flatMap((q, i) => { const e = DAY.trek[i], o = []; for (let t = day(e[0]); t <= day(e[1] || e[0]); t.setDate(t.getDate() + 1)) { const s = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"), f = PP.plan(s, q[2])[0]; o.push({ t: s, p: f ? f[0].id : q[2].at(-1), h: e[2], n: q[1], L: f ? PP.own(f[0].id, f[2].steps) : [], way: o.length ? "" : q[4], tip: o.length ? "" : e[5], rain: f?.[2].rain, cost: f?.[2].cost }); } return o; }); };
   const chapters = (r, D) => { let C; if (r != "trek" && !Plan.changed()) C = CHAPTERS.map((c, k) => ({ n: c[0], who: c[2], ph: c[3], D: D.filter(d => d.i >= c[1] && d.i < (CHAPTERS[k + 1]?.[1] ?? 999)) })).filter(c => c.D.length);
     else { C = []; D.forEach(d => { const k = d.h || d.p, c = C.at(-1); if (!c || c.ph != k && d.p != c.ph) C.push({ n: sh(by[k].n), who: d.t < "2027-01-18" ? 4 : 2, ph: k, D: [d] }); else c.D.push(d); }); }
     C.forEach((c, k) => { c.k = k + 1; c.z = z(c.ph); c.stops = [...new Set(c.D.map(d => d.p))]; }); return C; };
@@ -238,10 +238,35 @@ const Booklet = x => {
   const drops = rain => `<span class="bk-dr" role="img" aria-label="${["None", "Low", "Moderate", "High"][rain]} rain">
     ${[1,2,3].map(i => `<svg viewBox="0 0 16 20" aria-hidden="true"><path d="M8 1.6C6 5 1.7 9.3 1.7 12.6a6.3 6.3 0 0 0 12.6 0C14.3 9.3 10 5 8 1.6Z" fill="${i <= rain ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.5"/></svg>`).join("")}
   </span>`;
-  const facts = p => { const g = G(p.id), N = nights(p); return `<dl class="bk-f"><div><dt>Altitude</dt><dd>${ALT[p.id] < 100 ? "0 m" : metres(ALT[p.id])}</dd></div><div><dt>Night to day</dt><dd>${g.climate.lo}–${g.climate.hi} °C</dd></div><div><dt>Rain</dt><dd>${drops(g.climate.rain)}</dd></div>${placesOnly() ? `<div><dt>To see</dt><dd>${g.sights.filter(s => s.kind !== "museum").length} sights</dd></div>` : `<div><dt>${N ? "Nights" : "Visit"}</dt><dd>${N ? Plan.days.filter(d => d.h == p.id).length : "By day"}</dd></div>`}</dl>`; };
+  const facts = p => { const g = G(p.id), N = (DAY[state.key] || DAY.all).filter(d => d[2] === p.id).length; return `<dl class="bk-f"><div><dt>Altitude</dt><dd>${ALT[p.id] < 100 ? "0 m" : metres(ALT[p.id])}</dd></div><div><dt>Night to day</dt><dd>${g.climate.lo}–${g.climate.hi} °C</dd></div><div><dt>Rain</dt><dd>${drops(g.climate.rain)}</dd></div>${placesOnly() ? `<div><dt>To see</dt><dd>${g.sights.filter(s => s.kind !== "museum").length} sights</dd></div>` : `<div><dt>${N ? "Nights" : "Visit"}</dt><dd>${N || "By day"}</dd></div>`}</dl>`; };
   const paragraphs = texts => texts.map(t => `<p>${esc(t)}</p>`).join("");
   const stop = (id, c, tail) => {
-    const p = by[id], g = G(id), S = g.sights;
+    const p = by[id], g = G(id);
+    if (p.transit || p.option) {
+      const o = p.option;
+      const intro = o ? `<div class="bk-overview">${paragraphs(p.guide)}</div>
+        <div class="bk-s2 even bk-option-notes">
+          <div class="bk-l"><p><b>Getting there</b>${esc(p.how)}</p></div>
+          <div class="bk-l"><p><b>Safety</b>${esc(o.safe)}</p></div>
+        </div>` : paragraphs([...p.guide, p.how, ...p.todo, p.tip]);
+      add("bk-stop", `<div class="bk-opening">${pic(id)}<div class="bk-place">
+        <span>${esc(p.c)} · ${metres(ALT[id])}</span>${H(2,"bk-t2",mapName(full(p),p.n))}<p>${esc(p.one)}</p>
+        ${o ? `<p>${esc(p.when)}</p><div class="bk-coordinates">${coordinates(p)}</div>` : ""}
+      </div></div><div class="bk-in">${intro}</div>`,
+        { z:z(id), tab:c.k, key:"p-" + id, head:sh(p.n) });
+      if (o) {
+        add("bk-stop", `<div class="bk-opening">${pic(id)}<div class="bk-place">
+          <span>Suggested times · ${esc(p.n)}</span>${H(2,"bk-t2",esc(o.title))}<p>${esc(p.tip)}</p>
+        </div></div><div class="bk-in">
+          <ol class="bk-option-steps">${o.steps.map(s => `<li><b>${esc(s.at)}</b>${esc(s.t)}</li>`).join("")}</ol>
+          <div class="bk-s2 bk-option-notes">
+            <div class="bk-l"><p><b>Further reading</b>${o.src.map(([name,url]) => a(url,esc(name))).join("<br>")}</p></div>
+            <div class="bk-l"><p><b>Places to visit</b>${p.todo.map(esc).join("<br>")}</p></div>
+          </div></div>`, { z:z(id), tab:c.k, head:sh(p.n) });
+      }
+      return;
+    }
+    const S = g.sights;
     const three = id === c.ph && c.stops.length && state.pics === "draw" && !placesOnly();
     const art = three ? `<div class="bk-tri">${S.map((s, i) => i)
       .filter(i => S.findIndex(q => q.kind === S[i].kind) === i).slice(0, 3)
@@ -333,7 +358,8 @@ const Booklet = x => {
   const entry = (e, kind, description) => {
     const food = kind === "eat", info = e[6], type = (food ? EATS : STAYS)[info.type][0];
     const detail = [type, info.area].filter(Boolean).join(" · "), price = money$(food ? e[4] : info.level);
-    const dates = !food && links.dates && a(availability(e), "Check dates");
+    const stays = !food && links.dates && staysFor(by[e[1]], state.key);
+    const dates = stays && (stays.length ? stays.map(n => a(availability(e, n), dm(n[0]))).join(" · ") : a(availability(e, null), "Check dates"));
     return `<div class="bk-e${description ? " big" : ""}">
       <p class="bk-name"><b>${venueName(e)}</b>${info.rare ? ico("star") : ""}${price ? `<i>${price}</i>` : ""}</p>
       <small>${details(esc(detail), dates)}${siteIcon(e)}</small>
@@ -415,7 +441,7 @@ const Booklet = x => {
           if (over(b)) { credits.delete(b.querySelector(".bk-ph").dataset.u); b.firstChild.remove(); b.classList.remove("solo"); }
         }
         if (!b.classList.contains("solo")) b.insertAdjacentHTML("beforeend", '<div class="bk-dots"></div>');
-      } else if (box > mm(42)) { const d = D[i], C = [...d.L.map(q => DP.sight(q.r)).filter(Boolean).sort((q, r) => (Photos.list(r.id + "/" + r.n).length ? 1 : 0) - (Photos.list(q.id + "/" + q.n).length ? 1 : 0)), ...G(d.p).sights.map((s, n) => ({ s, id: d.p, n }))], old = q => seenK.lastIndexOf(q.s.kind), s = C.find(q => old(q) < 0) || C.slice().sort((q, r) => old(q) - old(r))[0]; if (s) seenK.push(s.s.kind); b.insertAdjacentHTML("afterbegin", s ? sightPic(s.id, s.n, "fill", 1920) : pic(d.p, "fill")); b.classList.add("solo"); if (over(b)) { b.firstChild.remove(); b.classList.remove("solo"); } }
+      } else if (box > mm(42)) { const d = D[i], C = [...d.L.map(q => DP.sight(q.r)).filter(Boolean).sort((q, r) => (Photos.list(r.id + "/" + r.n).length ? 1 : 0) - (Photos.list(q.id + "/" + q.n).length ? 1 : 0)), ...(G(d.p)?.sights || []).map((s, n) => ({ s, id: d.p, n }))], old = q => seenK.lastIndexOf(q.s.kind), s = C.find(q => old(q) < 0) || C.slice().sort((q, r) => old(q) - old(r))[0]; if (s) seenK.push(s.s.kind); b.insertAdjacentHTML("afterbegin", s ? sightPic(s.id, s.n, "fill", 1920) : pic(d.p, "fill")); b.classList.add("solo"); if (over(b)) { b.firstChild.remove(); b.classList.remove("solo"); } }
       i += n; } };
 
   /* columns that fill one after another, over as many pages as needed */
@@ -549,7 +575,7 @@ const Booklet = x => {
     columns("c4", "Eat", "In the order of the trip. A star means: worth a detour. The dollar signs compare prices. Check opening days and prices for your dates.", [...has.flatMap(id => { const L = EAT.filter(e => e[1] == id).sort((q, s) => (s[6].rare || 0) - (q[6].rare || 0)); return L.length ? [`<div class="bk-gh z-${z(id)}">${mapName(full(by[id]), sh(by[id].n))}</div>`, ...L.map(e => entry(e, "eat"))] : []; }), '<div class="bk-gt">Sleep</div>', ...has.flatMap(id => { const L = STAY.filter(e => e[1] == id).sort((q, s) => (s[6].rare || 0) - (q[6].rare || 0)); return L.length ? [`<div class="bk-gh z-${z(id)}">${mapName(full(by[id]), sh(by[id].n))}</div>`, ...L.map(e => entry(e, "sleep"))] : []; })], { key: "eat", head: "Eat and sleep" }); };
 
   const bands = ids => add("bk-bands", `${ZONES.slice().reverse().map(q => { const L = [...new Set(ids)].filter(i => z(i) == q.id); return `<div class="z-${q.id}"><div>${H(3, "bk-t2", q.n)}<p>${q.id == "cold" ? "Above 3,000 m" : q.from ? `${q.from.toLocaleString("en-US")}–${q.to.toLocaleString("en-US")} m` : "Sea to 1,000 m"}<br>${q.t}</p></div><div><p>${q.wear}</p><small>${esc(L.map(i => sh(by[i].n)).join(", "))}</small></div></div>`; }).join("")}`, { key: "wear", bare: 1 });
-  const lists = () => { add("bk-chk", `<div class="bk-in"><div class="bk-sh">${H(2, "bk-t2", "Book and bring")}</div><div class="bk-s2 even"><ul>${TODO.map(t => `<li><i class="bk-box${done.has(t[0]) ? " on" : ""}"></i><div><b>${esc(t[1])}</b><small>By ${fmt(t[2], { day: "numeric", month: "long" })}</small></div></li>`).join("")}</ul><div>${Object.entries(PACK).map(([k, L]) => `${H(3, "bk-h3", k)}<ul>${L.map(t => `<li><i class="bk-box"></i><div>${esc(t)}</div></li>`).join("")}</ul>`).join("")}</div></div></div>`, { key: "list", head: "Book and bring" });
+  const lists = () => { add("bk-chk", `<div class="bk-in"><div class="bk-sh">${H(2, "bk-t2", "Book and bring")}</div><div class="bk-s2 even"><ul>${tasksFor(state.key).map(t => `<li><i class="bk-box${done.has(t[0]) ? " on" : ""}"></i><div><b>${esc(t[1])}</b><small>By ${fmt(t[2], { day: "numeric", month: "long" })}</small></div></li>`).join("")}</ul><div>${Object.entries(PACK).map(([k, L]) => `${H(3, "bk-h3", k)}<ul>${L.map(t => `<li><i class="bk-box"></i><div>${esc(t)}</div></li>`).join("")}</ul>`).join("")}</div></div></div>`, { key: "list", head: "Book and bring" });
     add("bk-say", `<div class="bk-in">
       ${H(2, "bk-t2", "Say it in Spanish")}
       <div class="bk-languages"><span>English</span><span lang="es">Español</span></div>
@@ -634,7 +660,7 @@ const Booklet = x => {
     if (D && !D.length || key === "choice" && !state.pick.length) return [];
     if (state.pics !== "draw" && !slim) {
       const ids = by[key] ? [key] : chosen(D);
-      const missing = ids.filter(id => !Photos.printList(id).length || G(id).sights.some((_, i) => !Photos.printList(id + "/" + i).length));
+      const missing = ids.filter(id => G(id) && (!Photos.printList(id).length || G(id).sights.some((_, i) => !Photos.printList(id + "/" + i).length)));
       if (missing.length && !framed) {
         tell("looking for photos");
         await Promise.race([

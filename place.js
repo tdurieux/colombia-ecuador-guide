@@ -53,21 +53,36 @@ const PlacePage = x => {
     if (story && !story.parentElement.querySelector(".mos")) story.insertAdjacentHTML("afterend", gallery(p));
   }
 
+  function optionDay(p) {
+    const o = p.option;
+    return `<section class="tint" id="p-days"><div class="w"><h2>${esc(o.title)}</h2>
+      <p class="sub">${esc(p.when)}. Times are approximate.</p>
+      <div class="dcs">${DP.card({ p:p.id, L:o.steps, here:p.id })}</div>
+      <h3>How it fits</h3><p class="sub">${esc(p.tip)}</p>
+      <div class="row">${a("#" + o.compare, "Compare with " + esc(by[o.compare].n), "btn b")}${a("#planner","Edit trip","btn b")}</div>
+    </div></section>`;
+  }
   function html(p) {
     const g = G(p.id), z = zoneOf(p.id), E = EAT.filter(e => e[1] == p.id), S = STAY.filter(e => e[1] == p.id), GD = GUIDES.filter(e => e[1] == p.id), D = DO.filter(d => d[2] == p.id), M = MUSEUMS.filter(m => m.p == p.id && !g?.sights.some(s => s.m == m.id));
-    const tab = [["p-why", "Story"], ["p-do", "What to do"], g?.walks.length && ["p-walk", "Walks"], g && ["p-days", Plan.days.some(d => d.p == p.id) ? "Your days" : "A day here"], (E.length || g) && ["p-eat", "Eat"], (S.length || nights(p) || p.stay) && ["p-stay", "Sleep"], ["p-tips", "Practical"]].filter(Boolean);
+    const alternatives = PLACES.filter(q => q.option?.compare === p.id);
+    const sources = g?.src || (p.option && [...p.option.src,
+      ["France Diplomatie · Colombia regional safety advice","https://www.diplomatie.gouv.fr/fr/information-par-pays/colombie/conseils-aux-voyageurs-securite"],
+      ["Belgian Foreign Affairs · Colombia travel advice","https://diplomatie.belgium.be/fr/pays/colombie/voyager-en-colombie-conseils-aux-voyageurs/derniere-mise-jour-en-colombie"]]);
+    const tab = [["p-why", "Story"], ["p-do", "What to do"], g?.walks.length && ["p-walk", "Walks"], (g || p.option) && ["p-days", !p.option && Plan.days.some(d => d.p == p.id) ? "Your days" : "A day here"], (E.length || g) && ["p-eat", "Eat"], (S.length || nights(p)) && ["p-stay", "Sleep"], ["p-tips", "Practical"]].filter(Boolean);
     const story = (g ? g.story : p.guide).map((t, i) => `<p${i ? "" : ' class="big-s"'}>${esc(t)}</p>`).join("");
     return `<div class="pp z-${z.id}">${cover(p.id, p.n, p.one, [["#guide", "Guide"]], null)}<div class="w">${glance(p, g)}</div>
 <nav class="tabs" aria-label="This guide"><div class="w"><div class="tb">${tab.map(([i, t]) => `<a href="#${i}" data-to>${t}</a>`).join("")}</div>${x.hop(p)}</div></nav>
 <section id="p-why"><div class="w"><h2 class="sr">Story</h2>${p.check ? `<p class="warn" style="margin-bottom:24px">Check conditions before you go: ${p.c == "Ecuador" ? "roads and weather change daily this season." : "ask your hotel or operator about safety and roads."}</p>` : ""}<div class="story">${story}</div>${gallery(p)}</div></section>
 ${g ? `<section id="p-do" class="sights scrolly"><div class="w"><div class="sgs"><h2>What to do</h2>${g.sights.map((s, i) => sight(p, g, s, i)).join("")}</div></div></section>` : `<section id="p-do"><div class="w"><h2>What to do</h2><ul class="ok" style="margin-top:16px">${p.todo.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div></section>`}
 ${g?.walks.length ? `<section class="tint" id="p-walk"><div class="w"><h2>${g.walks.length > 1 ? "Walks" : "The walk"}</h2>${g.walks.map(w => walk(g, w)).join("")}</div></section>` : ""}
+${p.option ? optionDay(p) : ""}
 ${g ? `<section id="p-days"><div class="w"><h2>${Plan.days.some(d => d.p == p.id) ? "Your days here" : "A day here"}</h2><p class="sub">The line is your altitude, the dark ends are night, and each bar is how long something takes. ${a("#planner", "Change the plan")}</p><div class="dcs">${days(p, g).join("")}</div></div></section>` : ""}
 ${E.length || g ? `<section class="tint" id="p-eat"><div class="w"><h2>What to eat, and where</h2>${g ? `<div class="dishes">${g.eat.map(e => `<div><h3>${esc(e.n)}</h3><p>${esc(e.t)}</p></div>`).join("")}</div>` : ""}${E.length ? `<div class="fgrid">${E.slice().sort((q, r) => (r[6].rare || 0) - (q[6].rare || 0)).map(eatCard).join("")}</div>` : ""}</div></section>` : ""}
-${S.length || p.stay ? `<section id="p-stay"><div class="w"><h2>Where to sleep</h2>${book(p)}<div class="fgrid" style="margin-top:18px">${S.slice().sort((q, r) => (r[6].rare || 0) - (q[6].rare || 0)).map(stayCard).join("")}</div></div></section>` : ""}
-<section class="tint" id="p-tips"><div class="w"><div class="row" style="justify-content:space-between"><h2>Practical</h2><button type="button" class="btn b" data-print>${ico("print")}Printed booklet</button></div><div class="prac"><div><h3>Getting there</h3><p>${esc(p.how)}</p></div>${g ? `<div><h3>Getting around</h3><p>${esc(g.around)}</p></div><div class="sf"><h3>${I.shield}Safety</h3><p>${esc(g.safe)}</p></div>` : ""}<div><h3>${I.bag}Wear</h3><p>${esc(z.wear)}${g ? " " + esc(g.climate.t) : ""}</p></div>${p.fee ? `<div><h3>Price</h3><p>${esc(p.fee)}</p></div>` : ""}</div><ul class="tipl">${[p.tip, ...(g?.tips || [])].map(t => `<li>${esc(t)}</li>`).join("")}</ul><h3 style="margin:34px 0 12px">Weather this week</h3>${T.weather(p.id)}${GMap.google ? `<div style="margin-top:24px">${T.town(p)}</div>` : ""}${GD.length ? `<h3 style="margin:34px 0 6px">Guides and tours</h3><ul class="li cols">${GD.map(guideLi).join("")}</ul>` : ""}</div></section>
+${S.length || nights(p) ? `<section id="p-stay"><div class="w"><h2>Where to sleep</h2>${book(p)}<div class="fgrid" style="margin-top:18px">${S.slice().sort((q, r) => (r[6].rare || 0) - (q[6].rare || 0)).map(stayCard).join("")}</div></div></section>` : ""}
+<section class="tint" id="p-tips"><div class="w"><div class="row" style="justify-content:space-between"><h2>Practical</h2><button type="button" class="btn b" data-print>${ico("print")}Printed booklet</button></div><div class="prac"><div><h3>Getting there</h3><p>${esc(p.how)}</p></div>${p.option ? `<div class="sf"><h3>${I.shield}Safety</h3><p>${esc(p.option.safe)}</p></div>` : ""}${g ? `<div><h3>Getting around</h3><p>${esc(g.around)}</p></div><div class="sf"><h3>${I.shield}Safety</h3><p>${esc(g.safe)}</p></div>` : ""}<div><h3>${I.bag}Wear</h3><p>${esc(z.wear)}${g ? " " + esc(g.climate.t) : ""}</p></div>${p.fee ? `<div><h3>Price</h3><p>${esc(p.fee)}</p></div>` : ""}</div>${p.option ? "" : `<ul class="tipl">${[p.tip, ...(g?.tips || [])].map(t => `<li>${esc(t)}</li>`).join("")}</ul>`}<h3 style="margin:34px 0 12px">Weather this week</h3>${T.weather(p.id)}${GMap.google ? `<div style="margin-top:24px">${T.town(p)}</div>` : ""}${GD.length ? `<h3 style="margin:34px 0 6px">Guides and tours</h3><ul class="li cols">${GD.map(guideLi).join("")}</ul>` : ""}</div></section>
 ${D.length ? `<section><div class="w"><h2>Book something here</h2><div class="grid" style="margin-top:18px">${D.map(doCard).join("")}</div></div></section>` : ""}${M.length ? `<section class="tint"><div class="w"><h2>More museums and churches</h2><div class="grid" style="margin-top:18px">${M.map(musCard).join("")}</div></div></section>` : ""}
-<section><div class="w">${next(p) || `<h2>Nearby</h2><div class="grid" style="margin-top:18px">${PLACES.filter(o => o != p).map(o => [Math.hypot(o.lat - p.lat, o.lon - p.lon), o]).sort((q, r) => q[0] - r[0]).slice(0, 4).map(q => placeCard(q[1])).join("")}</div>`}${g ? `<details class="srcs"><summary>Sources, read in December 2026</summary><p style="margin-bottom:12px">Prices, hours, rules and safety come from these pages. Much of the history, the details to look for, map positions and usual temperatures is general knowledge, not checked page by page. Where we could not confirm something, the guide says so.</p><ol>${g.src.map(s => `<li>${a(s[1], esc(s[0]))}</li>`).join("")}</ol></details>` : ""}</div></section></div>`;
+${alternatives.length ? `<section class="tint"><div class="w"><h2>Other ways to spend these days</h2><div class="grid">${alternatives.map(placeCard).join("")}</div></div></section>` : ""}
+<section><div class="w">${next(p) || `<h2>Nearby</h2><div class="grid" style="margin-top:18px">${PLACES.filter(o => o != p).map(o => [Math.hypot(o.lat - p.lat, o.lon - p.lon), o]).sort((q, r) => q[0] - r[0]).slice(0, 4).map(q => placeCard(q[1])).join("")}</div>`}${sources ? `<details class="srcs"><summary>Sources, read in December 2026</summary><p style="margin-bottom:12px">Prices, hours, rules and safety come from these pages. Much of the history, the details to look for, map positions and usual temperatures is general knowledge, not checked page by page. Where we could not confirm something, the guide says so.</p><ol>${sources.map(s => `<li>${a(s[1], esc(s[0]))}</li>`).join("")}</ol></details>` : ""}</div></section></div>`;
   }
 
   const photoInfo = (p, s, i) => ({
@@ -129,7 +144,10 @@ ${D.length ? `<section><div class="w"><h2>Book something here</h2><div class="gr
       (r.lat === pin.lat && r.lon === pin.lon)));
     const pad = {
       get top() { return !GMap.split.matches && innerHeight > 500 ? 94 : 44; },
-      left: 36, right: 76, bottom: 42
+      // Landscape phones put the floating search at the left of the map.
+      get left() { return !GMap.split.matches && innerHeight <= 500 && innerWidth >= 560
+        ? Math.max(280, Math.round(innerWidth * .36)) + 32 : 36; },
+      right: 76, bottom: 42
     };
     map.set(rows, { sel: focus?.k, pad, core: focus ? [focus] : core.length ? core : [place], details });
     if (detail || !g) return;

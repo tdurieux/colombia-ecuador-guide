@@ -1,0 +1,484 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Trip guide//Colombia Ecuador 2027 proposal//EN
+X-WR-CALNAME:Ecuador and Colombia · Two travellers
+BEGIN:VEVENT
+SUMMARY:Fly Cartagena to Quito
+DTSTART;VALUE=DATE:20270118
+DTEND;VALUE=DATE:20270119
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-18@colombia-ecuador-guide.local
+DESCRIPTION:Cartagena → Bogotá → Quito on one ticket. Budget 8–11 h
+  door to door. Arrange the airport pickup.\nCheck Ecuador travel advice an
+ d road conditions on 14 January and before departure.\n\nOvernight — Qui
+ to\nProposed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Old Quito
+DTSTART;VALUE=DATE:20270119
+DTEND;VALUE=DATE:20270120
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-19@colombia-ecuador-guide.local
+DESCRIPTION:Short guided walk from Plaza Grande to San Francisco in daylig
+ ht. Take it easy at 2\,850 m.\n\nOvernight — Quito\nProposed itinerary. 
+ No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:La Compañía & the Basilica
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-20@colombia-ecuador-guide.local
+DESCRIPTION:La Compañía and the Basilica. Skip the towers if still adjus
+ ting.\n\nOvernight — Quito\nProposed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Guayasamín & modern Quito
+DTSTART;VALUE=DATE:20270121
+DTEND;VALUE=DATE:20270122
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-21@colombia-ecuador-guide.local
+DESCRIPTION:Choose Guayasamín and modern Quito by taxi. Only consider Tel
+ efériQo if well acclimatised and skies are clear.\n\nOvernight — Quito
+ \nProposed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Quito to Otavalo
+DTSTART;VALUE=DATE:20270122
+DTEND;VALUE=DATE:20270123
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-22@colombia-ecuador-guide.local
+DESCRIPTION:Daytime bus or car north\, 2–3 h. Arrive before the busiest 
+ market morning.\n\nOvernight — Otavalo\nProposed itinerary. No reservati
+ ons made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Otavalo market
+DTSTART;VALUE=DATE:20270123
+DTEND;VALUE=DATE:20270124
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-23@colombia-ecuador-guide.local
+DESCRIPTION:Early Plaza de Ponchos market\, then a weaving workshop.\n\nOv
+ ernight — Otavalo\nProposed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Cuicocha & return to Quito
+DTSTART;VALUE=DATE:20270124
+DTEND;VALUE=DATE:20270125
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-24@colombia-ecuador-guide.local
+DESCRIPTION:Morning Cuicocha viewpoint or short walk\, then return south w
+ ith a driver. Allow 3–4 h total road time. Skip the full rim circuit.\n
+ \nOvernight — Quito\nProposed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Cotopaxi to Latacunga
+DTSTART;VALUE=DATE:20270125
+DTEND;VALUE=DATE:20270126
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-25@colombia-ecuador-guide.local
+DESCRIPTION:Early guided transfer via Cotopaxi. Aim for Limpiopungo lagoon
+  if access and visibility permit. Allow 7–9 h including stops. Skip the 
+ 4\,860 m refuge.\n\nOvernight — Latacunga\nProposed itinerary. No reserv
+ ations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Quilotoa crater if clear
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-26@colombia-ecuador-guide.local
+DESCRIPTION:Car with a local guide to Quilotoa\, 2–3 h each way. View th
+ e crater from the rim. Return in daylight.\n\nOvernight — Latacunga\nPro
+ posed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Village walk or weather reserve
+DTSTART;VALUE=DATE:20270127
+DTEND;VALUE=DATE:20270128
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-27@colombia-ecuador-guide.local
+DESCRIPTION:Weather reserve. If dry\, arrange one guided village walk with
+  a pickup at the end. Otherwise rest or move north early.\n\nOvernight —
+  Latacunga\nProposed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Transfer to Quito airport hotel
+DTSTART;VALUE=DATE:20270128
+DTEND;VALUE=DATE:20270129
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-28@colombia-ecuador-guide.local
+DESCRIPTION:Prebook a car to Tababela\, 2–3 h. This is the missing road 
+ leg between the crater and the Cuenca flight.\n\nOvernight — Quito airpo
+ rt\nProposed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Fly Quito to Cuenca
+DTSTART;VALUE=DATE:20270129
+DTEND;VALUE=DATE:20270130
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-29@colombia-ecuador-guide.local
+DESCRIPTION:Fly Quito → Cuenca\, about 55 min in the air\, 3–4 h overa
+ ll. Walk the Tomebamba river.\n\nOvernight — Cuenca\nProposed itinerary.
+  No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Cuenca & the hat workshops
+DTSTART;VALUE=DATE:20270130
+DTEND;VALUE=DATE:20270131
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-30@colombia-ecuador-guide.local
+DESCRIPTION:Cathedral\, markets and a toquilla hat workshop.\n\nOvernight 
+ — Cuenca\nProposed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Ingapirca
+DTSTART;VALUE=DATE:20270131
+DTEND;VALUE=DATE:20270201
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-01-31@colombia-ecuador-guide.local
+DESCRIPTION:Ingapirca with a reserved visit. Allow about 2 h each way by c
+ ar.\n\nOvernight — Cuenca\nProposed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Cajas if clear
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-02-01@colombia-ecuador-guide.local
+DESCRIPTION:Guided Cajas lakes walk if the park and approach road are open
+ \, roughly an hour each way. Swap with 2 February for better weather.\n\nO
+ vernight — Cuenca\nProposed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Cuenca or Cajas
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-02-02@colombia-ecuador-guide.local
+DESCRIPTION:Pumapungo and a free afternoon. Stay in town if rain rules out
+  Cajas.\n\nOvernight — Cuenca\nProposed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Fly to Quito airport hotel
+DTSTART;VALUE=DATE:20270203
+DTEND;VALUE=DATE:20270204
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-02-03@colombia-ecuador-guide.local
+DESCRIPTION:Fly back to Quito early enough to recover from a cancellation.
+  Overnight near UIO.\n\nDecide by 31 January. If advice to avoid crowds pe
+ rsists\, skip Carnival. Stay in Cuenca through 6 February\, fly to Quito o
+ n the 7th\, then fly via Bogotá to Bucaramanga on the 10th. If Ecuador is
+  disrupted\, use Bogotá instead from 4 February.\n\nOvernight — Quito a
+ irport\nProposed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Carnival option · fly to Barranquilla
+DTSTART;VALUE=DATE:20270204
+DTEND;VALUE=DATE:20270205
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-02-04@colombia-ecuador-guide.local
+DESCRIPTION:If attending Carnival\, fly Quito → Bogotá → Barranquilla
+  on one ticket. Budget 8–11 h for immigration\, the connection and trans
+ fers.\n\nDecide by 31 January. If advice to avoid crowds persists\, skip C
+ arnival. Stay in Cuenca through 6 February\, fly to Quito on the 7th\, the
+ n fly via Bogotá to Bucaramanga on the 10th. If Ecuador is disrupted\, us
+ e Bogotá instead from 4 February.\n\nOvernight — Barranquilla\nProposed
+  itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Carnival option · rest day
+DTSTART;VALUE=DATE:20270205
+DTEND;VALUE=DATE:20270206
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-02-05@colombia-ecuador-guide.local
+DESCRIPTION:Delay reserve. Confirm the ticket gate and an exit route back 
+ to the hotel.\n\nDecide by 31 January. If advice to avoid crowds persists
+ \, skip Carnival. Stay in Cuenca through 6 February\, fly to Quito on the 
+ 7th\, then fly via Bogotá to Bucaramanga on the 10th. If Ecuador is disru
+ pted\, use Bogotá instead from 4 February.\n\nOvernight — Barranquilla
+ \nProposed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Carnival option · Battle of Flowers
+DTSTART;VALUE=DATE:20270206
+DTEND;VALUE=DATE:20270207
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-02-06@colombia-ecuador-guide.local
+DESCRIPTION:Battle of Flowers on Vía 40\, scheduled for 11:00. Choose sha
+ de\, carry little and agree where to meet.\n\nDecide by 31 January. If adv
+ ice to avoid crowds persists\, skip Carnival. Stay in Cuenca through 6 Feb
+ ruary\, fly to Quito on the 7th\, then fly via Bogotá to Bucaramanga on t
+ he 10th. If Ecuador is disrupted\, use Bogotá instead from 4 February.\n
+ \nOvernight — Barranquilla\nProposed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Carnival option · Gran Parada
+DTSTART;VALUE=DATE:20270207
+DTEND;VALUE=DATE:20270208
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-02-07@colombia-ecuador-guide.local
+DESCRIPTION:Gran Parada de Tradición at noon. If choosing just one parade
+  for dance and costumes\, choose this one.\n\nDecide by 31 January. If adv
+ ice to avoid crowds persists\, skip Carnival. Stay in Cuenca through 6 Feb
+ ruary\, fly to Quito on the 7th\, then fly via Bogotá to Bucaramanga on t
+ he 10th. If Ecuador is disrupted\, use Bogotá instead from 4 February.\n
+ \nOvernight — Barranquilla\nProposed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Carnival option · rest or comparsas
+DTSTART;VALUE=DATE:20270208
+DTEND;VALUE=DATE:20270209
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-02-08@colombia-ecuador-guide.local
+DESCRIPTION:Slow morning. Rest or see the comparsas. Final decision on the
+  Sierra alternative below.\n\nDecide by 31 January. If advice to avoid cro
+ wds persists\, skip Carnival. Stay in Cuenca through 6 February\, fly to Q
+ uito on the 7th\, then fly via Bogotá to Bucaramanga on the 10th. If Ecua
+ dor is disrupted\, use Bogotá instead from 4 February.\n\nOvernight — B
+ arranquilla\nProposed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Carnival option · final day
+DTSTART;VALUE=DATE:20270209
+DTEND;VALUE=DATE:20270210
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-02-09@colombia-ecuador-guide.local
+DESCRIPTION:Last Carnival day. If a nonstop to Bucaramanga works\, leave e
+ arly for the airport\, sleep in Bucaramanga and take the 10th off.\n\nDeci
+ de by 31 January. If advice to avoid crowds persists\, skip Carnival. Stay
+  in Cuenca through 6 February\, fly to Quito on the 7th\, then fly via Bog
+ otá to Bucaramanga on the 10th. If Ecuador is disrupted\, use Bogotá ins
+ tead from 4 February.\n\nOvernight — Barranquilla\nProposed itinerary. N
+ o reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Fly to Bucaramanga
+DTSTART;VALUE=DATE:20270210
+DTEND;VALUE=DATE:20270211
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-02-10@colombia-ecuador-guide.local
+DESCRIPTION:Otherwise fly to Bucaramanga\, allowing a day via Bogotá if n
+ eeded. No canyon drive after landing.\n\nDecide by 31 January. If advice t
+ o avoid crowds persists\, skip Carnival. Stay in Cuenca through 6 February
+ \, fly to Quito on the 7th\, then fly via Bogotá to Bucaramanga on the 10
+ th. If Ecuador is disrupted\, use Bogotá instead from 4 February.\n\nOver
+ night — Bucaramanga\nProposed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Chicamocha to Barichara
+DTSTART;VALUE=DATE:20270211
+DTEND;VALUE=DATE:20270212
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-02-11@colombia-ecuador-guide.local
+DESCRIPTION:Morning driver via Chicamocha\, 3–4 h plus stops. Take a vie
+ wpoint break. The full park takes another 5–6 h\, so pass unless staying
+  closer.\n\nOvernight — Barichara\nProposed itinerary. No reservations m
+ ade.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Barichara workshops
+DTSTART;VALUE=DATE:20270212
+DTEND;VALUE=DATE:20270213
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-02-12@colombia-ecuador-guide.local
+DESCRIPTION:Churches\, earth construction and a prearranged paper or build
+ ing workshop.\n\nOvernight — Barichara\nProposed itinerary. No reservati
+ ons made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Camino Real to Guane
+DTSTART;VALUE=DATE:20270213
+DTEND;VALUE=DATE:20270214
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-02-13@colombia-ecuador-guide.local
+DESCRIPTION:Walk the Camino Real to Guane early\, about 2–3 h. Return by
+  local bus or taxi.\n\nOvernight — Barichara\nProposed itinerary. No res
+ ervations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Barichara · free day
+DTSTART;VALUE=DATE:20270214
+DTEND;VALUE=DATE:20270215
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-02-14@colombia-ecuador-guide.local
+DESCRIPTION:Free day for heat\, road delays or a second village walk.\n\nO
+ vernight — Barichara\nProposed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Barichara to Villa de Leyva
+DTSTART;VALUE=DATE:20270215
+DTEND;VALUE=DATE:20270216
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-02-15@colombia-ecuador-guide.local
+DESCRIPTION:Daylight one-way driver via San Gil and Barbosa. Allow 5–7 h
+  with breaks and keep the evening free.\n\nOvernight — Villa de Leyva\nP
+ roposed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Villa de Leyva
+DTSTART;VALUE=DATE:20270216
+DTEND;VALUE=DATE:20270217
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-02-16@colombia-ecuador-guide.local
+DESCRIPTION:Plaza Mayor and whitewashed streets before the day visitors ar
+ rive.\n\nOvernight — Villa de Leyva\nProposed itinerary. No reservations
+  made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Casa Terracota & Ráquira
+DTSTART;VALUE=DATE:20270217
+DTEND;VALUE=DATE:20270218
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-02-17@colombia-ecuador-guide.local
+DESCRIPTION:Casa Terracota and a pottery workshop in Ráquira.\n\nOvernigh
+ t — Villa de Leyva\nProposed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Villa de Leyva · free day
+DTSTART;VALUE=DATE:20270218
+DTEND;VALUE=DATE:20270219
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-02-18@colombia-ecuador-guide.local
+DESCRIPTION:Rural walk or a quiet day. Shorten this stay if roads look unc
+ ertain.\n\nOvernight — Villa de Leyva\nProposed itinerary. No reservatio
+ ns made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Villa de Leyva to Bogotá
+DTSTART;VALUE=DATE:20270219
+DTEND;VALUE=DATE:20270220
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-02-19@colombia-ecuador-guide.local
+DESCRIPTION:Morning car or bus south\, about 4–5 h with traffic. Keep th
+ e first evening at altitude quiet.\n\nOvernight — Bogotá\nProposed itin
+ erary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Goldwork and the stories behind it
+DTSTART;VALUE=DATE:20270220
+DTEND;VALUE=DATE:20270221
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-02-20@colombia-ecuador-guide.local
+DESCRIPTION:A full morning at the Gold Museum for the pair. Check gallery a
+ ccess before leaving.\n\nOvernight — Bogotá\nProposed itinerary. No res
+ ervations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Market morning and a long lunch
+DTSTART;VALUE=DATE:20270221
+DTEND;VALUE=DATE:20270222
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-02-21@colombia-ecuador-guide.local
+DESCRIPTION:La Perseverancia market and a slow lunch. If the pair missed Mo
+ nserrate in January\, try an early ride only in clear weather with short q
+ ueues.\n\nOvernight — Bogotá\nProposed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Zipaquirá or Bogotá
+DTSTART;VALUE=DATE:20270222
+DTEND;VALUE=DATE:20270223
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-02-22@colombia-ecuador-guide.local
+DESCRIPTION:Optional Zipaquirá Salt Cathedral by car\, about 5–7 h retu
+ rn. First thing to cut if tired.\n\nOvernight — Bogotá\nProposed itiner
+ ary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Salmona architecture tour
+DTSTART;VALUE=DATE:20270223
+DTEND;VALUE=DATE:20270224
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-02-23@colombia-ecuador-guide.local
+DESCRIPTION:Reserve the Salmona Foundation's weekday route for 09:00–18:
+ 00. A shorter self-guided option pairs Torres del Parque with Virgilio Bar
+ co Library.\n\nOvernight — Bogotá\nProposed itinerary. No reservations 
+ made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Fly home from Bogotá
+DTSTART;VALUE=DATE:20270224
+DTEND;VALUE=DATE:20270225
+DTSTAMP:20261223T181736Z
+UID:proposal-2027-02-24@colombia-ecuador-guide.local
+DESCRIPTION:Leave the day clear. Allow 60–90 min for the drive to El Dor
+ ado (BOG) and aim to arrive 3 h before departure\, or earlier if the airli
+ ne requests it.\nProposed itinerary. No reservations made.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

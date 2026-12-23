@@ -11,6 +11,11 @@
 const MY_PHOTOS = {
 };
 const PHOTO_PAGES = {
+  minca: ["es:Minca (Santa Marta)", "Minca, Colombia"],
+  "rincon-del-mar": ["es:Rincón del Mar"],
+  cali: ["Cali", "es:San Antonio (Cali)"],
+  palomino: ["es:Palomino (La Guajira)"],
+  "la-guajira": ["Cabo de la Vela", "Punta Gallinas"],
   // places
   bogota: ["Monserrate", "es:Torres del Parque", "es:Biblioteca Virgilio Barco", "La Candelaria"],
   zipaquira: ["Salt Cathedral of Zipaquirá", "Zipaquirá"],

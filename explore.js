@@ -59,7 +59,7 @@ const Explore = x => {
   };
   const stops = r => { const dates = {}; ROUTES[r].days.forEach((d, i) => { const [s, e] = DAY[r][i]; for (let z = day(s); iso(z) <= (e || s); z.setDate(z.getDate() + 1)) d[2].forEach(p => (dates[p] ||= []).push(iso(z))); });
     return Object.keys(dates).sort((p, q) => dates[p][0] < dates[q][0] ? -1 : dates[p][0] > dates[q][0] ? 1 : 0).map(p => row.Place(by[p], spanTxt([...new Set(dates[p])]))); };
-  const legs = r => { let prev = r == "two" ? by.cartagena : null; const out = []; ROUTES[r].days.forEach((d, i) => { const to = by[DAY[r][i][2]]; if (!to) return; if (prev && to != prev && d[4]) out.push({ k: "leg" + i, day: i, ...(/plane|fly|flight/i.test(d[4]) ? { kind: "Flight", ic: "fly" } : { kind: "Journey", ic: /boat/i.test(d[4]) ? "boat" : "drive" }), t: `${prev.n} to ${to.n}`, sub: d[4], r: spanTxt([DAY[r][i][0]]), lat: (prev.lat + to.lat) / 2, lon: (prev.lon + to.lon) / 2, p: to.id, q: full(to), ph: to.id, from: prev, to, z: zoneOf(to.id).id }); prev = to; }); return out; };
+  const legs = r => { let prev = by[ROUTES[r].origin] || null; const out = []; ROUTES[r].days.forEach((d, i) => { const to = by[DAY[r][i][2]]; if (!to) return; if (prev && to != prev && d[4]) out.push({ k: "leg" + i, day: i, ...(/plane|fly|flight/i.test(d[4]) ? { kind: "Flight", ic: "fly" } : { kind: "Journey", ic: /boat/i.test(d[4]) ? "boat" : "drive" }), t: `${prev.n} to ${to.n}`, sub: d[4], r: spanTxt([DAY[r][i][0]]), lat: (prev.lat + to.lat) / 2, lon: (prev.lon + to.lon) / 2, p: to.id, q: full(to), ph: to.id, from: prev, to, z: zoneOf(to.id).id }); prev = to; }); return out; };
   const near = () => T.here ? T.all().filter(i => i.kind != "Place").map(i => ({ ...i, km: T.km(T.here, [i.lat, i.lon]) })).sort((p, q) => p.km - q.km).slice(0, 15).map(i => ({ ...(i.kind == "Museum" ? row.Museum(MUSEUMS.find(m => m.id == i.id)) : i.kind == "To do" ? row.Do(doBy[i.id]) : own(i)), r: T.far(i.km) })) : [];
   const own = i => ({ k: "mine:" + (i.pin || i.name), kind: "Mine", ic: "pin", t: i.name, sub: i.sub, r: "", lat: i.lat, lon: i.lon, p: "", q: i.q, pin: i.pin });
   const mine = () => [...T.all().filter(i => i.kind == "Mine").map(own), ...PLACES.filter(p => saved.has(p.id)).map(p => row.Place(p)), ...DO.filter(d => saved.has(d[0])).map(d => row.Do(d)), ...MUSEUMS.filter(m => saved.has(m.id)).map(row.Museum)];
@@ -71,11 +71,11 @@ const Explore = x => {
     { id: "arch", q: "What should an architect see?", re: /\b(architect\w*|buildings?|brutalis\w*)\b/, a: () => "Bogotá for brick, Barichara for earth, Cartagena for walls, Quito for gold and concrete.", n: ["place for an architect", "places for an architect"], rows: () => P(["bogota", "salmona-tour", "barichara", "earth-workshops", "medellin", "cartagena", "villa-de-leyva", "casa-terracota", "quito", "brutalist-quito", "cuenca"]) },
     { id: "sea", q: "Where do we swim?", re: /\b(swim\w*|sea|beach\w*|snorkel\w*|islands?|caribbean)\b/, a: () => "The Caribbean, not the Pacific. The Rosario islands are easiest. In Tayrona, swim only at La Piscina and Cabo San Juan.", n: ["place to swim", "places to swim"], rows: () => P(["rosario", "rosario-snorkel", "tayrona", "tayrona-walk", "san-andres", "santa-marta"]) },
     { id: "eat", q: "Where do we eat?", re: /\b(eat\w*|food|restaurants?|dinner|lunch|breakfast)\b/, a: () => "Book Celele in Cartagena first. Use Directions to confirm the address.", n: ["place to eat", "places to eat"], rows: () => EAT.map(row.Eat) },
-    { id: "stay", q: "Where do we sleep?", re: /\b(sleep\w*|stay\w*|hotels?|hostels?|airbnb|rooms?)\b/, a: () => "Book Barichara first: 11 January is a public holiday.", n: ["place to sleep", "places to sleep"], rows: () => STAY.map(row.Stay) },
+    { id: "stay", q: "Where do we sleep?", re: /\b(sleep\w*|stay\w*|hotels?|hostels?|airbnb|rooms?)\b/, a: () => "Book four nights in Salento and keep one Cartagena room for two on 17 January.", n: ["place to sleep", "places to sleep"], rows: () => STAY.map(row.Stay) },
     { id: "mus", q: "Which museums?", re: /\b(museums?|galler\w*|church\w*)\b/, a: () => "The Gold Museum in Bogotá, if you only have time for one. Check opening days before you go.", n: ["museum or church", "museums and churches"], rows: () => MUSEUMS.map(row.Museum) },
     { id: "move", q: "Do we fly or drive?", re: /\b(fly|flights?|planes?|bus|buses|drive|driving|transport)\b/, a: () => `Fly between regions and drive inside them: ${FACTS[st.trip].flights} flights on this trip, and no night buses.`, n: ["journey", "journeys"], rows: () => legs(st.trip), trips: 1 },
     { id: "do", q: "What can we do?", re: /\b(things to do|activit\w*|tours?|excursions?)\b/, a: () => "Hikes, tours, museums and workshops. Add a town, or the word free, to narrow it down.", n: ["thing to do", "things to do"], rows: () => [...DO.map(d => row.Do(d)), ...MUSEUMS.map(row.Museum)] },
-    { id: "safe", q: "Is it safe?", re: /\b(safe\w*|danger\w*|risk\w*|crime)\b/, a: () => `The main January stops are outside the UK's warning areas. Check these places before you go, and read the advice for ${a("https://www.gov.uk/foreign-travel-advice/colombia", "Colombia")} and ${a("https://www.gov.uk/foreign-travel-advice/ecuador", "Ecuador")}.`, n: ["place to check first", "places to check first"], rows: () => PLACES.filter(p => p.check).map(p => row.Place(p)) },
+    { id: "safe", q: "Is it safe?", re: /\b(safe\w*|danger\w*|risk\w*|crime)\b/, a: () => `Review advice on crowds and mountain roads before setting out. Check these places before you go, and read the advice for ${a("https://www.gov.uk/foreign-travel-advice/colombia", "Colombia")} and ${a("https://www.gov.uk/foreign-travel-advice/ecuador", "Ecuador")}.`, n: ["place to check first", "places to check first"], rows: () => PLACES.filter(p => p.check).map(p => row.Place(p)) },
     { id: "near", q: "What's near me?", re: /\bnear (me|us|here)\b|\bwhere (am|are) (i|we)\b/, a: () => T.here ? "The closest things in this guide. Distances are straight lines." : "Share your position to see what is close.", n: ["thing near you", "things near you"], rows: near, near: 1 },
     { id: "mine", q: "Saved and our pins", re: /\b(saved|favou?rites?|our pins|my pins)\b/, a: () => "Everything you gave a heart, your bookings with a map link, and your own pins.", n: ["saved place", "saved places"], rows: mine, add: 1 }
   ];
@@ -170,14 +170,15 @@ const Explore = x => {
     if (EAT.some(e => e[1] === p.id)) options.push(["eat", "Eat"]);
     if (STAY.some(e => e[1] === p.id)) options.push(["stay", "Sleep"]);
     return `<div class="cb city-body z-${r.z}">
-      ${pic(p.id, "", "", 0)}
+      <div class="city-photos">${Photos.list(p.id).slice(0, 2).map((_, i) =>
+        pic(p.id, "", `data-list="1" data-i="${i}" data-alt="${esc(p.n)}"`, 0)).join("") || pic(p.id, "", "", 0)}</div>
       <div class="ch"><div><small>${esc(p.c)}</small><h2>${a("#" + p.id, esc(p.n))}</h2></div>
         ${sv(p.id, p.n)}<button type="button" class="x" data-shut aria-label="Close">×</button></div>
       <div class="city-climate">${cityClimate(p)}</div>
       <div class="city-options" role="group" aria-label="Explore ${esc(p.n)}">${options.map(([key, label]) =>
         `<button type="button" data-city="${key}" aria-controls="city-panel" aria-pressed="${key === "visit"}">${label}</button>`).join("")}</div>
       <div id="city-panel" tabindex="0">${cityVisit(p)}</div>
-      <div class="city-actions">${a("#" + p.id, "Read guide" + ico("next"), "btn")}${a(go(r), ico("map") + "Directions", "btn b")}</div>
+      <div class="city-actions"><div class="city-audio">${x.audioLink(p.id, "icon")}</div>${a("#" + p.id, "Read guide" + ico("next"), "btn")}${a(go(r), ico("map") + "Directions", "btn b")}</div>
     </div>`;
   }
 
@@ -206,7 +207,7 @@ const Explore = x => {
     ? { top: 28, left: 34, bottom: 32, right: 64 }
     : guideRows
     ? { top: wide() ? 42 : 136, left: 36, bottom: wide() ? 66 : 42, right: sel && wide() && !docked() ? 450 : wide() ? 92 : 64 }
-    : wide() ? { top: 96, left: 60, bottom: res.t?.id == "trip" ? 50 : 96, right: sel && !docked() ? 530 : 110 } : { top: 136, left: 40, bottom: sel ? Math.max(48, innerHeight * .54 - (innerHeight - 54 - Math.min(innerHeight * .56, 470)) + 30) : res.t?.id == "trip" ? 130 : 48, right: 100 };
+    : wide() ? { top: 96, left: 60, bottom: res.t?.id == "trip" ? 50 : 96, right: sel && !docked() ? 530 : 110 } : { top: 136, left: 40, bottom: sel ? Math.max(48, innerHeight * .54 - (innerHeight - Math.min(innerHeight * .56, 470)) + 30) : res.t?.id == "trip" ? 130 : 48, right: 100 };
   // Reserve the complete network for Travel. In Our trip, use the date
   // under the cursor so separate visits to the same city stay distinct.
   const noRoute = [];
@@ -302,6 +303,7 @@ ${t?.near && T.here ? `<div class="row ps">${["restaurants", "supermarket", "pha
     if (!c) return;
     c.hidden = !r;
     c.innerHTML = r ? card(r) : "";
+    AudioGuide.mapCard(!!r);
     if (!r) return;
     c.scrollTop = 0;
     Photos.fill(c); Art.all(c); Shots.arm(c);
@@ -317,6 +319,7 @@ ${t?.near && T.here ? `<div class="row ps">${["restaurants", "supermarket", "pha
     if (!city) { if (st.q) ask(); return; }
     const p = by[sel];
     city.querySelector(".city-climate").innerHTML = cityClimate(p);
+    city.querySelector(".city-audio").innerHTML = x.audioLink(p.id, "icon");
     if (city.querySelector('[data-city="do"][aria-pressed="true"]')) $("city-panel").innerHTML = cityPanel(p, "do");
   };
   const tick = () => {
@@ -358,7 +361,9 @@ ${t?.near && T.here ? `<div class="row ps">${["restaurants", "supermarket", "pha
       box = document.createElement("div");
       box.className = "mapbox";
       at.append(box);
-      map = GMap.make(box, { imagery: true, page: true, locate: T.locate,
+      map = GMap.make(box, { overview: true, imagery: true, page: true, locate: T.locate,
+        showingCard: () => $("excard") && !$("excard").hidden,
+        onAudioOpen: () => { if ($("excard") && sel) choose(""); },
         onPick: r => {
           if (!$("reading-map")) return r.lat != null && choose(r.k, 1);
           if (r.e) return window.open(venueUrl(r.e), "_blank", "noopener");

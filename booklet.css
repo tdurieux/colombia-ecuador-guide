@@ -110,6 +110,9 @@
 .bk-s2{display:grid;grid-template-columns:62mm 1fr;gap:9mm;min-height:0}.bk-s2.even{grid-template-columns:1fr 1fr}.bk-l>p{font-size:10.2pt;line-height:14.5pt;text-wrap:pretty}.bk-l>p+p{margin-top:3mm}
 .bk-l b,.bk-tip b{display:block;font:var(--book-label);color:var(--ink);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.6mm}.bk-see{margin-top:2.5mm!important}.bk-see li{display:grid;grid-template-columns:8.5mm 1fr;gap:3mm;padding:1.8mm 0;border-top:.25mm solid var(--line)}.bk-ic{width:8.5mm;height:8.5mm;border-radius:50%;background:var(--z);color:#fff;display:grid;place-items:center;font-size:10pt}.bk-see b{font-weight:750;font-size:10.8pt;line-height:1.2}.bk-see p{font-size:9.7pt;line-height:1.36}
 
+.bk-option-notes{margin-top:5mm;border-top:var(--rule);padding-top:4mm}
+.bk-option-steps li{display:grid;grid-template-columns:18mm 1fr;gap:3mm;padding:2mm 0;border-top:.25mm solid var(--line);font:var(--book-text)}
+.bk-option-steps b{color:var(--z);font:600 11pt/14pt Archivo,sans-serif;font-variant-numeric:tabular-nums}
 .bk-overview{font:var(--book-lead)}
 .bk-overview p,.bk-history>p,.bk-pp.prose{-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:7 3 3;text-align:justify;text-align-last:left}
 .bk-overview p+p{margin-top:2mm}

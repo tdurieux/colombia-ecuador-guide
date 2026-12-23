@@ -3,7 +3,7 @@
 const DO = [
 ["salmona-tour","Salmona architecture tour","bogota","Architecture",9,1,null,"COP 728,000–960,000 per group",1,"All the major buildings in one day, with the foundation that keeps the architect's archive. Weekdays only.","Arrange with the foundation","https://www.fundacionrogeliosalmona.org/visitas-guiadas-recorridos-1-5-pers/obra-completa"],
 ["candelaria-walk","Old Bogotá and the Gold Museum","bogota","Culture",4,1,2,"Gold Museum about COP 10,000",0,"García Márquez centre, Plaza de Bolívar and the colonial streets, ending with the gold.","Plaza de Bolívar","https://www.banrepcultural.org/bogota/museo-del-oro"],
-["monserrate","Monserrate at sunset","bogota","Views",2,1,12,"COP 35,000 return (2026)",0,"Up the mountain by cable car for the lights of the city coming on.","Lower station, Carrera 2 Este","https://monserrate.co/es/horarios-y-tarifas/"],
+["monserrate","Monserrate at sunset","bogota","Views",2,1,12,"COP 35,000 return (2026)",0,"The audio walk describes sunset. For the shared trip try a clear morning by funicular or cable car.","Lower station, Carrera 2 Este","https://monserrate.co/es/horarios-y-tarifas/"],
 ["salt-cathedral","Zipaquirá Salt Cathedral","zipaquira","Architecture",5,1,38,"COP 125,000",1,"A nave as tall as a real cathedral, 180 metres underground.","Parque de la Sal, Zipaquirá","https://bogotaturismo.com/catedral-de-sal-zipaquira-precios-como-llegar/"],
 ["cocora-loop","Cocora Valley full loop","cocora","Hike",6,2,18,"About COP 60,000 at the gates, cash",0,"River, swinging bridges, hummingbirds, then the wax palms. 12–15 km.","Jeeps leave from Salento square",""],
 ["coffee-farm","Coffee farm visit","salento","Food",2,1,null,"COP 70,000",0,"Pick, pulp, dry, roast and drink, near Salento.","Finca El Ocaso, near Salento","https://web.fincaelocasosalento.com/coffee-tour-tradicional/"],
@@ -16,7 +16,7 @@ const DO = [
 ["earth-workshops","Barichara craft workshops","barichara","Architecture",2,1,null,"Donation or small fee",0,"Rammed earth, stone, paper from the fique plant.","Fundación Escuela Taller",""],
 ["chicamocha-hike","Down into Chicamocha canyon","chicamocha","Hike",7,3,null,"Ask your hotel for a guide",1,"From Los Santos to the near-empty village of Jordán, 885 metres lower. Hot, with no shade. Sleep near Los Santos the night before.","Los Santos",""],
 ["chicamocha-park","Chicamocha park and cable car","chicamocha","Views",6,1,null,"COP 105,000 with the cable car (2026)",0,"Over the canyon and back by cable car, with viewpoints on the rim.","Parque Nacional del Chicamocha","https://parquesdesantander.com/"],
-["cartagena-walk","Old town and Getsemaní walk","cartagena","Culture",3,1,null,"See tour page",0,"The walled city and its liveliest quarter with a local guide.","Plaza de los Coches","https://www.getyourguide.com/en-au/colombia-l168994/black-history-culture-tours-tc2196/"],
+["cartagena-walk","Old town and Getsemaní walk","cartagena","Culture",3,1,null,"Tip the guide",1,"Beyond Colombia’s English walk covers the walled city and Getsemaní. Meet at Botero’s sculpture for the 10:00 tour.","Plaza Santo Domingo","https://www.beyondcolombia.com/tours/free-walking-tour-cartagena-getsemani/"],
 ["san-felipe-visit","San Felipe fortress at opening","cartagena","Architecture",2,1,12,"COP 38,000",0,"Tunnels and leaning walls before the heat.","Castillo de San Felipe","https://www.bootsnall.com/colombia/cartagena"],
 ["palenque","San Basilio de Palenque","cartagena","Culture",6,1,null,"See tour page",1,"The first free Black town in the Americas: language, drums and healing plants.","Pick-up in Cartagena","https://www.getyourguide.com/en-au/colombia-l168994/black-history-culture-tours-tc2196/"],
 ["wall-sunset","Sunset on the walls","cartagena","Views",1,1,0,"Free",0,"Walk the bastions from Santo Domingo towards San Diego.","Baluarte de Santo Domingo",""],
@@ -45,107 +45,46 @@ const DO = [
 ["ingapirca-trip","Ingapirca sun temple","ingapirca","Architecture",6,1,2,"$2",1,"The curved Inca wall. Closed Monday and Tuesday.","Day trip from Cuenca",""]
 ];
 
-// Extra detail for each itinerary day, in the same order as ROUTES in data.js:
-// [first date, last date, sleep in, [things to do], [restaurants], tip]
-const DAY = {
-four: [
-["2026-12-31","","bogota",[],[],"Book tonight's dinner now: many kitchens close early."],
-["2027-01-01","","bogota",["monserrate"],[],"Ask on the 31st which kitchens open today."],
-["2027-01-02","","bogota",["candelaria-walk"],["La Puerta Falsa","Plaza de La Perseverancia"],"Zipaquirá takes most of a day, so choose."],
-["2027-01-03","","santa-rosa",[],["Helena Adentro"],"Book the return taxi from Filandia before dinner."],
-["2027-01-04","","santa-rosa",["cocora-loop","coffee-farm"],["Etnia Arte y Sabor"],"Be in Salento before 8:00."],
-["2027-01-05","","santa-rosa",["hot-springs"],[],"Take a dry layer for the evening."],
-["2027-01-06","","medellin",["riosucio-carnival"],[],"Ask the driver about road closures the evening before."],
-["2027-01-07","","medellin",["penol"],[],"Climb before the coaches arrive."],
-["2027-01-08","","medellin",["comuna-13"],["Mondongo's","Mercado del Río"],"Museo de Antioquia shuts at 17:30."],
-["2027-01-09","","barichara",[],["Elvia Cocina Local"],"Sit on the right for the canyon view, and take water."],
-["2027-01-10","","barichara",["camino-real","earth-workshops"],["Shambalá"],"Leave by 8:00; there is little shade."],
-["2027-01-11","","barichara",["chicamocha-park"],[],"Public holiday, so expect queues. For the hike instead, sleep near Los Santos on the 10th."],
-["2027-01-12","","cartagena",["wall-sunset"],["La Cocina de Pepina"],"Leave plenty of time for the road to the airport."],
-["2027-01-13","","rosario",["rosario-snorkel"],[],"Pack light and leave big bags at your Cartagena hotel."],
-["2027-01-14","","rosario",["rosario-snorkel"],[],""],
-["2027-01-15","","cartagena",["cartagena-walk"],["Celele"],"Celele closes on Sunday: tonight or tomorrow."],
-["2027-01-16","","cartagena",["san-felipe-visit","palenque","wall-sunset"],["Restaurante Espíritu Santo","Celele"],"Palenque and the fortress on one day is too much. Pick one."],
-["2027-01-17","","",[],[],"The airport is 10–15 minutes from the old town."]],
-trek: [
-["2026-12-31","2027-01-07","medellin",["candelaria-walk","cocora-loop","hot-springs","riosucio-carnival","penol"],[],"See the main route for these days."],
-["2027-01-08","","santa-marta",["comuna-13"],[],"Pack your trek bag tonight."],
-["2027-01-09","","",["lost-city"],[],"Nights 1 to 3 are in camps, included in the price."],
-["2027-01-10","","",[],[],"The longest day. Start at 5:00."],
-["2027-01-11","","",[],[],"Go up early, before the heat."],
-["2027-01-12","","tayrona",[],[],"Ask the operator to bring your big bag to Tayrona."],
-["2027-01-13","","santa-marta",["tayrona-walk"],[],"Yellow fever certificate at the gate."],
-["2027-01-14","","santa-marta",["taganga-walk"],[],""],
-["2027-01-15","","cartagena",["wall-sunset"],["Celele"],"Travel by daylight."],
-["2027-01-16","2027-01-17","cartagena",["san-felipe-visit","cartagena-walk"],["La Cocina de Pepina"],""]],
-two: [
-["2027-01-18","2027-01-22","quito",["quito-walk","basilica-towers","brutalist-quito","teleferiqo"],["Nuema","Mercado Central","Las Corvinas de Don Jimmy"],"Two slow days first, for the altitude."],
-["2027-01-23","2027-01-24","otavalo",["otavalo-market","cuicocha-rim"],[],"Sleep in Otavalo on the 22nd too, if you want the market at dawn."],
-["2027-01-25","","cotopaxi",["cotopaxi-refuge"],[],"The cone is clearest at sunrise."],
-["2027-01-26","2027-01-28","quilotoa",["quilotoa-loop","quilotoa-day"],[],"Ask your inn about landslides before setting off."],
-["2027-01-29","2027-02-03","cuenca",["cajas-route-1","hat-workshop","ingapirca-trip"],["Tiesto's","Café del Museo"],"Keep Cajas for the driest day."],
-["2027-02-04","2027-02-05","barranquilla",[],[],"Two flights or more. Do not plan anything else."],
-["2027-02-06","2027-02-09","barranquilla",["battle-of-flowers","gran-parada"],["Manuel"],"Carry almost nothing at the parades."],
-["2027-02-10","2027-02-15","santa-marta",["lost-city","taganga-walk"],[],"Decide 48 hours before, once you know how the area is."],
-["2027-02-16","2027-02-17","tayrona",["tayrona-walk"],[],"At the gate before 7:00."],
-["2027-02-18","2027-02-19","bogota",["salmona-tour"],["El Chato"],"Book the tour for Friday the 19th."],
-["2027-02-20","2027-02-22","villa-de-leyva",["casa-terracota"],[],"The first two days are a weekend, so it will be lively."],
-["2027-02-23","","bogota",["salt-cathedral"],[],"Book the car in Villa de Leyva two days before."],
-["2027-02-24","","",[],[],"Be at the airport three hours before the flight."]]
-};
+// Allow for connections through Bogotá in the flight budget.
 const FACTS = {
-four:{start:"Bogotá",end:"Cartagena",people:4,effort:2,flights:3,ph:"cocora",for:["You like buildings as much as hikes","You want a real carnival, not a show","You would rather sleep on an island than visit it"],not:"Two early starts and a hot canyon walk. Skip the canyon and it becomes easy."},
-trek:{start:"Bogotá",end:"Cartagena",people:4,effort:3,flights:2,ph:"ciudad-perdida",for:["Ciudad Perdida is the reason you came","You are happy walking 6–8 hours a day in heat","You can change plans at short notice"],not:"No spare days, and the area had an armed strike this autumn. Confirm with the operator."},
-two:{start:"Quito",end:"Bogotá",people:2,effort:3,flights:7,ph:"quilotoa",for:["You have time and like to move slowly","You want high mountains, then the sea","You can decide late, when the roads are clear"],not:"Several days above 3,000 metres, in a wet season. Keep the bookings changeable."}
+four:{start:"Bogotá",end:"Cartagena",people:4,effort:2,flights:3,ph:"cocora",for:["You want the coffee hills and the Caribbean in one trip","You like walking through cities with a local guide","You want two nights on an island"],not:"Take the short palm trail in wet weather. Guatapé is a full day out."},
+two:{start:"Cartagena",end:"Bogotá",people:2,effort:2,flights:8,ph:"quilotoa",for:["You like Andean markets and architecture","You want flexibility around the mountain weather","You prefer a daylight drive through Santander"],not:"Check roads before each mountain trip and skip Carnival if advice to avoid crowds persists."},
+trek:{start:"Barranquilla",end:"Bogotá",people:2,effort:3,flights:1,ph:"ciudad-perdida",for:["You prefer four days on the trail to Barichara","You can walk for hours in heat and humidity"],not:"An alternative for two only. Confirm safety, insurance and park access before changing the inland route."}
 };
+FACTS.all = {start:"Bogotá",end:"Bogotá",people:2,effort:2,flights:FACTS.four.flights + FACTS.two.flights,ph:"cocora",for:["Four travel together until 17 January","Two fly to Ecuador and back, then travel through Santander","You enjoy architecture, walks and local food"],not:"Leave room for rough seas and changes to mountain roads. The Sierra trek is a separate alternative."};
 
-// Checklist: id, text, date, link
+// The optional fifth field identifies tasks specific to one part of the trip.
 const TODO = [
-["vax","Yellow fever vaccine, at least 10 days before the parks","2026-12-30","#tayrona"],
-["nye","Reserve dinner in Bogotá for New Year's Eve","2026-12-23","#eat"],
-["celele","Reserve Celele for 15 or 16 January","2026-12-23","#eat"],
-["chato","Reserve El Chato in Bogotá","2026-12-23","#eat"],
-["flights","Flights: Bogotá–Pereira, Medellín–Bucaramanga, Bucaramanga–Cartagena","2026-12-23",""],
-["bari","Beds in Barichara, 9–12 January (holiday weekend)","2026-12-23","#barichara"],
-["coffee","Beds near Santa Rosa, 3–6 January","2026-12-24","#santa-rosa"],
-["rosario","Island hotel and boat, 13–15 January","2026-12-26","#rosario"],
-["driver","Car with driver, Santa Rosa to Medellín through Riosucio, 6 January","2026-12-30","#riosucio"],
-["seats","Carnival grandstand seats, only through TuBoleta: some stands are already sold out","2026-12-23","#barranquilla"],
-["carnival","Room in Barranquilla, 4–10 February","2026-12-31","#barranquilla"],
-["insurance","Insurance: Colombia and Ecuador, trekking, altitude, evacuation","2026-12-31",""],
-["ecuador","Decide on Ecuador: check roads and advice","2027-01-14","https://estadovias.ec/"],
-["salmona","Book the Salmona tour for Friday 19 February","2027-01-31","#bogota"],
-["checkmig","Fill in Check-Mig for Colombia, 72 hours to 1 hour before each arrival","2026-12-29","https://www.migracioncolombia.gov.co/"],
-["teyuna","Book the Lost City, 11–14 February: fewer places a day since April 2026. Ask in writing if it is open","2026-12-29","#ciudad-perdida"],
-["trek","Last check on the Lost City: is the area calm?","2027-02-08","#ciudad-perdida"]
+["health","Ask a travel clinic about yellow fever now. Check park rules and the ten-day lead time.","2026-12-23","#rosario"],
+["nye","Reserve dinner in Chapinero for New Year’s Eve","2026-12-23","#eat/bogota","four"],
+["air4","Check Bogotá–Pereira, Pereira–Medellín (EOH) and Medellín (MDE)–Cartagena for four","2026-12-23","#trip-four","four"],
+["salento","Reserve Salento 3–7 January and Medellín 7–11 January for four","2026-12-23","#salento","four"],
+["coast","Cartagena for four on 11–13 and 15–17 January, then one room for two on the 17th","2026-12-23","#cartagena","four"],
+["rosario","Island hotel and return boat, 13–15 January","2026-12-26","#rosario","four"],
+["andes","Check flights to Ecuador on 18 January and back on 4 February. Book Latacunga, Cuenca and both Quito airport stays.","2026-12-26","#trip-two","two"],
+["reserve","Hold cancellable Barranquilla rooms for 4–10 February","2026-12-26","#barranquilla","two"],
+["insurance","Check altitude, trekking, evacuation and disruption cover","2026-12-28","#plan"],
+["checkmig","Check Colombia entry formalities for arrival on 31 December","2026-12-29","https://www.migracioncolombia.gov.co/","four"],
+["finca","Arrange the 5 January finca tour and afternoon driver to Filandia","2026-12-30","#coffee-farm","four"],
+["guatape-bus","Check the early Guatapé bus for four and how to secure the return","2027-01-05","https://www.sotrasanvicente.com/guatape/","four"],
+["cartagena-tour","Confirm the 10:00 Cartagena walk for four on 12 January","2027-01-05","https://www.beyondcolombia.com/tours/free-walking-tour-cartagena-getsemani/","four"],
+["ecuador","Review Ecuador travel advice and road access. Pack US dollars for Ecuador.","2027-01-14","https://www.ecu911.gob.ec/consulta-de-vias/","two"],
+["santander","Arrange Bucaramanga, the canyon driver and the onward car to Villa de Leyva","2027-01-16","#barichara","two"],
+["ingapirca","Reserve Ingapirca for Sunday 31 January","2027-01-24","#ingapirca","two"],
+["carnival-check","Decide on Carnival. If crowd warnings persist, extend Cuenca and Quito or use Bogotá.","2027-01-31","#trip-two","two"],
+["salmona23","Reserve the Salmona tour for Tuesday 23 February","2027-01-31","#salmona-tour","two"],
+["reentry","Check Colombia entry formalities for the return from Ecuador","2027-01-31","https://www.migracioncolombia.gov.co/","two"],
+["sierra","Only for the trek alternative, reconfirm access, security and refunds","2027-02-08","#trip-trek","trek"],
+["canyon","Check Pescadero and water supply in Barichara","2027-02-10","#chicamocha","two"]
 ];
+const tasksFor = route => TODO.filter(t => !t[4] || !["four", "two", "trek"].includes(route) || t[4] === route);
 const PACK = {
-"Papers":["Passport, and a photo of it on your phone","Yellow fever certificate","Insurance policy and emergency number","Proof of onward travel","Bank cards from two different banks, and some US dollars for Ecuador"],
-"Hiking":["Boots or trail shoes, already worn in","Light rain jacket","Warm layer and hat for Quito, Cotopaxi and Cocora","Small backpack with a rain cover","Water bottle and purification tablets","Head torch","Walking poles, if you use them"],
+"Papers":["Passport, and a photo of it on your phone","Yellow fever certificate","Insurance policy and emergency number","Proof of onward travel","Bank cards from two different banks"],
+"Hiking":["Boots or trail shoes, already worn in","Light rain jacket","Warm layer and hat for the mountains","Small backpack with a rain cover","Water bottle and purification tablets","Head torch","Walking poles, if you use them"],
 "Heat and sea":["Swimsuit and quick towel","High-factor sunscreen","Insect repellent","Sandals that can get wet","Long, light trousers and sleeves for the jungle","Dry bag for the boats"],
 "Health":["Your own medicines, in the original boxes","Rehydration salts","Plasters and blister pads","Altitude advice from your doctor"],
-"Useful":["Power adapter: types A and B in both countries","Power bank","Small padlock","Earplugs, for Getsemaní and roosters"]
+"Useful":["For buses, pack a warm layer, water and a snack in your hand luggage","Power adapter: types A and B in both countries","Power bank","Small padlock","Earplugs, for Getsemaní and roosters"]
 };
 const SAY = [
 ["How much is it?","¿Cuánto cuesta?"],["The bill, please.","La cuenta, por favor."],["Is this road safe today?","¿Está segura esta vía hoy?"],["Is the road open?","¿Está abierta la vía?"],["Is it better to go by bus or by plane?","¿Es mejor ir en bus o en avión?"],["Can you call me a taxi, please?","¿Me puede pedir un taxi, por favor?"],["The set lunch, please.","El menú del día, por favor."],["I do not eat meat.","No como carne."],["I am allergic to…","Soy alérgico a… / Soy alérgica a…"],["I need a doctor.","Necesito un médico."],["I feel sick from the altitude.","Me siento mal por la altura."],["Leave me alone, thank you.","No, gracias. Déjeme tranquilo."]
-];
-
-// The whole trip is the first part with friends plus the second part for two. Change the parts, and this follows.
-{ const { four, two, trek } = ROUTES; for (const k in ROUTES) delete ROUTES[k];
-  Object.assign(ROUTES, { all: { n: "Two months, two countries", s: "The whole trip", d: "31 December – 24 February", note: "With friends from Bogotá to the Caribbean. Then the two of us: Ecuador's volcanoes, Carnival, the Sierra Nevada, and Bogotá again.", days: [...four.days, ...two.days] },
-    four: { ...four, s: "With friends" }, two: { ...two, s: "Just the two of us" }, trek: { ...trek, s: "January with the Lost City" } });
-  DAY.all = [...DAY.four, ...DAY.two];
-  FACTS.all = { start: "Bogotá", end: "Bogotá", people: 2, effort: 3, flights: FACTS.four.flights + FACTS.two.flights, ph: "cotopaxi", for: ["You want brick, earth, gold and concrete in one trip", "You like to walk high, then rest by the sea", "You can change plans when a road or a mountain says no"], not: "Fifty-six days of moving is tiring. Keep the free days in Cuenca, on the islands and in Villa de Leyva really free." }; }
-
-// The whole trip in chapters: name, first day in the list, number of people, photo
-const CHAPTERS = [
-["Brick at 2,600 metres", 0, 4, "bogota"],
-["Coffee, a devil and Medellín", 3, 4, "cocora"],
-["Earth and canyon", 9, 4, "barichara"],
-["Cartagena and the islands", 12, 4, "cartagena"],
-["Quito and the volcanoes", 18, 2, "cotopaxi"],
-["Cuenca and the lakes", 29, 2, "cuenca"],
-["Carnival", 35, 2, "barranquilla"],
-["Sierra Nevada and Tayrona", 41, 2, "ciudad-perdida"],
-["Brick, clay and salt", 49, 2, "villa-de-leyva"]
 ];

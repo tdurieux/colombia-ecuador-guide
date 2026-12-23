@@ -5,7 +5,7 @@ const ICONS = {
   calendarPlus: '<path d="M20 11V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6M7 2v4m9-4v4M3 9h17m-3 5v8m-4-4h8"/>',
   outbound: '<path d="M6 18 18 6M7 6h11v11"/>',
   source: '<path d="M5 3h9l5 5v13H5zM14 3v5h5M9 12h6m-6 4h4"/>',
-  layers: '<path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/>',
+  satellite: '<g transform="rotate(-45 12 12)"><rect x="9" y="6" width="6" height="9" rx="1.5"/><path d="M9 10.5H7m10 0h-2M2 7h5v7H2zm15 0h5v7h-5zM12 15v2m-3 0q3 3 6 0M7 20q5 4 10 0"/></g>',
   edit: '<path d="m4 16 12-12 4 4-12 12-5 1zM14 6l4 4"/>',
   trip: '<circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8.5"/>',
   hike: '<path d="m2 20 9-16 5 9 2-3 4 10H2Zm5-9 3 1 2-2 3 2m-3 8 4-7"/>',

@@ -1,60 +1,113 @@
-// The trip, one line per day. Your own changes from the planner sit on top of this, in your browser only.
-// [date, place, title, sleep in, [things to do], [restaurants], tip, travel to get here, [other plans for the same date]]
+// One row per date for the planner, trip tabs, atlas, calendar and booklet.
+// [date, visit, title, sleep, activities, meals, note, travel, alternatives]
 const DAYS = [
-["2026-12-31","bogota","Land for New Year's Eve","bogota",[],[],"Book tonight's dinner now: many kitchens close early.","",[]],
-["2027-01-01","bogota","A quiet holiday, then the lights","bogota",["monserrate"],[],"Ask on the 31st which kitchens open today.","",[]],
-["2027-01-02","bogota","Salmona and gold, for four","bogota",["candelaria-walk"],["La Puerta Falsa","Plaza de La Perseverancia"],"Zipaquirá takes most of a day, so choose.","Taxi",["zipaquira"]],
-["2027-01-03","filandia","Evening in Filandia","santa-rosa",[],["Helena Adentro"],"Book the return taxi from Filandia before dinner.","Plane to Pereira, 1 h",["santa-rosa"]],
-["2027-01-04","cocora","The full loop","santa-rosa",["cocora-loop"],["Etnia Arte y Sabor"],"Be in Salento before 8:00.","Car and Willys jeep",["salento"]],
-["2027-01-05","santa-rosa","A day in warm water","santa-rosa",["hot-springs"],[],"Take a dry layer for the evening.","Car, 40 min",[]],
-["2027-01-06","riosucio","Morning with the calabash","medellin",["riosucio-carnival"],[],"Ask the driver about road closures the evening before.","Car with driver, 6–7 h in all",["medellin"]],
-["2027-01-07","guatape","Rock first, then the town","medellin",["penol"],[],"Climb before the coaches arrive.","Car or bus, 2 h each way",[]],
-["2027-01-08","medellin","From the slope to the centre","medellin",["comuna-13"],["Mondongo's","Mercado del Río"],"Museo de Antioquia shuts at 17:30.","Metro and cable car",[]],
-["2027-01-09","barichara","Arrive and look up at the walls","barichara",[],["Elvia Cocina Local"],"Sit on the right for the canyon view, and take water.","Plane 1 h, car 3 h",[]],
-["2027-01-10","barichara","The royal path, then the craft","barichara",["camino-real","earth-workshops"],["Shambalá"],"Leave by 8:00; there is little shade.","On foot",[]],
-["2027-01-11","chicamocha","Across the canyon by cable car","barichara",["chicamocha-park"],[],"Public holiday, so expect queues. For the hike instead, sleep near Los Santos on the 10th.","Car",[]],
-["2027-01-12","cartagena","From the canyon to the sea","cartagena",["wall-sunset"],["La Cocina de Pepina"],"Leave plenty of time for the road to the airport.","Car 3 h, plane 1 h",[]],
-["2027-01-13","rosario","Boat out, dark water at night","rosario",["rosario-snorkel"],[],"Pack light and leave big bags at your Cartagena hotel.","Boat, 1 h",[]],
-["2027-01-14","rosario","Reef early, then nothing","rosario",["rosario-snorkel"],[],"","",[]],
-["2027-01-15","cartagena","Back from the islands, into Getsemaní","cartagena",["cartagena-walk"],["Celele"],"Celele closes on Sunday: tonight or tomorrow.","Boat, 1 h",[]],
-["2027-01-16","cartagena","Fort, palace, gold and the long wall","cartagena",["san-felipe-visit","wall-sunset"],["Restaurante Espíritu Santo"],"Palenque and the fortress on one day is too much. Pick one.","On foot",[]],
-["2027-01-17","cartagena","One last view, then goodbyes","",[],[],"The airport is 10–15 minutes from the old town.","",[]],
-["2027-01-18","quito","Arrive and breathe","quito",[],["Nuema"],"Two slow days first, for the altitude.","Plane through Bogotá",[]],
-["2027-01-19","quito","Gold and cloisters","quito",["quito-walk"],["Mercado Central"],"","",[]],
-["2027-01-20","quito","Towers and La Ronda","quito",["basilica-towers"],["Las Corvinas de Don Jimmy"],"","",[]],
-["2027-01-21","quito","Concrete day by taxi","quito",["brutalist-quito"],[],"","",[]],
-["2027-01-22","quito","High view, then Guayasamín","quito",["teleferiqo"],[],"","",[]],
-["2027-01-23","otavalo","Saturday market","otavalo",["otavalo-market"],[],"Sleep in Otavalo on the 22nd too, if you want the market at dawn.","Bus or car, 2 h",[]],
-["2027-01-24","otavalo","Round the crater","otavalo",["cuicocha-rim"],[],"","",[]],
-["2027-01-25","cotopaxi","From the market to the volcano","cotopaxi",["cotopaxi-refuge"],[],"The cone is clearest at sunrise.","Car",[]],
-["2027-01-26","quilotoa","Sigchos to Isinliví","quilotoa",["quilotoa-loop"],[],"Ask your inn about landslides before setting off.","Bus and on foot",[]],
-["2027-01-27","quilotoa","Through the canyon","quilotoa",[],[],"","",[]],
-["2027-01-28","quilotoa","Up to the lake","quilotoa",[],[],"","",[]],
-["2027-01-29","cuenca","Arrive and slow down","cuenca",[],["Tiesto's"],"Keep Cajas for the driest day.","Plane, 50 min",[]],
-["2027-01-30","cuenca","Five centuries on foot","cuenca",[],[],"","",[]],
-["2027-01-31","ingapirca","Sunday at the sun temple","cuenca",["ingapirca-trip"],[],"","Day trip by car, about 2 h each way",["cuenca"]],
-["2027-02-01","cajas","Lakes at almost 4,000 metres","cuenca",["cajas-route-1"],[],"","Taxi, 45 min each way",["cuenca"]],
-["2027-02-02","cuenca","The Inca city and the river","cuenca",[],[],"","",[]],
-["2027-02-03","cuenca","Hats, a high view and hot water","cuenca",["hat-workshop"],[],"","",[]],
-["2027-02-04","barranquilla","A long travel day","barranquilla",[],[],"Two flights or more. Do not plan anything else.","Plane through Quito and Bogotá",[]],
-["2027-02-05","barranquilla","El Prado before the noise","barranquilla",[],[],"","",[]],
-["2027-02-06","barranquilla","Battle of Flowers","barranquilla",["battle-of-flowers"],["Manuel"],"Carry almost nothing at the parades.","",[]],
-["2027-02-07","barranquilla","The day of the dances","barranquilla",["gran-parada"],[],"","",[]],
-["2027-02-08","barranquilla","Half a parade, half a rest","barranquilla",[],[],"","",[]],
-["2027-02-09","barranquilla","Joselito dies","barranquilla",[],[],"","",[]],
-["2027-02-10","santa-marta","Gold museum and trek briefing","santa-marta",[],[],"Decide 48 hours before, once you know how the area is.","Bus 2 h, 4x4",[]],
-["2027-02-11","ciudad-perdida","Into the foothills, 7–8 km","ciudad-perdida",["lost-city"],[],"","4x4, about 2 h 30",[]],
-["2027-02-12","ciudad-perdida","The long day, 14.7 km","ciudad-perdida",[],[],"","",[]],
-["2027-02-13","ciudad-perdida","Teyuna, then back, 13.6 km","ciudad-perdida",[],[],"","",[]],
-["2027-02-14","ciudad-perdida","Out to the road, 12.7 km","santa-marta",[],[],"","4x4 back to the coast",["santa-marta"]],
-["2027-02-15","santa-marta","A slow Monday","santa-marta",["taganga-walk"],[],"","",[]],
-["2027-02-16","tayrona","Reopening day: forest, rocks and a first swim","tayrona",["tayrona-walk"],[],"At the gate before 7:00.","Bus, 1 h",[]],
-["2027-02-17","tayrona","Cabo San Juan early","tayrona",[],[],"","",[]],
-["2027-02-18","bogota","Back up from the coast","bogota",[],[],"Book the tour for Friday the 19th.","Plane",[]],
-["2027-02-19","bogota","The Salmona day","bogota",["salmona-tour"],["El Chato"],"","",[]],
-["2027-02-20","villa-de-leyva","Market day and the empty square","villa-de-leyva",[],[],"The first two days are a weekend, so it will be lively.","Bus or car, 3–4 h",[]],
-["2027-02-21","villa-de-leyva","First light, clay and bones","villa-de-leyva",["casa-terracota"],[],"","",[]],
-["2027-02-22","villa-de-leyva","Monday in the country","villa-de-leyva",[],[],"","",[]],
-["2027-02-23","zipaquira","Under the salt, then Bogotá","bogota",["salt-cathedral"],[],"Book the car in Villa de Leyva two days before, with a long stop in Zipaquirá.","Car, about 2 h 30",[]],
-["2027-02-24","bogota","Home from Bogotá","",[],[],"Be at the airport three hours before the flight.","",[]]
+["2026-12-31","bogota","New Year’s Eve in Chapinero","bogota",[],[],"Book dinner near the hotel. Many kitchens close early.","Authorised airport taxi",[]],
+["2027-01-01","bogota","A gentle walk through Chapinero","bogota",[],[],"Start around Calle 67 in Quinta Camacho. Keep it short at altitude. Save El Virrey and Parque de la 93 for another day if holiday closures or tiredness get in the way.","On foot, with a taxi for the longer stretch",[]],
+["2027-01-02","bogota","Museo Botero and La Candelaria","bogota",[],[],"Try Monserrate early only in clear weather if everyone feels well. Skip the hill if the queue threatens the free Museo Botero visit. Keep to busy streets and leave the centre before dusk.","Funicular or cable car, taxi and walking",[]],
+["2027-01-03","salento","Into the coffee hills","salento",[],[],"Book a car with room for four and luggage. Stay in Salento all four nights, close to the morning jeeps.","Fly Bogotá to Pereira, then 1 h by car. Allow 5–6 h total",[]],
+["2027-01-04","cocora","Wax palms and the hummingbirds at Acaime","salento",["cocora-loop"],["Etnia Arte y Sabor"],"Allow 4–5 h for the forest loop or 5–7 h with the Acaime spur and a hot drink. Check the trail locally. In mud, take the short palm path or try again on the 6th.","Willys jeep from Salento around 07:00, 30 min each way",[]],
+["2027-01-05","filandia","Coffee at El Ocaso and basketry in Filandia","salento",["coffee-farm"],["Helena Adentro"],"Visit the finca near Salento first. Have lunch in Filandia and return before dark. For the Riosucio alternative, replace Filandia with a 3–4 h drive and sleep in Riosucio.","Car to Filandia, 45–60 min each way",[]],
+["2027-01-06","salento","A second chance for Cocora","salento",[],[],"Rest or arrange a full day at Santa Rosa’s hot springs. Only take the Riosucio option if crowd advice improves. After the 10:00 tribute, leave by noon for Medellín and skip tomorrow’s flight.","Local, or a return driver for the springs",["santa-rosa","cocora"]],
+["2027-01-07","medellin","From Salento to Laureles","medellin",[],[],"Check the baggage allowance and airport codes. If the flight does not work, take a daylight bus or driver from Salento and allow 6–8 h. Save the café walk for another day if delayed.","Car to Pereira and flight to Olaya Herrera (EOH), 4–5 h total",[]],
+["2027-01-08","guatape","By bus to El Peñol and Guatapé","medellin",["penol"],[],"Arrive early at Terminal del Norte, counter 14. Ask for La Piedra and secure a mid-afternoon return. Pack water, a snack and a warm layer. Skip the boat if the bus is late.","Sotrasanvicente bus, 2–3 h each way. COP 25,000 each way per person at last check.",[]],
+["2027-01-09","medellin","Comuna 13, the cable car and Provenza","medellin",["comuna-13"],["Mondongo's","Sambombi"],"Stay with a neighbourhood guide around Comuna 13. Ride Line J if operating. For a night out, go together to Provenza and arrange the ride home. Stay in Laureles for a quieter evening.","Metro, Metrocable and a booked car for dinner",[]],
+["2027-01-10","medellin","Botero and the Botanical Garden","medellin",[],[],"Visit Plaza Botero in daylight. Museo de Antioquia opens at 10:00 on Sundays. Leave the afternoon flexible.","Metro or taxi",[]],
+["2027-01-11","cartagena","Straight to the Caribbean","cartagena",["wall-sunset"],[],"Reyes is a public holiday. Allow extra time for José María Córdova airport. Walk the walls at sunset if on time.","Direct flight Medellín (MDE) to Cartagena (CTG), 5–6 h total",[]],
+["2027-01-12","cartagena","Cartagena’s walled city and Getsemaní","cartagena",["cartagena-walk"],["La Cocina de Pepina"],"Confirm the 10:00 English walk with Beyond Colombia. Meet at the Botero sculpture on Plaza Santo Domingo and bring cash to tip. Ask about enslavement, resistance and the city’s African heritage.","Three hours on foot, then lunch and a shaded break",[]],
+["2027-01-13","rosario","Morning launch to Isla Grande","rosario",[],[],"Confirm your hotel’s authorised pier. Leave large bags in Cartagena. If sailings stop, stay on the mainland and consider a guided Palenque visit.","Hotel boat, about 1 h afloat and 2–3 h total",[]],
+["2027-01-14","rosario","Reef at first light","rosario",["rosario-snorkel"],[],"Snorkel with a guide if the sea permits. Keep the rest of the day free. The two continuing to Quito should recheck Ecuador travel advice and roads.","",[]],
+["2027-01-15","cartagena","Return by boat to Cartagena","cartagena",[],[],"The afternoon crossing can be rough. Keep essentials dry, wear a life jacket and follow the crew’s instructions. Respect port closures. Keep dinner flexible and the 16th free of onward travel.","Boat, about 1 h plus boarding",[]],
+["2027-01-16","cartagena","San Felipe and the last dinner together","cartagena",["san-felipe-visit"],["Celele"],"Visit the fort at opening and keep the afternoon free. This is also the spare day for a delayed crossing.","Taxi and on foot",[]],
+["2027-01-17","cartagena","Two fly home, two stay in Cartagena","cartagena",[],[],"Two depart from CTG. Allow the airline’s full reporting time. Keep one room for the two continuing to Ecuador tomorrow.","Airport taxi, allow 30–45 min for pickup and traffic",[]],
+
+["2027-01-18","quito","Two fly to Ecuador","quito",[],[],"Fly from Cartagena to Quito with a connection in Bogotá. Book both flights on one ticket. Arrange airport pickup and take two quiet days at 2,850 m.","Fly Cartagena via Bogotá to Quito, 8–11 h total",[]],
+["2027-01-19","quito","Plaza Grande to San Francisco","quito",["quito-walk"],["Mercado Central"],"Keep the guided walk short and in daylight.","On foot and by taxi",[]],
+["2027-01-20","quito","La Compañía and the Basilica","quito",["basilica-towers"],[],"Skip the towers if still adjusting to the altitude.","Taxi and on foot",[]],
+["2027-01-21","quito","Guayasamín and modern Quito","quito",["brutalist-quito"],[],"Only consider the TelefériQo if well acclimatised and skies are clear.","Prearranged taxi",[]],
+["2027-01-22","otavalo","North before market day","otavalo",[],[],"Arrive in daylight and sleep near Plaza de Ponchos for an early start.","Bus or car from Quito, 2–3 h",[]],
+["2027-01-23","otavalo","Saturday market and Peguche weavers","otavalo",["otavalo-market"],[],"Browse early, then arrange a visit with a weaving family.","On foot and by taxi",[]],
+["2027-01-24","otavalo","Cuicocha, then back to Quito","quito",[],[],"Take a short viewpoint walk instead of the full rim. Return to Quito before dark.","Driver via Cuicocha, 3–4 h on the road",[]],
+["2027-01-25","cotopaxi","Cotopaxi’s lagoon on the way south","latacunga",[],[],"Check the park and road before leaving Quito. Choose Limpiopungo if clear and skip the high refuge. Sleep lower in Latacunga.","Guided transfer, 7–9 h with stops",[]],
+["2027-01-26","quilotoa","Quilotoa from the rim","latacunga",[],[],"Check for slides with a local guide. Stay on the rim and return in daylight. Keep tomorrow free if today is wet.","Car from Latacunga, 2–3 h each way",[]],
+["2027-01-27","latacunga","A spare day in the highlands","latacunga",[],[],"Use the best weather for Quilotoa. If dry, arrange a village walk with pickup. Otherwise rest or move north early.","Local driver if needed",["quilotoa"]],
+["2027-01-28","tababela","North to Quito airport","tababela",[],[],"Stay in Tababela near the terminal to protect tomorrow’s flight. Confirm the hotel shuttle.","Car from Latacunga, 2–3 h",[]],
+["2027-01-29","cuenca","Along the Tomebamba","cuenca",[],["Tiesto's"],"A slow afternoon on the river after the flight.","Fly Quito to Cuenca, 55 min in the air and 3–4 h total",[]],
+["2027-01-30","cuenca","The cathedral and a toquilla hat workshop","cuenca",["hat-workshop"],["Mercado 10 de Agosto"],"Leave time for the markets between the cathedral and the river.","On foot",[]],
+["2027-01-31","ingapirca","Sunday at the sun temple","cuenca",["ingapirca-trip"],[],"Reserve the visit and check the road. Decide whether to attend Carnival before changing hotels or buying seats.","Car from Cuenca, about 2 h each way",[]],
+["2027-02-01","cajas","Lakes in the páramo","cuenca",["cajas-route-1"],[],"Check park access and the road from Cuenca. Use a guide and swap with tomorrow for better weather.","Car, about 1 h each way",[]],
+["2027-02-02","cuenca","Pumapungo and a free afternoon","cuenca",[],[],"If the road to Cajas is closed, stay in the city.","On foot",[]],
+["2027-02-03","tababela","A night by Quito airport","tababela",[],[],"Fly early to allow for disruption. If skipping Carnival, stay in Cuenca through the 6th and fly to Quito on the 7th.","Fly Cuenca to Quito, then hotel shuttle",[]],
+
+["2027-02-04","barranquilla","Fly back to Colombia","barranquilla",[],[],"Connect in Bogotá for Barranquilla if attending Carnival. If advice to avoid crowds persists, skip Carnival. Extend Cuenca and Quito or use Bogotá, then fly to Bucaramanga on the 10th.","Fly Quito via Bogotá on one ticket, 8–11 h total",[]],
+["2027-02-05","barranquilla","A day in reserve","barranquilla",[],["Manuel"],"Rest after the journey. Check the gate on your tickets and agree on a meeting point.","",[]],
+["2027-02-06","barranquilla","Battle of Flowers","barranquilla",["battle-of-flowers"],[],"Vía 40 at 11:00 if attending. Choose shade and carry little.","",[]],
+["2027-02-07","barranquilla","Gran Parada de Tradición","barranquilla",["gran-parada"],[],"The traditional dances start at noon. Pick this parade if choosing only one.","",[]],
+["2027-02-08","barranquilla","Rest or the comparsas","barranquilla",[],[],"For the optional Lost City trip, check insurance, security, access and refund terms today.","",[]],
+["2027-02-09","barranquilla","Last day of Carnival","barranquilla",[],[],"If a nonstop to Bucaramanga works today, move the flight and hotel forward one night and rest tomorrow.","",[]],
+["2027-02-10","bucaramanga","A night in Bucaramanga","bucaramanga",[],[],"Leave the canyon drive for daylight tomorrow. Check the Pescadero road and the hotel’s water supply in Barichara.","Fly to Bucaramanga (BGA), allow a day via Bogotá",[]],
+["2027-02-11","chicamocha","Through Chicamocha to Barichara","barichara",[],[],"Stop for a canyon view. The whole park takes another 5–6 h. If the road is disrupted, fly to Bogotá and extend Villa de Leyva.","Morning driver, 3–4 h plus stops",[]],
+["2027-02-12","barichara","Churches, paper and rammed earth","barichara",["earth-workshops"],["Elvia Cocina Local"],"Reserve a paper or building workshop in advance.","On foot",[]],
+["2027-02-13","barichara","Camino Real to Guane","barichara",["camino-real"],["Shambalá"],"Leave early, carry water and return by local bus or taxi.","Walk 2–3 h downhill, then ride back",[]],
+["2027-02-14","barichara","A free day in Barichara","barichara",[],[],"Leave room for heat, road delays or a second village walk.","",[]],
+["2027-02-15","villa-de-leyva","South to Villa de Leyva","villa-de-leyva",[],[],"Start in daylight and keep the evening free. No return to Bucaramanga.","One-way driver via San Gil and Barbosa, 5–7 h",[]],
+["2027-02-16","villa-de-leyva","First light on Plaza Mayor","villa-de-leyva",[],[],"Walk the whitewashed streets before the day visitors arrive.","On foot",[]],
+["2027-02-17","villa-de-leyva","Casa Terracota and Ráquira pottery","villa-de-leyva",["casa-terracota"],[],"Arrange a workshop and return driver ahead of time.","Local car",[]],
+["2027-02-18","villa-de-leyva","A quiet day in the countryside","villa-de-leyva",[],[],"Check the road south. Return to Bogotá early if conditions look uncertain.","",[]],
+["2027-02-19","bogota","Back to Bogotá","bogota",[],[],"Travel in the morning. Keep the first evening quiet.","Car or bus, 4–5 h with traffic",[]],
+["2027-02-20","bogota","Goldwork and the stories behind it","bogota",["candelaria-walk"],[],"Give the Gold Museum a full morning now that the pair are back in Bogotá. Check gallery access before setting out. If closed, walk the historic centre by daylight.","Taxi and on foot",[]],
+["2027-02-21","bogota","Market morning and a long lunch","bogota",[],["Plaza de La Perseverancia"],"If the pair missed Monserrate in January, try an early ride only in clear weather with a short queue. Otherwise start at La Perseverancia and leave the afternoon free.","Taxi and optional funicular or cable car",[]],
+["2027-02-22","zipaquira","A day underground, or a day off","bogota",["salt-cathedral"],[],"Zipaquirá is optional. Skip it if you need a rest.","Car from Bogotá, 5–7 h return including the visit",[]],
+["2027-02-23","bogota","A full day with Rogelio Salmona","bogota",["salmona-tour"],["El Chato"],"Reserve the foundation’s weekday tour for 09:00–18:00. For a shorter day, pair Torres del Parque with Virgilio Barco Library.","Guided city circuit",[]],
+["2027-02-24","bogota","Home from Bogotá","",[],[],"Keep the day clear. Aim to reach El Dorado three hours before departure or earlier if the airline requests it.","Allow 60–90 min to BOG",[]]
 ];
+
+// The Sierra itinerary replaces the inland finish for two, beginning in Barranquilla.
+const TREK_DAYS = [
+["2027-02-10","santa-marta","To Santa Marta for the briefing","santa-marta",[],[],"Only go with confirmed access, insurance and an authorised operator.","Daytime van from Barranquilla, 2–3 h plus pickup"],
+["2027-02-11","ciudad-perdida","Into the foothills","ciudad-perdida",["lost-city"],[],"Three nights in camps with the group.","4×4 and on foot"],
+["2027-02-12","ciudad-perdida","Through the river valley","ciudad-perdida",[],[],"Follow the guide at river crossings.","On foot"],
+["2027-02-13","ciudad-perdida","Teyuna and the terraces","ciudad-perdida",[],[],"Start early for the climb.","On foot"],
+["2027-02-14","ciudad-perdida","Out to the coast","santa-marta",[],[],"No onward connections today.","Walk and 4×4"],
+["2027-02-15","santa-marta","Rest and laundry","santa-marta",[],[],"Confirm park opening, entry and visitor insurance before leaving town.",""],
+["2027-02-16","tayrona","Tayrona if open","santa-marta",["tayrona-walk"],[],"The 2027 reopening is unconfirmed. Visit once on the 16th or 17th, returning to Santa Marta.","Car, 1–1½ h each way"],
+["2027-02-17","santa-marta","A spare day on the coast","santa-marta",[],[],"If the park stays closed, consider flying inland early.",""],
+["2027-02-18","bogota","Fly back to Bogotá","bogota",[],[],"Leave extra time for the airport.","Flight from Santa Marta"],
+["2027-02-19","bogota","An easy day at altitude","bogota",[],[],"Rest before travelling north.",""],
+["2027-02-20","villa-de-leyva","North to Villa de Leyva","villa-de-leyva",[],[],"Take the morning bus.","Bus or car, 4–5 h"],
+["2027-02-21","villa-de-leyva","Clay and cobbled streets","villa-de-leyva",["casa-terracota"],[],"Visit Casa Terracota.","On foot and by taxi"],
+["2027-02-22","bogota","Return to Bogotá","bogota",[],[],"Come back in daylight.","Bus or car, 4–5 h"],
+...DAYS.slice(-2)
+];
+
+const ROUTES = {}, DAY = {};
+function addRoute(key, n, s, d, note, rows) {
+  const format = new Intl.DateTimeFormat("en-GB", { weekday:"short", day:"numeric", month:"short" });
+  ROUTES[key] = { n, s, d, note, days: rows.map(([date, id, title, sleep, , , , travel]) =>
+    [format.format(new Date(date + "T12:00")).replace(",", ""), title, [id], "", travel]) };
+  DAY[key] = rows.map(([date, id, title, sleep, activities, meals, tip]) =>
+    [date, "", sleep, activities, meals, tip, id + "|" + date]);
+}
+const split = DAYS.findIndex(d => d[0] === "2027-01-18");
+addRoute("all","Two months, two countries","The whole trip","31 December – 24 February","All four stay in Colombia until two fly home from Cartagena on 17 January. The remaining two make one visit to Ecuador, flying in on 18 January and back to Colombia on 4 February.",DAYS);
+addRoute("four","Colombia for four","Colombia for four","31 December – 17 January","All four travel entirely within Colombia. Two fly home from Cartagena on 17 January. The other two stay one more night.",DAYS.slice(0,split));
+DAY.four.at(-1)[2] = ""; // The remaining room on the 17th is for the pair only.
+addRoute("two","Ecuador and back to Colombia","Extension for two","18 January – 24 February","Only the two staying until 24 February fly to Quito on 18 January. Spend 17 nights in Ecuador, then fly back to Colombia on 4 February. Continue to Barranquilla if conditions allow.",DAYS.slice(split));
+addRoute("trek","The Lost City instead of Santander","Lost City alternative","10–24 February","Optional finish for two from Barranquilla. Confirm security and access before replacing the inland route. Tayrona is a conditional day trip.",TREK_DAYS);
+
+ROUTES.two.origin = "cartagena";
+ROUTES.trek.origin = "barranquilla";
+
+// Chapters start on a date so a change of destination cannot shift later headings.
+const CHAPTERS = [
+["Brick at 2,600 metres","2026-12-31",4,"bogota"],
+["The coffee hills","2027-01-03",4,"cocora"],
+["Medellín and Guatapé","2027-01-07",4,"medellin"],
+["Cartagena and the islands","2027-01-11",4,"cartagena"],
+["Quito and Otavalo","2027-01-18",2,"quito"],
+["Cotopaxi and Quilotoa","2027-01-25",2,"cotopaxi"],
+["Cuenca and the lakes","2027-01-29",2,"cuenca"],
+["Carnival if conditions allow","2027-02-04",2,"barranquilla"],
+["Chicamocha and Barichara","2027-02-10",2,"barichara"],
+["Clay and stone","2027-02-15",2,"villa-de-leyva"],
+["Back to Bogotá","2027-02-19",2,"bogota"]
+].map(([name,date,who,photo]) => [name,DAYS.findIndex(d => d[0] === date),who,photo]);

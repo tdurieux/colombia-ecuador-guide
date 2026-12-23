@@ -58,7 +58,12 @@ const GMap = (() => {
     locationPin.title = "You are here";
     box.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; e.stopPropagation(); const g = groups[+b.dataset.g]; if (!g) return;
       const la = g.map(p => p.r.lat), lo = g.map(p => p.r.lon), span = Math.max(Math.max(...la) - Math.min(...la), Math.max(...lo) - Math.min(...lo));
-      if (g[0].r.scene) return m.audio.jump(g[0].r);
+      if (g[0].r.scene && m.audio) {
+        const nearby = g.filter(p => p.r.scene);
+        if (nearby.length > 1 && m.eng.closer(nearby.map(p => [p.r.lat, p.r.lon]))) return;
+        const i = nearby.findIndex(p => p.r.k === m.audio?.sel);
+        return m.audio?.jump(nearby[(i + 1) % nearby.length].r);
+      }
       if (m.opt.pickDirect) return m.pick(g[0].r);
       if (g.length > 1 && span > .0003 && m.eng.closer(g.map(p => [p.r.lat, p.r.lon]))) return; if (g.length > 1 && m.opt.onGroup?.(g.map(p => p.r))) return;
       const i = g.findIndex(p => p.r.k == m.sel); m.pick(g[(i + 1) % g.length].r); });
@@ -67,9 +72,9 @@ const GMap = (() => {
       const edge = m.opt.compactLabels && m.el.clientWidth;
       // Local recommendations never affect the overview's numbering or fit.
       // Keep a margin around the viewport for smooth dragging between redraws.
-      const P = m.audio?.detail ? [] : m.rows.map((r, i) => ({ r, n: (r.article ?? i) + 1 })).filter(p => p.r.lat != null && !(zoom >= localZoom && p.r.cityOnly));
+      const P = m.rows.map((r, i) => ({ r, n: (r.article ?? i) + 1 })).filter(p => p.r.lat != null && !(zoom >= localZoom && p.r.cityOnly));
       if (m.audio) for (const r of m.audio.rows) P.push({ r, n: r.num });
-      if (!m.audio?.detail && zoom >= localZoom && m.details.length && !m.cat) {
+      if (zoom >= localZoom && m.details.length && !m.cat) {
         const bounds = m.box();
         if (bounds) {
           const [s, w, n, e] = bounds, dy = n - s, dx = e - w;
@@ -99,9 +104,13 @@ const GMap = (() => {
         // Keep labels inside the narrow Guide map, even at the edge of a cluster.
         const x = p.x + originX;
         if (edge && (x < 0 || x > edge)) return null;
-        // An audio label may wrap on the narrow map beside an article.
-        // Prefer the side with more space if neither side fits a full line.
-        if (edge && on && p.r.scene) return [t, x > edge / 2 ? -1 : 1];
+        // Leave the zoom and layer controls clear on the right.
+        if (edge && on && p.r.scene) {
+          const left = x - Math.max(34, (m.pad.left || 0) + 14), right = edge - x - 84;
+          const room = Math.max(left, right);
+          if (room < 82) return null;
+          return [t, left > right ? -1 : 1, null, room];
+        }
         const sides = edge && x + w + 30 > edge ? [-1, 1] : [1, -1];
         for (const s of sides) {
           if (edge && !on && (s < 0 ? x : edge - x) < w + 26) continue;
@@ -152,7 +161,7 @@ const GMap = (() => {
           b.setAttribute("aria-label", label);
           pin.label = label;
         }
-        if (edge && on && row.scene) b.style.setProperty("--label-room", Math.floor(edge / 2 - 36) + "px");
+        if (l?.[3]) b.style.setProperty("--label-room", Math.floor(l[3]) + "px");
         const caption = l ? `<span>${esc(l[0])}${l[2] ? `<small>${l[2].map(c => ico(c)).join("")}</small>` : ""}</span>` : "";
         if (pin.caption !== caption) {
           b.firstChild.nextSibling?.remove();
@@ -210,7 +219,7 @@ const GMap = (() => {
         return true; },
       line: legs => {
         line.forEach(l => l.setMap(null));
-        line = legs.map(([kind, , , points]) => {
+        line = strokes(legs).map(([kind, , , points]) => {
           const path = points.map(([x, y]) => ({ lat: MAP.latT - y / MAP.k, lng: MAP.lon0 + x / MAP.k }));
           const stroke = routeInk(kind, legs.length);
           const icons = stroke.dash ? [{ icon: { path: "M0,0 V" + stroke.dash[0], strokeColor: stroke.color, strokeWeight: stroke.width, strokeOpacity: stroke.opacity, scale: 1 }, repeat: stroke.dash[1] + "px" }] : [];
@@ -226,75 +235,96 @@ const GMap = (() => {
   let shapes; const geo = () => { if (shapes) return shapes; const land = path(BASE.land, 1), focus = path(BASE.focus, 1), rest = new Path2D(land); rest.addPath(focus);
     return shapes = { land, focus, rest, lake: path(BASE.lake, 1), urban: path(BASE.urban, 1), border: path(BASE.border), adm: path(BASE.adm), river: BASE.river.map(r => path(r[1])), road: BASE.road.map(r => path(r[1])) }; };
   const pics = {}, waiting = new Set, img = n => { if (!pics[n]) { const i = pics[n] = new Image; i.onload = () => { i.ok = 1; clearTimeout(img.t); img.t = setTimeout(() => waiting.forEach(f => f()), Object.values(pics).every(p => p.ok) ? 0 : 400); }; i.src = `map/${n}.webp`; } return pics[n]; };
-  // The base map also has detours to places saved for a later trip.
-  const legs = {}, plain = r => (BASE.route[r] || [])
-    .filter(([, , b]) => spots[b]?.trip !== "later" || ROUTES[r].days.some(d => d[2].includes(b)))
-    .map(([m, a, b, w]) => [m, a, b, run(w)]);
-  // the whole trip: the known lines if the order is as planned, else a line for each hop (the road when we have it)
-  const spots = Object.fromEntries(PLACES.map(p => [p.id, p])), hop = (a, b) => { for (const k of ["four", "two", "trek"]) for (const l of BASE.route[k] || []) if (l[0] != "f" && (l[1] == a && l[2] == b || l[1] == b && l[2] == a)) return [l[0], a, b, run(l[3])]; const p = spots[a], q = spots[b], x0 = X(p.lon), y0 = Y(p.lat), x1 = X(q.lon), y1 = Y(q.lat), d = Math.hypot(x1 - x0, y1 - y0) || 1, cx = (x0 + x1) / 2 + (y1 - y0) / d * d * .14, cy = (y0 + y1) / 2 - (x1 - x0) / d * d * .14; return [d > 90 ? "f" : "b", a, b, [...Array(25)].map((_, i) => { const t = i / 24, u = 1 - t; return [u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1]; })]; };
-  function route(r) {
-    if (legs[r]) return legs[r];
-    if (r !== "all") {
-      const lines = plain(r);
-      // The road to the salt cathedral is stored only once, under "four".
-      if (r === "two" && ROUTES[r].days.some(d => d[2].includes("zipaquira")))
-        lines.push(...plain("four").filter(l => l[2] === "zipaquira"));
-      return legs[r] = lines;
-    }
-    if (typeof Plan === "undefined" || !Plan.changed()) {
-      return legs.all = [...plain("four"), ...plain("two")].filter(l =>
-        l[2] !== "zipaquira" || ROUTES.all.days.some(d => d[2].includes(l[2])));
-    }
-    const lines = [], seen = new Set();
-    let a = "";
-    for (const d of Plan.days) {
-      for (const b of [d.p, d.h || d.p]) {
-        const pair = [a, b].sort().join();
-        if (a && a !== b && !seen.has(pair)) {
-          seen.add(pair);
-          lines.push(hop(a, b));
-        }
-        a = b;
-      }
-    }
-    return legs.all = lines;
+  // Plan the line from that day's stops, including the return to the hotel.
+  // Reuse traced roads where available. New links are schematic, not directions.
+  const legs = {}, journeys = {};
+  const spots = Object.fromEntries(PLACES.map(p => [p.id, p]));
+  const airports = { PEI: { lat: 4.81, lon: -75.74 } };
+  const names = { BOG: "bogota", SMR: "santa-marta", BGA: "bucaramanga", CUE: "cuenca" };
+  const pair = (a, b) => [a,b].sort().join("|");
+  const paths = new Map();
+  for (const [mode, from, to, points] of Object.values(BASE.route).flat()) {
+    const a = names[from] || from, b = names[to] || to;
+    if (a !== b) paths.set(pair(a,b), [mode,a,b,points]);
   }
-
-  // Follow the stored roads, boat crossings and transfer airports for one day.
-  // Never connect unrelated stops just because they are adjacent in the list.
-  const journeys = {};
-  const terminal = id => ({ BOG: "bogota", SMR: "santa-marta", CUE: "cuenca" })[id] || id;
+  function hop(a, b, mode) {
+    const known = paths.get(pair(a,b));
+    if (known && (!mode || mode === known[0])) {
+      const line = run(known[3]);
+      return [known[0], a, b, known[1] === a ? line : line.reverse()];
+    }
+    const p = spots[a] || airports[a], q = spots[b] || airports[b];
+    const x = X(p.lon), y = Y(p.lat), dx = X(q.lon) - x, dy = Y(q.lat) - y;
+    const curve = mode === "f" ? .28 : 0;
+    return [mode || "r", a, b, Array.from({length:25}, (_,j) => {
+      const t = j / 24, k = curve * t * (1 - t);
+      return [x + t * dx + k * dy, y + t * dy - k * dx];
+    })];
+  }
   function dayRoute(r, i) {
-    if (!ROUTES[r].days[i]) return { stops: [], line: [] };
+    const days = ROUTES[r].days;
+    if (!days[i]) return { stops: [], line: [] };
     const cache = journeys[r] ||= [];
     if (cache[i]) return cache[i];
-    const travel = route(r), days = ROUTES[r].days;
-    const start = i ? DAY[r][i - 1][2] || days[i - 1][2].at(-1) : r === "two" ? "cartagena" : "";
+    const start = i ? DAY[r][i - 1][2] || days[i - 1][2].at(-1) : ROUTES[r].origin;
     const stops = [start, ...days[i][2], DAY[r][i][2]].filter(Boolean);
-    const used = new Set();
-    for (let j = 1; j < stops.length; j++) {
-      const from = stops[j - 1], to = stops[j];
-      if (from === to) continue;
-      const paths = new Map([[from, []]]);
-      for (const [at, path] of paths) {
-        if (paths.has(to)) break;
-        for (const leg of travel) {
-          const a = terminal(leg[1]), b = terminal(leg[2]);
-          const next = a === at ? b : b === at ? a : null;
-          if (next && !paths.has(next)) paths.set(next, [...path, leg]);
-        }
-      }
-      for (const leg of paths.get(to) || []) used.add(leg);
+    const line = [], seen = new Set();
+    function add(a, b, mode) {
+      if (a === b || seen.has(pair(a,b))) return;
+      seen.add(pair(a,b));
+      line.push(hop(a,b,mode));
     }
-    return cache[i] = { stops: [...new Set(stops)], line: [...used] };
+    for (let j = 1; j < stops.length; j++) {
+      const a = stops[j-1], b = stops[j];
+      if (a === b) continue;
+      const fly = j === 1 && /plane|fly|flight/i.test(days[i][4]);
+      if (fly && b === "salento") {
+        add(a,"PEI","f"); add("PEI",b,"r");
+      } else if (fly && a === "salento") {
+        add(a,"PEI","r"); add("PEI",b,"f");
+      } else if (fly && /via Bogotá/.test(days[i][4])) {
+        add(a,"bogota","f"); add("bogota",b,"f");
+      } else add(a,b,fly ? "f" : undefined);
+    }
+    return cache[i] = { stops: [...new Set([...stops, ...line.flatMap(l => l.slice(1,3)).filter(id => spots[id])])], line };
+  }
+  function route(r) {
+    if (legs[r]) return legs[r];
+    const network = new Map();
+    ROUTES[r].days.forEach((_,i) => {
+      for (const l of dayRoute(r,i).line) network.set(pair(l[1],l[2]),l);
+    });
+    return legs[r] = [...network.values()];
   }
   function featureLine(path, axis) {
     const points = path.map(([lat, lon]) => [X(lon), Y(lat)]);
     const kind = axis ? "axis" : "street";
     return [[kind + "-halo", null, null, points], [kind, null, null, points]];
   }
+  // A dotted sequence between known locations, never a turn-by-turn path.
+  function stopLine(a, b, active) {
+    if (a.lat === b.lat && a.lon === b.lon) return [];
+    const points = [a, b].map(p => [X(p.lon), Y(p.lat)]);
+    return [["stops-halo", null, null, points], [active ? "stops-active" : "stops", null, null, points]];
+  }
+  // Put the pale keyline underneath the entire journey, so intersections
+  // stay legible on satellite imagery and on detailed street tiles.
+  function strokes(legs) {
+    const base = legs.filter(([kind]) => ["r", "f", "b"].includes(kind))
+      .map(([kind, a, b, path]) => [kind + "-under", a, b, path]);
+    return base.concat(legs);
+  }
   // Dash length and spacing are in screen pixels at every zoom level.
   function routeInk(kind, count) {
+    if (kind.endsWith("-under")) {
+      const ink = routeInk(kind.slice(0, -6), count);
+      return { ...ink, width: ink.width + 2.6, color: "#fffef8", opacity: count > 6 ? .56 : .88 };
+    }
+    if (kind.startsWith("stops")) {
+      const halo = kind === "stops-halo", active = kind === "stops-active";
+      return { color: halo ? "#fffdf3" : active ? "#a13817" : "#124f50",
+        width: halo ? 6 : active ? 3.8 : 2.6, opacity: halo ? .87 : 1, dash: [1, 8] };
+    }
     if (kind === "street" || kind === "axis" || kind === "street-halo" || kind === "axis-halo") {
       const halo = kind.endsWith("-halo");
       return { color: halo ? "#fffdf3" : "#096665", width: halo ? 8 : 4, opacity: halo ? .85 : 1,
@@ -352,12 +382,14 @@ const GMap = (() => {
   };
   const streets = s => !!TILES && s > FROM && roads.bad < 6;
   const latOf = (y, n) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, rowOf = (lat, n) => { const f = lat * Math.PI / 180; return (1 - Math.asinh(Math.tan(f)) / Math.PI) / 2 * n; };
-  function squares(c, W, H, s, tx, ty, source, ask) {
+  function squares(c, W, H, s, tx, ty, source, ask, density) {
+    // Shared tile edges must hit a whole canvas pixel at every pixel density.
+    const snap = x => Math.round(x * density) / density;
     // 512 px tiles cover the same area as four 256 px tiles one level higher.
     // Mapbox supplies high-DPI pixels via @2x. EOX stops gaining detail at z14.
     const offset = source === mapbox ? -1 : window.devicePixelRatio > 1.4 ? .45 : 0;
     const top = Math.max(6, Math.min(source === satellite ? 14 : 19, Math.round(tileZoom(s) + offset))); let all = 0, got = 0;
-    for (const z of [top - 3, top - 2, top - 1, top]) { const n = 2 ** z, col = px => ((px - tx) / s / MAP.k + MAP.lon0 + 180) / 360 * n, row = py => rowOf(MAP.latT - (py - ty) / s / MAP.k, n), px = x => Math.round((X(x / n * 360 - 180) * s + tx) * 2) / 2, py = y => Math.round((Y(latOf(y, n)) * s + ty) * 2) / 2;
+    for (const z of [top - 3, top - 2, top - 1, top]) { const n = 2 ** z, col = px => ((px - tx) / s / MAP.k + MAP.lon0 + 180) / 360 * n, row = py => rowOf(MAP.latT - (py - ty) / s / MAP.k, n), px = x => snap(X(x / n * 360 - 180) * s + tx), py = y => snap(Y(latOf(y, n)) * s + ty);
       for (let y = Math.floor(row(0)); y <= Math.floor(row(H)); y++) for (let x = Math.floor(col(0)); x <= Math.floor(col(W)); x++) { const t = tile(source, z, x, y, ask && z == top); if (z == top) { all++; t?.ok && got++; } if (t?.ok) { const a = px(x), b = py(y); c.drawImage(t, a, b, px(x + 1) - a, py(y + 1) - b); } } }
     // Keep at least the full viewport even on a large display. Evicting a
     // visible tile during this pass would request it again on every redraw.
@@ -390,7 +422,7 @@ const GMap = (() => {
     c.fillStyle = "#a8ccca"; c.fill(G.lake, "evenodd"); c.strokeStyle = "rgba(74,112,134,.6)"; c.lineWidth = .7 * px; c.stroke(G.lake);
     if (s > 1.5) { c.setLineDash([3 * px, 3 * px]); c.strokeStyle = "rgba(90,84,74,.38)"; c.lineWidth = .8 * px; c.stroke(G.adm); c.setLineDash([]); }
     [[2, 1.9, "#fff", "#cfc4b2", 2.2, 1.1], [1, 1, "#fff", "#c9ae86", 2.8, 1.5], [0, -.4, "#fff", "#c98f45", 3.4, 1.8]].forEach(([i, from, a, b, w, v]) => { if (z < from || s > 90) return; const f = Math.min(1.5, .72 + Math.max(0, z) * .16); c.strokeStyle = a; c.globalAlpha = .85; c.lineWidth = w * f * px; c.stroke(G.road[i]); c.globalAlpha = 1; c.strokeStyle = b; c.lineWidth = v * f * px; c.stroke(G.road[i]); });
-    const street = o.streets && (c.save(), c.setTransform(o.D, 0, 0, o.D, 0, 0), squares(c, W, H, s, tx, ty, o.streets, o.ask)); if (o.streets) c.restore();
+    const street = o.streets && (c.save(), c.setTransform(o.D, 0, 0, o.D, 0, 0), squares(c, W, H, s, tx, ty, o.streets, o.ask, o.D)); if (o.streets) c.restore();
     if (!street && !o.small && s < 2) {
       // Four-degree graticule, fixed to the geography as the map moves.
       c.beginPath();
@@ -434,13 +466,13 @@ const GMap = (() => {
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   function Drawn(m) {
     const MAX = mapbox && m.opt.imagery ? 6400 : TILES ? 3200 : 1200;
-    const P = pins(m); m.el.innerHTML = `<div class="dm"><canvas aria-hidden="true"></canvas></div><div class="zm"><button type="button" data-z="1.7" aria-label="Zoom in">+</button><button type="button" data-z=".588" aria-label="Zoom out">−</button>${m.opt.page ? `<button type="button" data-full aria-label="Full screen map" title="Full screen map">${ico("full")}</button>` : ""}${m.opt.locate && !framed ? `<button type="button" data-loc aria-label="Show my position" title="Show my position">${ico("near")}</button>` : ""}</div><div class="sb" aria-hidden="true"><i></i><span></span></div><p class="osm" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>${m.opt.street ? `<p class="osm nost" hidden>${framed ? "Streets show on the live site." : "No street map right now."}${m.opt.gq ? ` <a href="https://www.google.com/maps/search/?api=1&amp;query=${enc(m.opt.gq)}" target="_blank" rel="noopener">Google Maps</a>` : ""}</p>` : ""}`;
+    const P = pins(m); m.el.innerHTML = `<div class="dm"><canvas aria-hidden="true"></canvas></div><div class="zm"><button type="button" data-z="1.7" aria-label="Zoom in">+</button><button type="button" data-z=".588" aria-label="Zoom out">−</button>${m.opt.page ? `<button type="button" data-full aria-label="Full screen map" title="Full screen map">${ico("full")}</button>` : ""}${m.opt.locate && !framed ? `<button type="button" data-loc aria-label="Show my position" title="Show my position">${ico("near")}</button>` : ""}</div><div class="sb" aria-hidden="true"><i></i><span></span></div><p class="osm" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>${m.opt.street ? `<p class="osm nost" hidden>${framed ? "Map detail available on the live site." : "Map detail unavailable"}${m.opt.gq ? ` <a href="https://www.google.com/maps/search/?api=1&amp;query=${enc(m.opt.gq)}" target="_blank" rel="noopener">Google Maps</a>` : ""}</p>` : ""}`;
     const el = m.el.querySelector(".dm"), cv = el.querySelector("canvas"), c = cv.getContext("2d"), bar = m.el.querySelector(".sb"), osm = m.el.querySelector(".osm"); el.append(P.box); let flying = false;
     let preferSatellite = true;
     const layers = document.createElement("button");
     layers.type = "button";
     layers.hidden = true;
-    layers.innerHTML = ico("layers");
+    layers.innerHTML = ico("map", "to-streets") + ico("satellite", "to-satellite");
     const streetCredit = osm.innerHTML;
     const mapboxCredit = `<a href="https://www.mapbox.com/" target="_blank" rel="noopener"><img src="map/mapbox.svg" width="65" height="16" alt="Mapbox"></a>
       <button type="button" aria-label="Map attribution" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="5.5" r="1.4" fill="currentColor"/><path d="M8 9h2v6m-2 0h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
@@ -509,7 +541,7 @@ const GMap = (() => {
     svg.append(layer);
     P.box.before(svg);
     const line = legs => {
-      layer.replaceChildren(...legs.map(([kind, , , points]) => {
+      layer.replaceChildren(...strokes(legs).map(([kind, , , points]) => {
         const path = document.createElementNS(svg.namespaceURI, "path");
         const ink = routeInk(kind, legs.length);
         path.setAttribute("d", "M" + points.join("L"));
@@ -532,7 +564,7 @@ const GMap = (() => {
       const km = 111.3 / MAP.k / s, step = [.02, .05, .1, .2, .5, 1, 2, 5, 10, 20, 50, 100, 200, 500].filter(v => v / km < 110).at(-1) || 1; bar.firstChild.style.width = step / km + "px"; bar.lastChild.textContent = step < 1 ? step * 1000 + " m" : step + " km"; const no = m.el.querySelector(".nost"); osm.hidden = !tiles; if (no) no.hidden = !!tiles; bar.classList.toggle("up", !!tiles || !!no); if (!flying) m.opt.onMove?.(); };
     let drew = 0; const bare = () => { const [W, H] = size(), k = s / r.s, x = tx - (r.m + r.tx) * k, y = ty - (r.m + r.ty) * k; return x > 0 || y > 0 || x + (W + 2 * r.m) * k < W || y + (H + 2 * r.m) * k < H || k > 2.2; };
     const soonDraw = (t = 110) => { clearTimeout(late); late = setTimeout(draw, t); };
-    const jump = v => { flying = false; hold(v); s = v.s; tx = v.tx; ty = v.ty; pinsAt(); draw(); };
+    const jump = v => { cancelAnimationFrame(raf); flying = false; hold(v); s = v.s; tx = v.tx; ty = v.ty; pinsAt(); draw(); };
     const fly = v => { hold(v); cancelAnimationFrame(raf); if (!r || calm() || document.hidden) return jump(v); const [W, H] = size(), a = { s, x: (W / 2 - tx) / s, y: (H / 2 - ty) / s }, b = { s: v.s, x: (W / 2 - v.tx) / v.s, y: (H / 2 - v.ty) / v.s }, t0 = performance.now(), T = 520;
       if (Math.abs(a.s / b.s - 1) < .002 && Math.hypot(a.x - b.x, a.y - b.y) * s < 1) return jump(v);
       flying = true; if (v.s < s * .99) { const o = [s, tx, ty]; s = v.s; tx = v.tx; ty = v.ty; pinsAt(); draw(); [s, tx, ty] = o; }
@@ -552,8 +584,8 @@ const GMap = (() => {
       else soonDraw();
     };
     const shift = (dx, dy) => { const v = hold({ s, tx: tx + dx, ty: ty + dy }); tx = v.tx; ty = v.ty; if (P.hasPreview() || m.details.length && tileZoom(s) >= localZoom) pinsAt(); place(); if (r && Math.max(Math.abs(tx - r.tx), Math.abs(ty - r.ty)) > r.m * .85) draw(); };
-    const view = (pts, pad = 40, far, deep = m.opt.street || !!m.audio) => { const p = typeof pad == "number" ? { top: pad, right: pad, bottom: pad, left: pad } : pad, [W, H] = size(), xs = pts.map(q => X(q[1])), ys = pts.map(q => Y(q[0])), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), w = Math.max(60, W - p.left - p.right), h = Math.max(60, H - p.top - p.bottom);
-      const n = deep && !streets(99) && pts.length < 2 ? 8 : deep ? Math.min(700, w / Math.max(x1 - x0, .08), h / Math.max(y1 - y0, .08)) : x1 - x0 < 1 && y1 - y0 < 1 ? (far ? 3 : 4.5) : Math.min(far ? 3.2 : 9, Math.min(w / Math.max(x1 - x0, 1), h / Math.max(y1 - y0, 1)));
+    const view = (pts, pad = 40, far, deep = m.opt.street) => { const p = typeof pad == "number" ? { top: pad, right: pad, bottom: pad, left: pad } : pad, [W, H] = size(), xs = pts.map(q => X(q[1])), ys = pts.map(q => Y(q[0])), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), w = Math.max(60, W - p.left - p.right), h = Math.max(60, H - p.top - p.bottom);
+      const n = deep && !streets(99) && pts.length < 2 ? 8 : deep ? Math.min(m.opt.fitLimit ?? 700, w / Math.max(x1 - x0, .08), h / Math.max(y1 - y0, .08)) : x1 - x0 < 1 && y1 - y0 < 1 ? (far ? 3 : 4.5) : Math.min(far ? 3.2 : 9, Math.min(w / Math.max(x1 - x0, 1), h / Math.max(y1 - y0, 1)));
       // On a tall Guide map the terrain can run out before all outlying islands fit.
       // Keep the main cluster in view when the minimum zoom forces a crop.
       if (m.opt.compactLabels && n < least() && w < (x1 - x0) * least()) {
@@ -567,6 +599,7 @@ const GMap = (() => {
     const down = e => { if (e.target.closest("button")) return; flying = false; cancelAnimationFrame(raf); on.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; el.setPointerCapture(e.pointerId); };
     const move = e => { const o = on.get(e.pointerId); if (!o) return; const n = [e.clientX, e.clientY];
       if (on.size == 2) { const q = [...on].find(([i]) => i != e.pointerId)[1], b = el.getBoundingClientRect(), d = Math.hypot(o[0] - q[0], o[1] - q[1]); if (d > 5) zoom(Math.hypot(n[0] - q[0], n[1] - q[1]) / d, (n[0] + q[0]) / 2 - b.left, (n[1] + q[1]) / 2 - b.top); moved = 99; }
+      else if (e.pointerType === "touch" && !m.full && m.opt.swipePanels?.()) moved = 99;
       else { moved += Math.abs(n[0] - o[0]) + Math.abs(n[1] - o[1]); shift(n[0] - o[0], n[1] - o[1]); } on.set(e.pointerId, n); };
     const up = e => { if (!on.delete(e.pointerId)) return; if (moved > 6 || e.type != "pointerup") return soonDraw(60); const b = el.getBoundingClientRect(); m.opt.onClick?.(MAP.latT - (e.clientY - b.top - ty) / s / MAP.k, MAP.lon0 + (e.clientX - b.left - tx) / s / MAP.k); };
     el.addEventListener("pointerdown", down); el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
@@ -577,7 +610,13 @@ const GMap = (() => {
       const padded = typeof p === "object" && m.details.length;
       fly(about(+b.dataset.z, padded ? (W + p.left - p.right) / 2 : W / 2, padded ? (H + p.top - p.bottom) / 2 : H / 2)); };
     waiting.add(first); const fresh = () => TILES && s > FROM && !flying && draw(); onTile.add(fresh);
-    return { highlight: P.highlight, touch: v => { el.style.touchAction = v; }, box: () => { const [W, H] = size(); return [MAP.latT - (H - ty) / s / MAP.k, MAP.lon0 - tx / s / MAP.k, MAP.latT + ty / s / MAP.k, MAP.lon0 + (W - tx) / s / MAP.k]; }, layout: () => { pinsAt(); draw(); }, fit: (pts, pad, now, far) => now || !r ? jump(view(pts, pad, far)) : fly(view(pts, pad, far)), closer: pts => { if (s > MAX * .96) return false; const pad = m.details.length ? m.pad : 110;
+    return { highlight: P.highlight, refreshPins: pinsAt, resizeHeight(delta) {
+        jump({ s, tx, ty: ty + delta / 2 });
+      }, touch: v => { el.style.touchAction = v; }, box: () => { const [W, H] = size(); return [MAP.latT - (H - ty) / s / MAP.k, MAP.lon0 - tx / s / MAP.k, MAP.latT + ty / s / MAP.k, MAP.lon0 + (W - tx) / s / MAP.k]; }, layout: () => { pinsAt(); draw(); }, fit(pts, pad, now, far, deep) {
+        const target = view(pts, pad, far, deep);
+        if (now || !r) jump(target);
+        else fly(target);
+      }, closer: pts => { if (s > MAX * .96) return false; const pad = m.details.length ? m.pad : 110;
         const v = view(pts, pad, 0, 1);
         if (v.s <= s * 1.1) {
           const [W, H] = size(), n = Math.min(MAX, s * 2.2);
@@ -606,29 +645,46 @@ const GMap = (() => {
         d.onclose = () => { if (m.dlg != d) return; m.dlg = null; m.full = 0; hold.isConnected ? hold.replaceWith(el) : el.remove(); m.eng?.touch?.("pan-y"); d.remove(); }; },
       tellOf(r) { m.select(r.k); const b = m.dlg.querySelector(".fmi"); b.hidden = false; b.innerHTML = `<b>${esc(r.t)}</b>${r.sub ? `<p>${esc(r.sub)}</p>` : ""}<div class="row">${opt.onPick ? `<button type="button" class="btn" data-read="${esc(r.k)}">Read more</button>` : ""}${r.q ? `<a class="btn b" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=${enc(r.q)}">Directions</a>` : ""}</div>`; },
       box: () => m.eng?.box?.(),
-      set(rows, o = {}) { m.rows = rows; m.details = o.details || []; m.sel = o.sel || ""; m.route = o.line || []; m.pad = o.pad || m.pad; m.core = o.core; if (!m.eng) return; m.eng.line(m.audio?.line ?? m.route); m.eng.layout(); if (o.fit !== false) m.fit(); },
+      set(rows, o = {}) { m.rows = rows; m.details = o.details || []; m.sel = o.sel || ""; m.route = o.line || []; m.pad = o.pad || m.pad; m.core = o.core; if (!m.eng) return; m.eng.line(m.lines()); m.eng.layout(); if (o.fit !== false) m.fit(o.instant); },
       highlight(k) { if (!m.audio) m.eng?.highlight(k); },
       lookup(k) { return m.rows.find(r => r.k === k) || m.details.find(r => r.k === k); },
       select(k) { m.sel = k; if (m.audio) return; const r = m.lookup(k); if (!m.eng) return; m.eng.layout(); if (r && r.lat != null) m.eng.pan(r.lat, r.lon); },
-      line(p) { if (p === m.route) return; m.route = p; if (!m.audio) m.eng?.line(p); },
-      // Audio pins sit above the current results. Preserve the article or
-      // filter selection and its normal extent for when the player closes.
+      lines() { return m.audio?.line.length ? m.route.concat(m.audio.line) : m.route; },
+      line(p) { if (p === m.route) return; m.route = p; m.eng?.line(m.lines()); },
+      // Narration is an overlay on the overview. Never fit the camera on a
+      // cue, a seek or dismissal. Only the explicit All stops action fits it.
       scenes(layer) {
         if (!m.audio && !layer) return;
         if (layer) m.eng?.highlight("");
         m.audio = layer;
-        m.eng?.line(layer?.line ?? m.route);
-        if (!m.eng || !el.isConnected) return;
-        m.eng.layout();
-        m.fit();
+        m.eng?.line(m.lines());
+        if (el.isConnected && m.eng) (m.eng.refreshPins || m.eng.layout)();
       },
-      fit(now) { const p = (m.audio?.core || m.core || m.rows).filter(r => r.lat != null).map(r => [r.lat, r.lon]); if (p.length && m.eng && el.clientWidth) m.eng.fit(p, m.pad, now); },
+      frameStops() {
+        const points = m.audio?.rows.map(r => [r.lat, r.lon]);
+        if (points?.length > 1) m.eng?.fit(points, m.pad, false, false, true);
+      },
+      fit(now) { const p = (m.core || m.rows).filter(r => r.lat != null).map(r => [r.lat, r.lon]); if (p.length && m.eng && el.clientWidth) m.eng.fit(p, m.pad, now); },
       focus(pts) { if (m.eng) { m.eng.layout(); m.eng.fit(pts, m.pad, false, 1); } },
       me(p, go) { m.here = p; if (!m.eng) return; m.eng.layout(); if (go) m.eng.fit([p], m.pad); },
-      start(e) { m.eng = e; e.line(m.audio?.line ?? m.route); m.fit(1); opt.onEngine?.(!!e.google); },
+      start(e) { m.eng = e; e.line(m.lines()); m.fit(1); opt.onEngine?.(!!e.google); },
       draw() { if (m.eng && !m.eng.google) return; m.eng?.stop(); el.replaceChildren(); m.start(Drawn(m)); },
       stop() { m.dlg?.close(); ro.disconnect(); live.delete(m); m.eng?.stop(); m.eng = null; m.dead = true; } };
-    let size = ""; const ro = new ResizeObserver(() => { const n = el.clientWidth + "x" + el.clientHeight; if (n != size && el.clientWidth) { size = n; m.fit(1); } }); ro.observe(el); live.add(m);
+    let width = 0, height = 0;
+    const ro = new ResizeObserver(() => {
+      const w = el.clientWidth, h = el.clientHeight;
+      if (!w || !h || (w === width && h === height)) return;
+      // The mobile dock changes height on expansion and when switching
+      // panels. Keep the same geographic centre and scale above it.
+      if (opt.overview && width === w && height && !m.full) {
+        if (m.eng?.resizeHeight) m.eng.resizeHeight(h - height);
+        else m.eng?.layout();
+      } else m.fit(1);
+      width = w;
+      height = h;
+    });
+    ro.observe(el);
+    live.add(m);
     if (failed || m.opt.plain) m.draw(); else load().then(G => { if (m.dead) return; failed ? m.draw() : m.start(Google(m, G)); }, () => m.dead || m.draw());
     return m;
   }
@@ -636,5 +692,5 @@ const GMap = (() => {
   // Google's ready-made frame, found by name, so it shows the exact spot. Free of charge.
   const embed = (mode, p, title) => failed ? "" : `<iframe class="gf" title="${esc(title || "Google map")}" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps/embed/v1/${mode}?key=${KEY}&amp;${Object.entries(p).filter(e => e[1]).map(([k, v]) => k + "=" + enc(v)).join("&amp;")}"></iframe>`;
   const still = (lat, lon, name) => `<div class="still" role="group" aria-label="Where ${esc(name)} is" data-at="${lat},${lon}" data-zoom="2.6" data-name="${esc(name)}"></div>`;
-  return { make, embed, still, stills, route, dayRoute, featureLine, split, reset: () => { delete legs.all; delete journeys.all; }, get google() { return !failed; } };
+  return { make, embed, still, stills, route, dayRoute, featureLine, stopLine, split, reset: () => { delete legs.all; delete journeys.all; }, get google() { return !failed; } };
 })();
