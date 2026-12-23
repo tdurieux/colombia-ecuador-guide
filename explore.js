@@ -339,18 +339,64 @@ ${t?.near && T.here ? `<div class="row ps">${["restaurants", "supermarket", "pha
     cards = !!body;
     return `<div class="ex"><div id="exlist">${cards ? `<div class="guide-results">${body}</div>` : ""}</div><div class="exmap" id="exmap"></div><div id="exprof"></div><div id="excard" hidden aria-live="polite"></div></div>`;
   };
+  // Move one live map between the results and the article. Its tile cache,
+  // position control and satellite/street preference survive navigation.
   function mount() {
-    const at = $("exmap");
+    const reading = $("reading-map");
+    const at = reading || $("exmap");
     if (!at) { prof?.stop(); prof = null; profileLayout.disconnect(); return; }
     scrubbing = false;
     profileLayout.disconnect();
-    profileLayout.observe(at);
-    profileLayout.observe($("excard"));
-    if (!box) { box = document.createElement("div"); box.className = "mapbox"; at.append(box);
-      map = GMap.make(box, { imagery: true, onPick: r => r.lat != null && choose(r.k, 1), onMove: () => F.v && follow(), onGroup: L => { if (L.some(r => r.layer)) return false; const p = L[0].p; if (!L[0].g || L.some(r => r.p != p)) return false; if (guideRows) return x.filterCity(p); if (F.w == p) return false; F.w = p; sel = ""; refilter(); return true; }, onEngine: g => { box.dataset.g = g ? 1 : ""; map?.eng?.touch?.(guideRows && !wide() ? "pan-y" : "none"); }, onClick: (lat, lon) => adding && name(+lat.toFixed(5), +lon.toFixed(5)) }); } else at.append(box);
-    map.opt.compactLabels = !!guideRows;
+    if (!reading) {
+      profileLayout.observe(at);
+      profileLayout.observe($("excard"));
+    } else {
+      prof?.stop();
+      prof = null;
+    }
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "mapbox";
+      at.append(box);
+      map = GMap.make(box, { imagery: true, page: true, locate: T.locate,
+        onPick: r => {
+          if (!$("reading-map")) return r.lat != null && choose(r.k, 1);
+          if (r.e) return window.open(venueUrl(r.e), "_blank", "noopener");
+          if (r.article != null) {
+            $("s-" + r.article)?.scrollIntoView({ block: wide() ? "center" : "start" });
+          } else if (r.href || r.id) location.hash = r.href || r.id;
+        },
+        onMove: () => F.v && follow(),
+        onGroup: pins => {
+          if ($("reading-map") || pins.some(r => r.layer)) return false;
+          const p = pins[0].p;
+          if (!pins[0].g || pins.some(r => r.p !== p)) return false;
+          if (guideRows) return x.filterCity(p);
+          if (F.w === p) return false;
+          F.w = p;
+          sel = "";
+          refilter();
+          return true;
+        },
+        onEngine: google => {
+          box.dataset.g = google ? 1 : "";
+          map?.eng?.touch?.($("reading-map") || guideRows && !wide() ? "pan-y" : "none");
+        },
+        onClick: (lat, lon) => !$("reading-map") && adding && name(+lat.toFixed(5), +lon.toFixed(5))
+      });
+    } else at.append(box);
+    map.opt.page = map.opt.street = !!reading;
+    map.opt.compactLabels = !!reading || !!guideRows;
+    if (reading) {
+      map.highlight("");
+      map.cat = "";
+      map.numbered = false;
+      map.eng?.touch?.("pan-y");
+      map.me(T.here);
+      return map;
+    }
     map.eng?.touch?.(guideRows && !wide() ? "pan-y" : "none");
-    if (!guideRows) { ask(1); return; }
+    if (!guideRows) { ask(1); return map; }
     // Guide filters have already run. Keep the very same results and order here.
     preview();
     selectedDay = undefined;
@@ -369,6 +415,7 @@ ${t?.near && T.here ? `<div class="row ps">${["restaurants", "supermarket", "pha
     strip();
     map.me(T.here);
     map.set(guideRows, { details: localPins(guideRows), sel, line: route(), pad: pad() });
+    return map;
   }
   function name(lat, lon) { const d = document.createElement("dialog"); d.className = "nm"; d.innerHTML = `<form method="dialog"><label for="pinname">Name this pin</label><input id="pinname" required maxlength="60" autocomplete="off"><div class="row"><button class="btn" value="ok">Add pin</button><button class="btn b" value="" formnovalidate>Cancel</button></div></form>`;
     d.onclose = () => { const n = d.querySelector("input").value.trim(); if (d.returnValue == "ok" && n) { T.addPin(n, lat, lon); adding = false; ask(1); } d.remove(); }; document.body.append(d); d.showModal(); }
@@ -476,5 +523,5 @@ ${t?.near && T.here ? `<div class="row ps">${["restaurants", "supermarket", "pha
     seen = new IntersectionObserver(l => { const e = l.filter(e => e.isIntersecting).at(-1); if (e) show(+e.target.dataset.i); }, { rootMargin: wide() ? "-30% 0px -65% 0px" : "-44% 0px -50% 0px" }); days.forEach(d => seen.observe(d)); };
   const profiles = r => { P2.forEach(p => p.stop()); P2 = [...document.querySelectorAll("[data-prof]")].map(el => { const k = el.dataset.prof, t = el.dataset.r || r, S = Profile.stops(t), jump = s => { const d = document.getElementById("d-" + s.i); d?.scrollIntoView({ block: "start" }); };
     const o = { hero: { names: true, pick: jump }, side: { pick: jump, hover: s => tm?.highlight(s?.id) }, place: { at: S.findIndex(s => s.id == el.dataset.id), pick: s => location.hash = s.id }, today: { at: S.findIndex(s => iso(s.date) == el.dataset.day), pick: s => T.showDay(iso(s.date)) } }[k]; return Object.assign(Profile.mount(el, t, o), { kind: k }); }); };
-  return { view, mount, ask, show, guidesReady, tripMap, profiles, rowOf: row, TOPICS };
+  return { view, mount, localPins, ask, show, guidesReady, tripMap, profiles, rowOf: row, TOPICS };
 };

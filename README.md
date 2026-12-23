@@ -12,6 +12,35 @@ The site opens on Overview. The trip route and elevation profile are at `#home`.
 
 The site is public, and the itineraries show exact travel dates. `noindex` asks search engines to skip it, but anyone with the link can read it.
 
+## Audio guides
+
+Start listening from the Guide lists or under a page heading. Each activity opens its own guide. Playback continues between pages. Tap the player title to expand or minimise it. Use the previous and next buttons or Chapters to change sections. Drag the timeline to seek within a recording. The speed selector ranges from 0.75× to 3× and remembers your choice on this device. The arrow keys seek five seconds on the timeline. In a timed transcript, select a timestamp to play from that paragraph.
+
+Each of the eight city guides has six chapters and a reading list. Bogotá’s shorter river walk is linked from Walks and the Eje Ambiental sight. Both use the same recording. Rowan narrates all 351 recordings at 1.05× synthesis speed using a blend of three US English Kokoro voices. There are 39 destinations, 265 sights, 42 activities and five additional museums. The other 14 museums share their recordings with the corresponding sights. Playing a recording loads one MP3, which the service worker saves for offline replay. The Voice menu lists English voices available through the browser and remembers the selection on this device. Switching narrators restarts the current chapter. Seeking within a chapter is available for the recorded voice. If a recording is unavailable, the player tries browser speech and keeps the transcript accessible.
+
+The player starts compact. The Guide list and individual articles share a map that follows the narration even when the player is minimised. On phones, the map stays under the search bar. Tap the thumbnail or title to expand the photos and controls. Closing the player restores the page’s regular map pins. Select a numbered pin, a scene arrow or a picture in the transcript to jump to that passage. In city transcripts, underlined names follow the narration on the map. Select a name to move to that point in the recording. The dotted axis in Bogotá illustrates the direction of growth. Every destination and selected walks and activities have timed scenes. Untagged guides show their subject and a location or area map. Device voices follow word boundaries where supported and otherwise update at chapter changes.
+
+### Linking the script to photos and the map
+
+In `audio.js`, start a paragraph with a tag such as `[scene:monserrate] In Bogotá, the easiest way…`. Put the first tag at the start of the guide. The same scene stays visible until the next tag. Each key in `AUDIO.scenes` has a short `name` and a `photo` key from `photos/catalog.js`. Set `index: 1` for the second photo. The pin uses the sight’s coordinates, or you can supply `ll: [latitude, longitude]` for a different viewpoint or area. Pins are approximate.
+
+For a photo in a destination guide, use its catalogue key directly, such as `[scene:cocora/1]` for a sight or `[scene:cocora@1]` for the second destination photo. The `completeAudioGuides()` function also builds chapters from the editorial text in `sights.js` and `visits.js` for entries without standalone scripts. The `stops` table associates activity chapter numbers with photos. Both the player and generator use this same function.
+
+To focus on a street or landmark without changing photos, wrap its spoken name in a map tag, for example `[map:capitol@0.35|National Capitol]`. This moves the map 35% of the way through the paragraph for recorded audio, or at the text boundary for device speech. Use a key from `AUDIO.scenes` or define a point in `AUDIO.features`. For a street or transport link, add a `line` of latitude and longitude pairs. Use `axis: true` to distinguish a schematic axis from a street. Recheck timing if you edit a paragraph.
+
+The script loader removes the tags before narration, transcript display, copying and recording checks. Changing a tag or its photo reuses the recording. Changing the words or paragraph breaks requires new audio and timestamps.
+
+After editing an audio script, renaming a place or reordering sights, run `node scripts/check-audio.mjs --all` to check the recordings against the guide. To regenerate them, download `kokoro-v1.0.onnx` and `voices-v1.0.bin` from the [Kokoro ONNX model release](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) into a directory outside the site. With Node and uv installed, run
+
+```sh
+uv run --script scripts/generate-audio.py /path/to/models
+node scripts/check-audio.mjs --all
+```
+
+Use blank lines in a chapter's text to mark pauses and add clickable timestamps to the transcript. Chapter titles are for navigation and stay silent. To update a selection, append e.g. `--only places/bogota sights/cocora/0 visits/salmona-tour` to the generation command.
+
+The generator uses Spanish pronunciation for names in `SPANISH`. It caches completed recordings under the model directory so you can resume a run or update individual scripts. Use `--jobs 1` on a smaller machine. Publish `audio/recordings.js` and the MP3s under `audio/places/`, `audio/sights/` and `audio/visits/` together. The site needs no model files or speech API key.
+
 ## Photos
 
 For a smaller booklet, choose **Pictures → Smaller PDF**, then **Print → Save as PDF**. This option resizes photos to their visible area at up to 120 ppi and raster map backgrounds to 144 ppi in the browser. The Ink atlas, text and links stay sharp. Keep **Real photos** for the highest print quality. The original files and offline photo cache are unchanged.

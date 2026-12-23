@@ -34,6 +34,7 @@ for (const [id, place] of Object.entries(guide)) {
   check(id, 2);
   place.sights.forEach((_, i) => check(id + "/" + i, 1));
 }
+for (const key of Object.keys(photos)) if (key.startsWith("audio/")) check(key, 1);
 const { EAT, STAY } = runInNewContext(read("food.js") + "\n({ EAT, STAY })");
 const venues = runInNewContext(read("photos/venues.js") + "\nVENUE_PHOTOS");
 for (const entries of [EAT, STAY]) {

@@ -22,7 +22,7 @@ const PlacePage = x => {
   const known = (p, g) => g.sights.map((s, i) => ({ ...s, i, ll: s.ll || SPOT[s.m] })).filter(s => s.ll);
   const src = (g, s) => (s || []).map(i => g.src[i] && `<a class="fn" target="_blank" rel="noopener" href="${esc(g.src[i][1])}" title="${esc(g.src[i][0])}"><span class="sr">Source: ${esc(g.src[i][0])}</span><span aria-hidden="true">${i + 1}</span></a>`).join("");
   const sight = (p, g, s, i) => { const k = p.id + "/" + i, m = s.m && musBy[s.m];
-    return `<article class="sg z-${zoneOf(p.id).id}" id="s-${i}" data-i="${i}"><div class="pic num" data-ph="${m && !s.wiki ? m.id : k}" data-credit="1" data-alt="${esc(s.n)}">${Art.box("sight", s.kind || "viewpoint", zid(p.id), k)}<b>${i + 1}</b><span class="bdg">${ico(s.kind || "view")}${esc(KN[s.kind] || "Sight")}</span></div><div class="sgb"><h3>${a(x.PV.href(p.id, i), esc(s.n))}</h3>${typeof SIGHT == "undefined" || !SIGHT[k] ? "" : `<p class="sgf">${SIGHT[k].facts.slice(0, 2).map(([q, t]) => `<span><b>${esc(q)}</b> ${esc(t)}</span>`).join("")}</p>`}<p>${esc(s.t)} ${src(g, s.s)}</p><p class="look">${I.eye}<span><b>Look for</b> ${esc(s.look)}</span></p><ul class="mt"><li>${I.clock}${esc(s.open)}</li><li>${I.fee}${esc(s.fee)}</li><li>${I.time}${esc(s.time)}</li></ul><p class="lks">${a(gm(s.q), ico("pin") + "Map", "lnkc")}${a(x.PV.href(p.id, i), ico(m ? "museum" : "view") + (m ? "Museum guide" : "The full story"), "lnkc")}${s.url ? a(s.url, ico("web") + "Website", "lnkc") : ""}${planBtn(`sight:${p.id}/${i}`, s.n)}</p></div></article>`; };
+    return `<article class="sg z-${zoneOf(p.id).id}" id="s-${i}" data-i="${i}"><div class="pic num" data-ph="${m && !s.wiki ? m.id : k}" data-credit="1" data-alt="${esc(s.n)}">${Art.box("sight", s.kind || "viewpoint", zid(p.id), k)}<b>${i + 1}</b><span class="bdg">${ico(s.kind || "view")}${esc(KN[s.kind] || "Sight")}</span></div><div class="sgb"><div class="sg-heading"><h3>${a(x.PV.href(p.id, i), esc(s.n))}</h3>${x.audioLink(k)}</div>${typeof SIGHT == "undefined" || !SIGHT[k] ? "" : `<p class="sgf">${SIGHT[k].facts.slice(0, 2).map(([q, t]) => `<span><b>${esc(q)}</b> ${esc(t)}</span>`).join("")}</p>`}<p>${esc(s.t)} ${src(g, s.s)}</p><p class="look">${I.eye}<span><b>Look for</b> ${esc(s.look)}</span></p><ul class="mt"><li>${I.clock}${esc(s.open)}</li><li>${I.fee}${esc(s.fee)}</li><li>${I.time}${esc(s.time)}</li></ul><p class="lks">${a(gm(s.q), ico("pin") + "Map", "lnkc")}${a(x.PV.href(p.id, i), ico(m ? "museum" : "view") + (m ? "Museum guide" : "The full story"), "lnkc")}${s.url ? a(s.url, ico("web") + "Website", "lnkc") : ""}${planBtn(`sight:${p.id}/${i}`, s.n)}</p></div></article>`; };
 
   /* a hike, drawn: height in the colours of the climate bands, numbered stops on the line */
   const at = (P, k) => { for (let i = 1; i < P.length; i++) if (k <= P[i][0]) { const [a0, b0] = P[i - 1], [a1, b1] = P[i]; return b0 + (b1 - b0) * (k - a0) / (a1 - a0); } return P.at(-1)[1]; };
@@ -31,7 +31,7 @@ const PlacePage = x => {
     const pin = (w.route || []).map((r, i) => r.km == null || r.km > K + .3 ? "" : `<i class="wpin" style="left:${X(Math.min(K, r.km)) / W * 100}%;top:${Y(at(P, Math.min(K, r.km))) / H * 100}%"><b>${i + 1}</b></i>`).join("");
     const sp = [1, 2, 5, 10, 20].find(s => K / s <= 7) || 20;
     return `<div class="wch"><div class="wcg" role="img" aria-label="${esc(`${w.n}: from ${P[0][1]} to ${P.at(-1)[1]} metres, lowest ${lo}, highest ${hi}`)}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><clipPath id="${u}"><path d="M0 ${H}L${L}L${W} ${H}Z"/></clipPath><g clip-path="url(#${u})">${ZONES.map(z => { const y0 = Math.max(0, Y(Math.min(z.to, t))), y1 = Math.min(H, Y(Math.max(z.from, b))); return y1 > y0 ? `<rect class="z-${z.id}" x="0" width="${W}" y="${y0.toFixed(1)}" height="${(y1 - y0 + .5).toFixed(1)}"/>` : ""; }).join("")}</g><path class="rg" d="M${L}" vector-effect="non-scaling-stroke"/></svg>${pin}<span class="hi" style="top:${Y(hi) / H * 100}%">${hi.toLocaleString("en-US")} m</span></div><div class="wax">${[...Array(Math.floor(K / sp) + 1)].map((_, i) => `<span style="left:${i * sp / K * 100}%">${i * sp}${i ? "" : " km"}</span>`).join("")}</div></div>`; };
-  const walk = (g, w) => `<article class="wk"><div class="wkh"><h3>${esc(w.n)}</h3><ul class="mt"><li>${I.clock}${esc(w.h)}</li>${w.km ? `<li>${I.go}${w.km} km</li>` : ""}${w.prof ? `<li><b>↑</b>${Math.round(climb(w.prof) / 10) * 10} m <b>↓</b>${Math.round(down(w.prof) / 10) * 10} m</li>` : ""}<li>${x.eff(w.grade)}${["", "Easy", "Moderate", "Hard"][w.grade]}</li></ul></div>${chart(w)}<div class="wkb"><ol class="st${w.prof ? "" : " ln"}">${w.route.map((r, i) => `<li><b>${i + 1}</b><div><h4>${esc(r.n)}</h4><p>${esc(r.t)}</p></div></li>`).join("")}</ol><div><p><b>Start</b><br>${esc(w.start)}</p>${w.prof ? '<p style="margin-top:14px"><b>The drawing</b><br>It joins the known heights of the stops. Between them the line is approximate.</p>' : ""}<p style="margin-top:14px"><b>Know before you go</b><br>${esc(w.know)} ${src(g, w.s)}</p></div></div></article>`;
+  const walk = (g, w) => `<article class="wk"><div class="wkh"><h3>${esc(w.n)}</h3><ul class="mt"><li>${I.clock}${esc(w.h)}</li>${w.km ? `<li>${I.go}${w.km} km</li>` : ""}${w.prof ? `<li><b>↑</b>${Math.round(climb(w.prof) / 10) * 10} m <b>↓</b>${Math.round(down(w.prof) / 10) * 10} m</li>` : ""}<li>${x.eff(w.grade)}${["", "Easy", "Moderate", "Hard"][w.grade]}</li></ul></div>${w.audio ? x.audioLink(w.audio, "hero") : ""}${chart(w)}<div class="wkb"><ol class="st${w.prof ? "" : " ln"}">${w.route.map((r, i) => `<li><b>${i + 1}</b><div><h4>${esc(r.n)}</h4><p>${esc(r.t)}</p></div></li>`).join("")}</ol><div><p><b>Start</b><br>${esc(w.start)}</p>${w.prof ? '<p style="margin-top:14px"><b>The drawing</b><br>It joins the known heights of the stops. Between them the line is approximate.</p>' : ""}<p style="margin-top:14px"><b>Know before you go</b><br>${esc(w.know)} ${src(g, w.s)}</p></div></div></article>`;
 
   const KN = { church: "Church", museum: "Museum", square: "Square", street: "Streets", building: "Building", ruin: "Ruins", fort: "Fortress", market: "Market", library: "Library", viewpoint: "View", peak: "Peak", volcano: "Volcano", lake: "Lake", river: "River", waterfall: "Waterfall", hotspring: "Hot springs", beach: "Beach", island: "Island", reef: "Reef", forest: "Forest", trail: "Trail", cave: "Underground", village: "Village", park: "Park", wildlife: "Wildlife", festival: "Festival", workshop: "Workshop", farm: "Farm", monument: "Monument" };
   const own = (id, L) => L.map(({ i, ...s }) => i == null ? s : { ...s, r: `sight:${id}/${i}` });
@@ -60,7 +60,7 @@ const PlacePage = x => {
     return `<div class="pp z-${z.id}">${cover(p.id, p.n, p.one, [["#guide", "Guide"]], null)}<div class="w">${glance(p, g)}</div>
 <nav class="tabs" aria-label="This guide"><div class="w"><div class="tb">${tab.map(([i, t]) => `<a href="#${i}" data-to>${t}</a>`).join("")}</div>${x.hop(p)}</div></nav>
 <section id="p-why"><div class="w"><h2 class="sr">Story</h2>${p.check ? `<p class="warn" style="margin-bottom:24px">Check conditions before you go: ${p.c == "Ecuador" ? "roads and weather change daily this season." : "ask your hotel or operator about safety and roads."}</p>` : ""}<div class="story">${story}</div>${gallery(p)}</div></section>
-${g ? `<section id="p-do" class="sights scrolly" data-pp="${p.id}"><div class="w"><div class="sgs"><h2>What to do</h2>${g.sights.map((s, i) => sight(p, g, s, i)).join("")}</div><div class="dmap"><div class="smap"></div></div></div></section>` : `<section id="p-do"><div class="w"><h2>What to do</h2><ul class="ok" style="margin-top:16px">${p.todo.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div></section>`}
+${g ? `<section id="p-do" class="sights scrolly"><div class="w"><div class="sgs"><h2>What to do</h2>${g.sights.map((s, i) => sight(p, g, s, i)).join("")}</div></div></section>` : `<section id="p-do"><div class="w"><h2>What to do</h2><ul class="ok" style="margin-top:16px">${p.todo.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div></section>`}
 ${g?.walks.length ? `<section class="tint" id="p-walk"><div class="w"><h2>${g.walks.length > 1 ? "Walks" : "The walk"}</h2>${g.walks.map(w => walk(g, w)).join("")}</div></section>` : ""}
 ${g ? `<section id="p-days"><div class="w"><h2>${Plan.days.some(d => d.p == p.id) ? "Your days here" : "A day here"}</h2><p class="sub">The line is your altitude, the dark ends are night, and each bar is how long something takes. ${a("#planner", "Change the plan")}</p><div class="dcs">${days(p, g).join("")}</div></div></section>` : ""}
 ${E.length || g ? `<section class="tint" id="p-eat"><div class="w"><h2>What to eat, and where</h2>${g ? `<div class="dishes">${g.eat.map(e => `<div><h3>${esc(e.n)}</h3><p>${esc(e.t)}</p></div>`).join("")}</div>` : ""}${E.length ? `<div class="fgrid">${E.slice().sort((q, r) => (r[6].rare || 0) - (q[6].rare || 0)).map(eatCard).join("")}</div>` : ""}</div></section>` : ""}
@@ -85,19 +85,72 @@ ${D.length ? `<section><div class="w"><h2>Book something here</h2><div class="gr
     }
     if (requested.length) Photos.more(root.querySelector(".dy") ? "trip" : "related-" + requested[0].id.split("/")[0], requested);
   }
-  let live = null, onScroll = null;
-  function stop() { live?.stop(); live = null; if (onScroll) removeEventListener("scroll", onScroll); onScroll = null; }
-  function mount(root) {
-    stop(); const box = root.querySelector("[data-pp]"); if (!box) return relatedPhotos(root); const p = by[box.dataset.pp], g = G(p.id), el = box.querySelector(".smap"); photos(p); if (!el) return; const z = zoneOf(p.id).id;
-    const jump = i => { const c = $("s-" + i); c?.scrollIntoView({ block: !GMap.split.matches ? "start" : "center" }); };
-    const L = known(p, g), med = v => v.slice().sort((q, r) => q - r)[v.length >> 1], la = med(L.map(s => s.ll[0])), lo = med(L.map(s => s.ll[1])), far = L.map(s => Math.hypot(s.ll[0] - la, s.ll[1] - lo)), mid = far.slice().sort((q, r) => q - r)[Math.max(1, Math.ceil(L.length * .7) - 1)] || 0;
-    const m = live = GMap.make(el, { page: true, street: 1, gq: full(p), wheel: 1, locate: T.locate, onPick: r => jump(+r.k) }), rows = g.sights.map((s, i) => { const c = L.find(l => l.i == i)?.ll; return { k: "" + i, t: s.n, s: s.n.replace(/ \(.*\)|[:,].*/g, "").replace(/^(.{14,28}) .*$/, "$1").replace(/( (de|del|la|las|los|el|to|and|y|of|the|San|Santo|Santa))+$/, ""), sub: s.open, q: s.q, lat: c?.[0], lon: c?.[1], z, ic: s.kind || "view" }; });
-    // the first view shows the sights that lie together; the ones far away come when you read about them
-    if (!L.length) rows.push({ k: "p", t: p.n, s: Profile.short(p.n), lat: p.lat, lon: p.lon, z, ic: "pin", q: full(p) });
-    m.set(rows, { pad: !GMap.split.matches ? { top: 24, left: 36, bottom: 44, right: 72 } : 56, core: L.length ? L.filter((s, i) => far[i] <= Math.max(mid * 2.6, .004)).map(s => ({ lat: s.ll[0], lon: s.ll[1] })) : null }); if (T.here) m.me(T.here);
-    const cards = [...root.querySelectorAll(".sg")]; let tick = 0, was = -1;
-    const read = () => { tick = 0; const line = !GMap.split.matches ? innerHeight * .42 : innerHeight * .45; let i = -1; cards.forEach((c, n) => { const r = c.getBoundingClientRect(); if (r.top < line && r.bottom > 80) i = n; }); if (i != was) { was = i; cards.forEach((c, n) => c.classList.toggle("on", n == i)); live?.select(i < 0 ? "" : "" + i); } };
-    onScroll = () => { tick ||= requestAnimationFrame(read); }; addEventListener("scroll", onScroll, { passive: true }); read();
+  let onScroll, tick;
+  function stop() {
+    if (onScroll) removeEventListener("scroll", onScroll);
+    cancelAnimationFrame(tick);
+    onScroll = tick = null;
+  }
+
+  function mount(root, map, p, detail) {
+    stop();
+    if (!p || !map) return relatedPhotos(root);
+    const { rowOf, localPins } = x.explorer;
+    const place = rowOf.Place(p), g = G(p.id);
+    const L = g ? known(p, g) : [];
+    const rows = L.map(s => {
+      const pin = rowOf.Sight({ s, i: s.i, id: p.id });
+      pin.s = s.n.replace(/ \(.*\)|[:,].*/g, "").replace(/^(.{14,28}) .*$/, "$1").replace(/( (de|del|la|las|los|el|to|and|y|of|the|San|Santo|Santa))+$/, "");
+      if (!detail) pin.article = s.i;
+      return pin;
+    });
+    let focus;
+    if (detail) {
+      relatedPhotos(root);
+      if (detail.s) focus = rows.find(r => r.k === p.id + "/" + detail.i);
+      else {
+        const id = detail.id || detail[0];
+        focus = rows.find(r => g.sights[+r.k.split("/")[1]]?.m === id);
+        if (!focus && SPOT[id]) {
+          focus = detail.id ? rowOf.Museum(detail) : rowOf.Do(detail);
+          rows.unshift(focus);
+        }
+      }
+    } else if (g) photos(p);
+
+    // Keep outlying excursions out of the initial city extent.
+    const median = list => list.sort((a, b) => a - b)[list.length >> 1];
+    const lat = median(L.map(s => s.ll[0])), lon = median(L.map(s => s.ll[1]));
+    const far = L.map(s => Math.hypot(s.ll[0] - lat, s.ll[1] - lon));
+    const radius = far.slice().sort((a, b) => a - b)[Math.ceil(L.length * .7) - 1] || 0;
+    const core = rows.filter((_, i) => far[i] <= Math.max(radius * 2.6, .004));
+    if (!rows.length) rows.push(place);
+    const details = localPins([place]).filter(pin => !rows.some(r => r.k === pin.k ||
+      (r.lat === pin.lat && r.lon === pin.lon)));
+    const pad = {
+      get top() { return !GMap.split.matches && innerHeight > 500 ? 94 : 44; },
+      left: 36, right: 76, bottom: 42
+    };
+    map.set(rows, { sel: focus?.k, pad, core: focus ? [focus] : core.length ? core : [place], details });
+    if (detail || !g) return;
+
+    const cards = [...root.querySelectorAll(".sg")];
+    let was = -1;
+    const read = () => {
+      tick = 0;
+      const line = innerHeight * .45;
+      const i = cards.findIndex(c => {
+        const rect = c.getBoundingClientRect();
+        return rect.top <= line && rect.bottom > line;
+      });
+      if (i === was) return;
+      was = i;
+      cards.forEach((c, n) => c.classList.toggle("on", n === i));
+      map.select(i < 0 ? "" : p.id + "/" + i);
+    };
+    onScroll = () => { tick ||= requestAnimationFrame(read); };
+    addEventListener("scroll", onScroll, { passive: true });
+    read();
   }
   return { html, mount, stop, plan, own, photos, fillGallery, has: id => !!G(id) };
 };

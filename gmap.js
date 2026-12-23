@@ -58,14 +58,18 @@ const GMap = (() => {
     locationPin.title = "You are here";
     box.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; e.stopPropagation(); const g = groups[+b.dataset.g]; if (!g) return;
       const la = g.map(p => p.r.lat), lo = g.map(p => p.r.lon), span = Math.max(Math.max(...la) - Math.min(...la), Math.max(...lo) - Math.min(...lo));
+      if (g[0].r.scene) return m.audio.jump(g[0].r);
+      if (m.opt.pickDirect) return m.pick(g[0].r);
       if (g.length > 1 && span > .0003 && m.eng.closer(g.map(p => [p.r.lat, p.r.lon]))) return; if (g.length > 1 && m.opt.onGroup?.(g.map(p => p.r))) return;
       const i = g.findIndex(p => p.r.k == m.sel); m.pick(g[(i + 1) % g.length].r); });
     const layout = (proj, originX, zoom, originY) => {
+      const selected = m.audio?.sel ?? m.sel;
       const edge = m.opt.compactLabels && m.el.clientWidth;
       // Local recommendations never affect the overview's numbering or fit.
       // Keep a margin around the viewport for smooth dragging between redraws.
-      const P = m.rows.map((r, i) => ({ r, n: i + 1 })).filter(p => p.r.lat != null && !(zoom >= localZoom && p.r.cityOnly));
-      if (zoom >= localZoom && m.details.length && !m.cat) {
+      const P = m.audio?.detail ? [] : m.rows.map((r, i) => ({ r, n: (r.article ?? i) + 1 })).filter(p => p.r.lat != null && !(zoom >= localZoom && p.r.cityOnly));
+      if (m.audio) for (const r of m.audio.rows) P.push({ r, n: r.num });
+      if (!m.audio?.detail && zoom >= localZoom && m.details.length && !m.cat) {
         const bounds = m.box();
         if (bounds) {
           const [s, w, n, e] = bounds, dy = n - s, dx = e - w;
@@ -77,24 +81,27 @@ const GMap = (() => {
       for (const p of P) [p.x, p.y] = proj(p.r.lat, p.r.lon);
       points = P;
       if (highlighted) highlight(highlighted, true, originX, originY);
-      const fits = p => !m.cat || !!p.r.cats?.includes(m.cat); P.sort((a, b) => (b.r.k == m.sel) - (a.r.k == m.sel) || fits(b) - fits(a)); groups = [];
+      const fits = p => p.r.scene || !m.cat || !!p.r.cats?.includes(m.cat); P.sort((a, b) => (b.r.k == selected) - (a.r.k == selected) || Number(!!b.r.scene) - Number(!!a.r.scene) || fits(b) - fits(a)); groups = [];
       P.forEach(p => {
         const g = groups.find(([q]) => Math.hypot(q.x - p.x, q.y - p.y) < (q.r.layer && p.r.layer ? 45 : 35));
         if (!g) groups.push([p]);
         else if (fits(p) || !fits(g[0])) g.push(p);
       });
-      const layers = groups.map(g => m.details.length && g.length > 1 && g[0].r.k !== m.sel
+      const layers = groups.map(g => !g[0].r.scene && m.details.length && g.length > 1 && g[0].r.k !== selected
         ? ["do", "eat", "stay"].filter(key => g.some(p => p.r.layer === key)) : []);
       const taken = groups.map(([p], i) => layers[i].length > 1
         ? [p.x - 24, p.y - 26, p.x + 30, p.y + 21] : [p.x - 17, p.y - 20, p.x + 20, p.y + 17]);
-      const names = groups.map((g, i) => { const p = g[0], on = p.r.k == m.sel;
+      const names = groups.map((g, i) => { const p = g[0], on = p.r.k == selected;
         if (p.r.layer && g.length > 1 && !on) return null;
-        const t = m.opt.quiet || (p.r.from || !fits(p)) && !on ? "" : on || g.length == 1 ? (p.r.s || p.r.t.replace(/ \(.*\)/, "")) : p.r.g ? p.r.g : `${(p.r.s || p.r.t.replace(/ \(.*\)/, ""))} +${g.length - 1}`; if (!t) return null;
+        const t = (p.r.scene && !on) || m.opt.quiet || (p.r.from || !fits(p)) && !on ? "" : on || g.length == 1 ? (p.r.s || p.r.t.replace(/ \(.*\)/, "")) : p.r.g ? p.r.g : `${(p.r.s || p.r.t.replace(/ \(.*\)/, ""))} +${g.length - 1}`; if (!t) return null;
         const w = width(t, "700 14px") + 6, main = m.cat && fits(p) ? m.cat : p.r.ic, more = edge || m.numbered || on || m.cat ? [] : [...new Set(g.flatMap(q => q.r.cats || []))].filter(c => c != main);
         if (more.length) for (const s of [1, -1]) { const v = Math.max(w, more.length * 18), b = s > 0 ? [p.x + 21, p.y - 14, p.x + 22 + v, p.y + 23] : [p.x - 21 - v, p.y - 14, p.x - 19, p.y + 23]; if (!taken.some((o, j) => j != i && hit(b, o))) { taken.push(b); return [t, s, more]; } }
         // Keep labels inside the narrow Guide map, even at the edge of a cluster.
         const x = p.x + originX;
         if (edge && (x < 0 || x > edge)) return null;
+        // An audio label may wrap on the narrow map beside an article.
+        // Prefer the side with more space if neither side fits a full line.
+        if (edge && on && p.r.scene) return [t, x > edge / 2 ? -1 : 1];
         const sides = edge && x + w + 30 > edge ? [-1, 1] : [1, -1];
         for (const s of sides) {
           if (edge && !on && (s < 0 ? x : edge - x) < w + 26) continue;
@@ -110,7 +117,7 @@ const GMap = (() => {
       // of group, category or label needs new markup, even during a long zoom.
       const had = box.contains(document.activeElement), next = new Map();
       groups.forEach((g, i) => {
-        const p = g[0], row = p.r, on = row.k == m.sel, many = g.length > 1 && !on, l = names[i];
+        const p = g[0], row = p.r, on = row.k == selected, many = g.length > 1 && !on, l = names[i];
         let pin = visible.get(row);
         if (!pin) {
           const button = document.createElement("button");
@@ -126,10 +133,10 @@ const GMap = (() => {
         if (b.dataset.g != i) b.dataset.g = i;
         const mixed = layers[i].length > 1;
         const local = mixed ? "mix" : row.layer;
-        const cls = `pn z-${row.z || "none"}${local ? " local local-" + local : ""}${on ? " on" : many ? " many" : ""}${fits(p) || on ? "" : " dim"}${l?.[1] === 0 ? " above" : l && l[1] < 0 ? " lf" : ""}${l?.[2] ? " wk2" : ""}`;
+        const cls = `pn${row.scene ? " audio-pin" : ""} z-${row.z || "none"}${local ? " local local-" + local : ""}${on ? " on" : many ? " many" : ""}${fits(p) || on ? "" : " dim"}${l?.[1] === 0 ? " above" : l && l[1] < 0 ? " lf" : ""}${l?.[2] ? " wk2" : ""}`;
         if (b.className !== cls) b.className = cls;
-        const num = local ? (many ? g.length : 0) : m.numbered ? String(p.n).padStart(2, "0") : m.opt.num ? row.num : m.opt.quiet ? 0 : many && row.g ? g.length : p.n;
-        const icon = mixed ? layers[i].join(" ") : row.layer || (m.numbered ? null : m.cat && fits(p) ? m.cat : row.ic);
+        const num = row.scene ? row.num : local ? (many ? g.length : 0) : m.numbered ? String(p.n).padStart(2, "0") : m.opt.num ? row.num : m.opt.quiet ? 0 : many && row.g ? g.length : p.n;
+        const icon = row.scene ? null : mixed ? layers[i].join(" ") : row.layer || (m.numbered ? null : m.cat && fits(p) ? m.cat : row.ic);
         if (!b.firstChild || pin.num !== num || pin.icon !== icon) {
           b.firstChild?.remove();
           b.insertAdjacentHTML("afterbegin", mixed
@@ -139,12 +146,13 @@ const GMap = (() => {
           pin.icon = icon;
         }
         const title = g.map(q => q.r.t).join(", ");
-        const label = local ? g.map(q => q.r.kind + " " + q.r.t).join(", ") : `${p.n} ${l ? l[0] : row.t}${g.length > 1 ? ", with " + g.slice(1).map(q => q.r.t).join(", ") : ""}`;
+        const label = row.scene ? "Audio scene " + row.num + " · " + row.t : m.opt.pickDirect ? (row.num + " " + row.t) : local ? g.map(q => q.r.kind + " " + q.r.t).join(", ") : `${p.n} ${l ? l[0] : row.t}${g.length > 1 ? ", with " + g.slice(1).map(q => q.r.t).join(", ") : ""}`;
         if (b.title !== title) b.title = title;
         if (pin.label !== label) {
           b.setAttribute("aria-label", label);
           pin.label = label;
         }
+        if (edge && on && row.scene) b.style.setProperty("--label-room", Math.floor(edge / 2 - 36) + "px");
         const caption = l ? `<span>${esc(l[0])}${l[2] ? `<small>${l[2].map(c => ico(c)).join("")}</small>` : ""}</span>` : "";
         if (pin.caption !== caption) {
           b.firstChild.nextSibling?.remove();
@@ -280,8 +288,18 @@ const GMap = (() => {
     }
     return cache[i] = { stops: [...new Set(stops)], line: [...used] };
   }
+  function featureLine(path, axis) {
+    const points = path.map(([lat, lon]) => [X(lon), Y(lat)]);
+    const kind = axis ? "axis" : "street";
+    return [[kind + "-halo", null, null, points], [kind, null, null, points]];
+  }
   // Dash length and spacing are in screen pixels at every zoom level.
   function routeInk(kind, count) {
+    if (kind === "street" || kind === "axis" || kind === "street-halo" || kind === "axis-halo") {
+      const halo = kind.endsWith("-halo");
+      return { color: halo ? "#fffdf3" : "#096665", width: halo ? 8 : 4, opacity: halo ? .85 : 1,
+        dash: kind.startsWith("axis") ? [7, 13] : null };
+    }
     const road = kind === "r";
     return { color: "#0d5556", width: road ? 2.4 : 1.8, opacity: count > 6 ? (road ? .72 : .5) : .93,
       dash: road ? null : kind === "f" ? [5, 12] : [.5, 5] };
@@ -534,7 +552,7 @@ const GMap = (() => {
       else soonDraw();
     };
     const shift = (dx, dy) => { const v = hold({ s, tx: tx + dx, ty: ty + dy }); tx = v.tx; ty = v.ty; if (P.hasPreview() || m.details.length && tileZoom(s) >= localZoom) pinsAt(); place(); if (r && Math.max(Math.abs(tx - r.tx), Math.abs(ty - r.ty)) > r.m * .85) draw(); };
-    const view = (pts, pad = 40, far, deep = m.opt.street) => { const p = typeof pad == "number" ? { top: pad, right: pad, bottom: pad, left: pad } : pad, [W, H] = size(), xs = pts.map(q => X(q[1])), ys = pts.map(q => Y(q[0])), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), w = Math.max(60, W - p.left - p.right), h = Math.max(60, H - p.top - p.bottom);
+    const view = (pts, pad = 40, far, deep = m.opt.street || !!m.audio) => { const p = typeof pad == "number" ? { top: pad, right: pad, bottom: pad, left: pad } : pad, [W, H] = size(), xs = pts.map(q => X(q[1])), ys = pts.map(q => Y(q[0])), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), w = Math.max(60, W - p.left - p.right), h = Math.max(60, H - p.top - p.bottom);
       const n = deep && !streets(99) && pts.length < 2 ? 8 : deep ? Math.min(700, w / Math.max(x1 - x0, .08), h / Math.max(y1 - y0, .08)) : x1 - x0 < 1 && y1 - y0 < 1 ? (far ? 3 : 4.5) : Math.min(far ? 3.2 : 9, Math.min(w / Math.max(x1 - x0, 1), h / Math.max(y1 - y0, 1)));
       // On a tall Guide map the terrain can run out before all outlying islands fit.
       // Keep the main cluster in view when the minimum zoom forces a crop.
@@ -580,7 +598,7 @@ const GMap = (() => {
   // opt: page (map sits in a scrolling page), onPick(row), onClick(lat, lon)
   function make(el, opt = {}) {
     const m = { el, opt, rows: [], details: [], sel: "", cat: "", route: [], here: null, eng: null, pad: 46, seen: "",
-      pick: r => m.full ? m.tellOf(r) : opt.onPick?.(r),
+      pick: r => m.full && !opt.pickDirect ? m.tellOf(r) : opt.onPick?.(r),
       // the map alone on the whole screen, with a line about the pin you tap
       big() { if (m.dlg) return m.dlg.close(); const d = m.dlg = document.createElement("dialog"), hold = document.createComment(""); d.className = "fullmap"; d.setAttribute("aria-label", "Map"); d.innerHTML = `<button type="button" class="btn" data-shutmap>${ico("back")}Back to the page</button><div class="fmi" aria-live="polite" hidden></div>`;
         el.before(hold); d.prepend(el); document.body.append(d); m.full = 1; m.eng?.touch?.("none"); d.showModal();
@@ -588,15 +606,26 @@ const GMap = (() => {
         d.onclose = () => { if (m.dlg != d) return; m.dlg = null; m.full = 0; hold.isConnected ? hold.replaceWith(el) : el.remove(); m.eng?.touch?.("pan-y"); d.remove(); }; },
       tellOf(r) { m.select(r.k); const b = m.dlg.querySelector(".fmi"); b.hidden = false; b.innerHTML = `<b>${esc(r.t)}</b>${r.sub ? `<p>${esc(r.sub)}</p>` : ""}<div class="row">${opt.onPick ? `<button type="button" class="btn" data-read="${esc(r.k)}">Read more</button>` : ""}${r.q ? `<a class="btn b" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=${enc(r.q)}">Directions</a>` : ""}</div>`; },
       box: () => m.eng?.box?.(),
-      set(rows, o = {}) { m.rows = rows; m.details = o.details || []; m.sel = o.sel || ""; m.route = o.line || []; m.pad = o.pad || m.pad; m.core = o.core; if (!m.eng) return; m.eng.line(m.route); m.eng.layout(); if (o.fit !== false) m.fit(); },
-      highlight(k) { m.eng?.highlight(k); },
+      set(rows, o = {}) { m.rows = rows; m.details = o.details || []; m.sel = o.sel || ""; m.route = o.line || []; m.pad = o.pad || m.pad; m.core = o.core; if (!m.eng) return; m.eng.line(m.audio?.line ?? m.route); m.eng.layout(); if (o.fit !== false) m.fit(); },
+      highlight(k) { if (!m.audio) m.eng?.highlight(k); },
       lookup(k) { return m.rows.find(r => r.k === k) || m.details.find(r => r.k === k); },
-      select(k) { m.sel = k; const r = m.lookup(k); if (!m.eng) return; m.eng.layout(); if (r && r.lat != null) m.eng.pan(r.lat, r.lon); },
-      line(p) { if (p === m.route) return; m.route = p; m.eng?.line(p); },
-      fit(now) { const p = (m.core || m.rows).filter(r => r.lat != null).map(r => [r.lat, r.lon]); if (p.length && m.eng && el.clientWidth) m.eng.fit(p, m.pad, now); },
+      select(k) { m.sel = k; if (m.audio) return; const r = m.lookup(k); if (!m.eng) return; m.eng.layout(); if (r && r.lat != null) m.eng.pan(r.lat, r.lon); },
+      line(p) { if (p === m.route) return; m.route = p; if (!m.audio) m.eng?.line(p); },
+      // Audio pins sit above the current results. Preserve the article or
+      // filter selection and its normal extent for when the player closes.
+      scenes(layer) {
+        if (!m.audio && !layer) return;
+        if (layer) m.eng?.highlight("");
+        m.audio = layer;
+        m.eng?.line(layer?.line ?? m.route);
+        if (!m.eng || !el.isConnected) return;
+        m.eng.layout();
+        m.fit();
+      },
+      fit(now) { const p = (m.audio?.core || m.core || m.rows).filter(r => r.lat != null).map(r => [r.lat, r.lon]); if (p.length && m.eng && el.clientWidth) m.eng.fit(p, m.pad, now); },
       focus(pts) { if (m.eng) { m.eng.layout(); m.eng.fit(pts, m.pad, false, 1); } },
       me(p, go) { m.here = p; if (!m.eng) return; m.eng.layout(); if (go) m.eng.fit([p], m.pad); },
-      start(e) { m.eng = e; e.line(m.route); m.fit(1); opt.onEngine?.(!!e.google); },
+      start(e) { m.eng = e; e.line(m.audio?.line ?? m.route); m.fit(1); opt.onEngine?.(!!e.google); },
       draw() { if (m.eng && !m.eng.google) return; m.eng?.stop(); el.replaceChildren(); m.start(Drawn(m)); },
       stop() { m.dlg?.close(); ro.disconnect(); live.delete(m); m.eng?.stop(); m.eng = null; m.dead = true; } };
     let size = ""; const ro = new ResizeObserver(() => { const n = el.clientWidth + "x" + el.clientHeight; if (n != size && el.clientWidth) { size = n; m.fit(1); } }); ro.observe(el); live.add(m);
@@ -607,5 +636,5 @@ const GMap = (() => {
   // Google's ready-made frame, found by name, so it shows the exact spot. Free of charge.
   const embed = (mode, p, title) => failed ? "" : `<iframe class="gf" title="${esc(title || "Google map")}" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps/embed/v1/${mode}?key=${KEY}&amp;${Object.entries(p).filter(e => e[1]).map(([k, v]) => k + "=" + enc(v)).join("&amp;")}"></iframe>`;
   const still = (lat, lon, name) => `<div class="still" role="group" aria-label="Where ${esc(name)} is" data-at="${lat},${lon}" data-zoom="2.6" data-name="${esc(name)}"></div>`;
-  return { make, embed, still, stills, route, dayRoute, split, reset: () => { delete legs.all; delete journeys.all; }, get google() { return !failed; } };
+  return { make, embed, still, stills, route, dayRoute, featureLine, split, reset: () => { delete legs.all; delete journeys.all; }, get google() { return !failed; } };
 })();
