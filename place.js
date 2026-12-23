@@ -7,7 +7,6 @@ const PlacePage = x => {
   const I = { clock: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.500v5l3.200 2"/>'), fee: svg('<path d="M4 8h16v3a2 2 0 0 0 0 4v2H4v-2a2 2 0 0 0 0-4Z"/><path d="M14 8.500v8" stroke-dasharray="1.500 2"/>'), time: svg('<path d="M7 4h10M7 20h10M8 4c0 5 8 6 8 16M16 4c0 5-8 6-8 16"/>'), eye: svg('<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="2.800"/>'), shield: svg('<path d="M12 3.500 19 6v5.500c0 4.500-3 7.500-7 9-4-1.500-7-4.500-7-9V6Z"/>'), go: svg('<path d="M5 19 19 5M9 5h10v10"/>'), bag: svg('<path d="M5 8.500h14V20H5ZM9 8.500V6a3 3 0 0 1 6 0v2.500"/>') };
   const drop = on => `<svg class="dr${on ? " on" : ""}" viewBox="0 0 20 26" aria-hidden="true"><path d="M10 2c4 6 7.500 9.500 7.500 14.200A7.500 7.500 0 0 1 10 24a7.500 7.500 0 0 1-7.500-7.800C2.500 11.500 6 8 10 2Z"/></svg>`;
   const dates = id => { const o = new Set; DAY.all.forEach((d, i) => { if (!ROUTES.all.days[i][2].includes(id) && d[2] != id) return; for (let z = day(d[0]); z <= day(d[1] || d[0]); z.setDate(z.getDate() + 1)) o.add(Math.round((z - day("2027-01-01")) / 864e5)); }); return o; };
-  const RAIN = ["", "Mostly dry", "Some showers", "Often wet"];
 
   /* four small drawings under the title */
   const glance = (p, g) => { const m = ALT[p.id], D = dates(p.id), top = 5000, Y = v => 92 - v / top * 84, c = g?.climate;
@@ -58,7 +57,7 @@ const PlacePage = x => {
     const g = G(p.id), z = zoneOf(p.id), E = EAT.filter(e => e[1] == p.id), S = STAY.filter(e => e[1] == p.id), GD = GUIDES.filter(e => e[1] == p.id), D = DO.filter(d => d[2] == p.id), M = MUSEUMS.filter(m => m.p == p.id && !g?.sights.some(s => s.m == m.id));
     const tab = [["p-why", "Story"], ["p-do", "What to do"], g?.walks.length && ["p-walk", "Walks"], g && ["p-days", Plan.days.some(d => d.p == p.id) ? "Your days" : "A day here"], (E.length || g) && ["p-eat", "Eat"], (S.length || nights(p) || p.stay) && ["p-stay", "Sleep"], ["p-tips", "Practical"]].filter(Boolean);
     const story = (g ? g.story : p.guide).map((t, i) => `<p${i ? "" : ' class="big-s"'}>${esc(t)}</p>`).join("");
-    return `<div class="pp z-${z.id}">${cover(p.id, p.n, p.one, [["#places", "Places"]], null)}<div class="w">${glance(p, g)}</div>
+    return `<div class="pp z-${z.id}">${cover(p.id, p.n, p.one, [["#guide", "Guide"]], null)}<div class="w">${glance(p, g)}</div>
 <nav class="tabs" aria-label="This guide"><div class="w"><div class="tb">${tab.map(([i, t]) => `<a href="#${i}" data-to>${t}</a>`).join("")}</div>${x.hop(p)}</div></nav>
 <section id="p-why"><div class="w"><h2 class="sr">Story</h2>${p.check ? `<p class="warn" style="margin-bottom:24px">Check conditions before you go: ${p.c == "Ecuador" ? "roads and weather change daily this season." : "ask your hotel or operator about safety and roads."}</p>` : ""}<div class="story">${story}</div>${gallery(p)}</div></section>
 ${g ? `<section id="p-do" class="sights scrolly" data-pp="${p.id}"><div class="w"><div class="sgs"><h2>What to do</h2>${g.sights.map((s, i) => sight(p, g, s, i)).join("")}</div><div class="dmap"><div class="smap"></div></div></div></section>` : `<section id="p-do"><div class="w"><h2>What to do</h2><ul class="ok" style="margin-top:16px">${p.todo.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div></section>`}
@@ -90,14 +89,14 @@ ${D.length ? `<section><div class="w"><h2>Book something here</h2><div class="gr
   function stop() { live?.stop(); live = null; if (onScroll) removeEventListener("scroll", onScroll); onScroll = null; }
   function mount(root) {
     stop(); const box = root.querySelector("[data-pp]"); if (!box) return relatedPhotos(root); const p = by[box.dataset.pp], g = G(p.id), el = box.querySelector(".smap"); photos(p); if (!el) return; const z = zoneOf(p.id).id;
-    const jump = i => { const c = $("s-" + i); c?.scrollIntoView({ block: matchMedia("(max-width:1000px)").matches ? "start" : "center" }); };
+    const jump = i => { const c = $("s-" + i); c?.scrollIntoView({ block: !GMap.split.matches ? "start" : "center" }); };
     const L = known(p, g), med = v => v.slice().sort((q, r) => q - r)[v.length >> 1], la = med(L.map(s => s.ll[0])), lo = med(L.map(s => s.ll[1])), far = L.map(s => Math.hypot(s.ll[0] - la, s.ll[1] - lo)), mid = far.slice().sort((q, r) => q - r)[Math.max(1, Math.ceil(L.length * .7) - 1)] || 0;
     const m = live = GMap.make(el, { page: true, street: 1, gq: full(p), wheel: 1, locate: T.locate, onPick: r => jump(+r.k) }), rows = g.sights.map((s, i) => { const c = L.find(l => l.i == i)?.ll; return { k: "" + i, t: s.n, s: s.n.replace(/ \(.*\)|[:,].*/g, "").replace(/^(.{14,28}) .*$/, "$1").replace(/( (de|del|la|las|los|el|to|and|y|of|the|San|Santo|Santa))+$/, ""), sub: s.open, q: s.q, lat: c?.[0], lon: c?.[1], z, ic: s.kind || "view" }; });
     // the first view shows the sights that lie together; the ones far away come when you read about them
     if (!L.length) rows.push({ k: "p", t: p.n, s: Profile.short(p.n), lat: p.lat, lon: p.lon, z, ic: "pin", q: full(p) });
-    m.set(rows, { pad: 56, core: L.length ? L.filter((s, i) => far[i] <= Math.max(mid * 2.6, .004)).map(s => ({ lat: s.ll[0], lon: s.ll[1] })) : null }); if (T.here) m.me(T.here);
+    m.set(rows, { pad: !GMap.split.matches ? { top: 24, left: 36, bottom: 44, right: 72 } : 56, core: L.length ? L.filter((s, i) => far[i] <= Math.max(mid * 2.6, .004)).map(s => ({ lat: s.ll[0], lon: s.ll[1] })) : null }); if (T.here) m.me(T.here);
     const cards = [...root.querySelectorAll(".sg")]; let tick = 0, was = -1;
-    const read = () => { tick = 0; const line = matchMedia("(max-width:1000px)").matches ? innerHeight * .55 : innerHeight * .45; let i = -1; cards.forEach((c, n) => { const r = c.getBoundingClientRect(); if (r.top < line && r.bottom > 80) i = n; }); if (i != was) { was = i; cards.forEach((c, n) => c.classList.toggle("on", n == i)); live?.select(i < 0 ? "" : "" + i); } };
+    const read = () => { tick = 0; const line = !GMap.split.matches ? innerHeight * .42 : innerHeight * .45; let i = -1; cards.forEach((c, n) => { const r = c.getBoundingClientRect(); if (r.top < line && r.bottom > 80) i = n; }); if (i != was) { was = i; cards.forEach((c, n) => c.classList.toggle("on", n == i)); live?.select(i < 0 ? "" : "" + i); } };
     onScroll = () => { tick ||= requestAnimationFrame(read); }; addEventListener("scroll", onScroll, { passive: true }); read();
   }
   return { html, mount, stop, plan, own, photos, fillGallery, has: id => !!G(id) };

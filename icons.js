@@ -1,5 +1,12 @@
 // One icon set, drawn on a 24-point grid with the same line. ico("hike") gives the drawing.
 const ICONS = {
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l4 2.5"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M11 11h1v5m-1 0h2M12 7.5v.1"/>',
+  calendarPlus: '<path d="M20 11V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6M7 2v4m9-4v4M3 9h17m-3 5v8m-4-4h8"/>',
+  outbound: '<path d="M6 18 18 6M7 6h11v11"/>',
+  source: '<path d="M5 3h9l5 5v13H5zM14 3v5h5M9 12h6m-6 4h4"/>',
+  layers: '<path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/>',
+  edit: '<path d="m4 16 12-12 4 4-12 12-5 1zM14 6l4 4"/>',
   trip: '<circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8.5"/>',
   hike: '<path d="m2 20 9-16 5 9 2-3 4 10H2Zm5-9 3 1 2-2 3 2m-3 8 4-7"/>',
   arch: '<path d="M3 21V10a9 9 0 0 1 18 0v11M1.5 21h21M8 21V11a4 4 0 0 1 8 0v10M3 12h5m8 0h5M12 2v5"/>',

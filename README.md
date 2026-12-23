@@ -1,12 +1,14 @@
 # Colombia and Ecuador guide
 
-A static travel site: trips, things to do, places, museums, food, hotels and planning tools. No build step.
+A static travel site: trips, things to do, places, museums, food, hotels and planning tools. For local use, copy `config.example.js` to `config.js` once. The guide runs without a build step or API keys.
+
+The site opens on Overview. The trip route and elevation profile are at `#home`. Trip includes the itinerary, Today and the Edit trip button. Guide brings places, activities, restaurants and accommodation together. The map follows Guide filters. In Places the elevation profile uses the current result order, including destinations outside the trip. The route map uses trip dates. Expand it in place or open `#guide/map` directly. The old `#places` link opens Guide. Sort by trip order, country and name, or altitude. Its category links keep the selected destination, for example `#guide/quito` and `#eat/quito`.
 
 ## Put it online
 
-1. Create a repository and add these files at its root.
-2. Settings > Pages > Deploy from a branch > `main` / root.
-3. The address appears on that page after a minute or two.
+1. Under Settings → Pages, select GitHub Actions as the publishing source.
+2. For high-resolution satellite imagery, set the repository Actions secret `MAPBOX_PUBLIC_TOKEN` to a Mapbox **public** token. Only browser-safe values belong here. The deployed page serves this token to visitors.
+3. Push to `main` or run **Publish guide** manually. The workflow adds `config.js` to the Pages artifact. Your local `config.js` is ignored by Git.
 
 The site is public, and the itineraries show exact travel dates. `noindex` asks search engines to skip it, but anyone with the link can read it.
 
@@ -14,7 +16,9 @@ The site is public, and the itineraries show exact travel dates. `noindex` asks 
 
 For a smaller booklet, choose **Pictures → Smaller PDF**, then **Print → Save as PDF**. This option resizes photos to their visible area at up to 120 ppi and raster map backgrounds to 144 ppi in the browser. The Ink atlas, text and links stay sharp. Keep **Real photos** for the highest print quality. The original files and offline photo cache are unchanged.
 
-The booklet uses local JPEG copies of Wikimedia Commons photos for destinations and sights. Each destination has two cover images. Each sight has its own photo keyed by destination and original sight index in `photos/catalog.js`. Include the photographer, licence, source page, pixel width, optional caption and licence URL for each image. For panoramas wider than 2.1 to 1, append the pixel height so print layouts reserve the original proportions. Featured panoramic sights span both columns. Caption a related subject or nearby view when the photo does not show the exact site. The booklet links back to the originals in Photos. Use Today → Offline to save the photos before losing connectivity. Run `node scripts/check-photos.mjs` after updating sights to check for missing files, duplicate images and incomplete credits.
+The website and booklet share the illustrated atlas style, Archivo headings, Source Serif 4 reading text and four altitude colours. The website opens each destination with the same local photo as the booklet and adds online gallery photos when available.
+
+The booklet uses local JPEG copies of Wikimedia Commons photos for destinations and sights. Each destination has two cover images. Each sight has its own photo keyed by destination and original sight index in `photos/catalog.js`. Include the photographer, licence, source page, pixel width, optional caption and licence URL for each image. For panoramas wider than 2.1 to 1, append the pixel height so print layouts reserve the original proportions. Featured panoramic sights span both columns. Caption a related subject or nearby view when the photo does not show the exact site. The booklet links back to the originals in Photos. Use Trip → Today → Offline to save the photos before losing connectivity. Run `node scripts/check-photos.mjs` after updating sights to check for missing files, duplicate images and incomplete credits.
 
 Restaurant and hotel photo pairs live in `photos/venues.js`, keyed by the listing name so the same venue can appear at several stops. The booklet excludes example dishes and links each remaining picture to its source. Restaurants with only example photos keep their text and links. The website shows the source in the photo viewer. Food photo labels appear only on the website. The booklet labels nearby views. Use `venue` only when the source identifies that location and `example` otherwise. Use `hotel` for the property itself and `area` for nearby views. These third-party photos retain their original rights. Check permissions before publishing them.
 
@@ -37,6 +41,16 @@ uv run --no-project --with numpy --with scipy --with pillow --with contourpy --w
 
 [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) provide SRTM and GMTED2010 terrain data courtesy of the U.S. Geological Survey and global ETOPO1 terrain data from the U.S. National Oceanic and Atmospheric Administration. Coastlines and country boundaries come from [Natural Earth](https://www.naturalearthdata.com/).
 
+## Zooming into a place
+
+The Guide and trip maps show local recommendations from zoom 11.5. Tap a group to zoom in. Only entries with coordinates get local pins. For an exact address, use Directions. The guide stores approximate restaurant and accommodation locations from [Overture Maps Places](https://docs.overturemaps.org/guides/places/) locally. See [data credits and licenses](venue-data-licenses.txt).
+
+The Guide and Trip maps show regional [EOxCloudless](https://cloudless.eox.at/) imagery from zoom 9. When local pins appear at zoom 11.5, they switch to [Mapbox Satellite](https://docs.mapbox.com/map-styles/reference/satellite/) through maximum zoom. The layers button switches between streets and satellite and keeps your choice while zooming.
+
+For local use, set `MAPBOX_TOKEN` in `config.js` to a public token (`pk.`) with style read access. It is visible to visitors. Use a dedicated token with [URL restrictions](https://docs.mapbox.com/accounts/guides/tokens/) for the deployed site. The [Static Tiles API](https://docs.mapbox.com/api/maps/static-tiles/) counts tile requests toward your Mapbox account usage. The site requests 512 px tiles and uses @2x on high-density screens. The Mapbox logo comes from the [attribution guide](https://docs.mapbox.com/help/dive-deeper/attribution/).
+
+An empty token or a failed Mapbox tile falls back to EOxCloudless. Imagery by [EOX](https://maps.eox.at/) contains modified Copernicus Sentinel data 2025, licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) for noncommercial use. Setting a custom `MAP_TILES` skips both satellite providers. The site does not save online map tiles for offline use.
+
 ## Turn on Google Maps
 
 Without a key the site uses its own terrain map, with the same pins and routes. When you zoom in, streets come from OpenStreetMap (only on the live site and with signal; their rules allow light use, with the credit shown, and no saving for offline). To use another map server, add `const MAP_TILES = "https://…/{z}/{x}/{y}.png";` to `config.js`. For the real Google map:
@@ -46,7 +60,7 @@ Without a key the site uses its own terrain map, with the same pins and routes. 
 3. In Credentials, create an API key.
 4. Edit the key. Under application restrictions choose **Websites** and add `https://durieux.me`, because the GitHub address redirects there (the address only, without the folder: browsers do not send the folder). Under API restrictions choose the two APIs above.
 5. In the quotas page of the Maps JavaScript API, lower the map loads per day, for example to 300. That stays inside the 10,000 free loads a month. A budget alert only warns you; a quota stops the use.
-6. Paste the key in `config.js`, commit and push.
+6. Set `GOOGLE_MAPS_KEY` in `config.js` for local use. The Pages workflow uses the defaults in `config.example.js` for Google Maps.
 
 The key is visible to anyone who opens the site. That is normal for Google Maps, and the reason for steps 4 and 5.
 
@@ -57,6 +71,7 @@ The key is visible to anyone who opens the site. That is normal for Google Maps,
 | `data.js` | Places, museums, tour guides and the outline of each trip |
 | `days.js` | The trip, one line per day: the starting point of the planner |
 | `food.js` | Restaurants and hotels, with their kind, price, links and a star for a detour |
+| `venue-locations.js` | Public venue coordinates keyed by destination ID and the exact name from `food.js` |
 | `trips.js` | Things to do, details of each day, checklist, packing list, phrases |
 | `guides.js` | The long guide of each place: story, sights, walks with heights, plan for each date, food, safety, sources |
 | `place.js`, `dayplan.js` | How a place page looks, and the drawing of one day |
@@ -68,13 +83,13 @@ The key is visible to anyone who opens the site. That is normal for Google Maps,
 | `icons.js`, `art.js`, `art/` | The icon set, the drawings by kind, and one drawing for each place |
 | `photos.js` | Which photo each page uses. Your own pictures go in `photos/` and `MY_PHOTOS` |
 | `alt.js` | Altitude of each place, the four climate bands and their colours, and the trip profile |
-| `config.js` | Your Google Maps key |
+| `config.example.js` | Template for local and deployed map settings |
 | `explore.js` | The front page: the questions, their answers and the places they show (`TOPICS`) |
 | `gmap.js` | Google Maps, and the terrain and street map used without it |
 | `basemap.js`, `map/` | Data of the terrain map: relief, sea, rivers, roads, towns and the route lines |
-| `travel.js` | Pin positions, self-guided walks, and the Today page |
+| `travel.js` | Pin positions, self-guided walks, and the Today view in Trip |
 | `app.js`, `style.css` | How it works and looks |
-| `sw.js` | Offline copy. Add new files to its list, and at every update raise the number in `guide-49` and in every `?v=49` of `index.html` together, so that no browser mixes old and new files |
+| `sw.js` | Offline copy. Add new files to its list, and at every update raise the number in the `guide-` cache name and every `?v=` in `index.html` together, so that no browser mixes old and new files |
 
 To try it on your computer: `python3 -m http.server`, then open http://localhost:8000.
 

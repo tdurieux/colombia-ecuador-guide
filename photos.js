@@ -201,7 +201,16 @@ const Photos = (() => {
   const list = id => id ? [...get(id), ...(found[id + "*"] || [])] : [];
   // Use curated photos for print even when the gallery has cached a different result.
   const printList = id => MY_PHOTOS[id] || GUIDE_PHOTOS[id] || list(id);
-  const get = id => MY_PHOTOS[id] || VENUE_PHOTOS[id] || sightPhotos(id) || found[id] || [];
+  // Use the same opening photo and credit as the book, even without signal.
+  // Keep the rest of the online gallery available without repeating the opener.
+  const get = id => {
+    const override = MY_PHOTOS[id] || VENUE_PHOTOS[id] || sightPhotos(id);
+    if (override) return override;
+    const remote = found[id] || [];
+    if (!id || id.includes("/") || !GUIDE_PHOTOS[id]) return remote;
+    const local = GUIDE_PHOTOS[id].filter(p => !p[4]);
+    return local.concat(remote.filter(p => !local.some(q => q[2] === p[2])));
+  };
   function choices(box) {
     const { ph, fb, list: gallery } = box.dataset;
     const primary = !gallery && get(ph).length ? get(ph) : list(ph);
