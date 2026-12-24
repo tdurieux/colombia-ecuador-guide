@@ -103,8 +103,8 @@ Keep Ecuador before the February festivals. It gives the pair 17 nights for the 
 | Sat 13 Feb | Barichara | Walk the [Camino Real to Guane](https://colombia.travel/es/barichara/visita-el-museo-arqueologico-y-paleontologico-de-guane) early, about 2–3 h. Return by local bus or taxi. |
 | Sun 14 Feb | Barichara | Free day for heat, road delays or a second village walk. |
 | Mon 15 Feb | Villa de Leyva | Daylight [one-way driver](https://bnbcolombia.com/transport/santander) via San Gil and Barbosa. Allow 5–7 h with breaks and keep the evening free. |
-| Tue 16 Feb | Villa de Leyva | Plaza Mayor and whitewashed streets before the day visitors arrive. |
-| Wed 17 Feb | Villa de Leyva | [Casa Terracota](https://casaterracota.com/tarifas/) and a pottery workshop in Ráquira. |
+| Tue 16 Feb | Villa de Leyva | [Casa Terracota](https://casaterracota.com/tarifas/) and a pottery workshop in Ráquira. |
+| Wed 17 Feb | Villa de Leyva | Plaza Mayor and whitewashed streets before the day visitors arrive. |
 | Thu 18 Feb | Villa de Leyva | Rural walk or a quiet day. Shorten this stay if roads look uncertain. |
 | Fri 19 Feb | Bogotá | Morning car or bus south, about 4–5 h with traffic. Keep the first evening at altitude quiet. |
 | Sat 20 Feb | Bogotá | A full morning at the [Gold Museum](https://www.banrepcultural.org/museo-del-oro/visita) for the pair. Check gallery access before leaving. |

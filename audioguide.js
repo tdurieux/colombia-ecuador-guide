@@ -3,18 +3,23 @@
 const AudioGuide = (() => {
   const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt() + ";");
   const synth = () => typeof speechSynthesis !== "undefined" ? speechSynthesis : null;
-  const SPEEDS = [0.75, 0.9, 1, 1.15, 1.25, 1.3, 1.5, 1.75, 2, 2.5, 3];
+  // Fastest first: on the speed drum, up is faster. Rows are 40px, 24 degrees apart.
+  const SPEEDS = [3, 2.5, 2, 1.75, 1.5, 1.3, 1.25, 1.15, 1, 0.9, 0.75, 0.5];
+  const ROW = 40, TURN = 24 * Math.PI / 180;
+  const rowOf = value => SPEEDS.reduce((best, rate, i) => Math.abs(rate - value) < Math.abs(SPEEDS[best] - value) ? i : best, 0);
   let speed = 1;
   try {
     const saved = Number(localStorage.getItem("guide.audio.speed"));
-    if (SPEEDS.includes(saved)) speed = saved;
+    if (saved) speed = SPEEDS[rowOf(saved)];
   } catch {}
-  const PLAY = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg>';
-  const PAUSE = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zm6 0h4v14h-4z" fill="currentColor" stroke="none"/></svg>';
-  const CHEVRON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  const PLAY = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" d="M8.500 6v12l9.500-6z"/></svg>';
+  const PAUSE = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" d="M7.500 6.500h1.750v11H7.500zM14.750 6.500h1.750v11h-1.750z"/></svg>';
+  const BOOK = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.500C10 5.750 7 5 3.500 5v13c3.500 0 6.500.750 8.500 2.500 2-1.750 5-2.500 8.500-2.500V5C17 5 14 5.750 12 7.500zv13"/></svg>';
+  const LIST = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 6h11m-11 6h11m-11 6h11"/><path stroke-width="2.500" d="M4.500 6h.01M4.500 12h.01M4.500 18h.01"/></svg>';
+  const CHEVRON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.500 6 6 6-6"/></svg>';
   const MIC = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4"/></svg>';
-  const PREV = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14"/><path fill="currentColor" stroke="none" d="M19 4 7 12l12 8z"/></svg>';
-  const NEXT = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14"/><path fill="currentColor" stroke="none" d="M5 4l12 8-12 8z"/></svg>';
+  const PREV = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6v12"/><path fill="currentColor" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" d="M19 6v12l-9.500-6z"/></svg>';
+  const NEXT = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6v12"/><path fill="currentColor" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" d="M5 6v12l9.500-6z"/></svg>';
 
   const WAVE = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg>';
   const previewActions = `<div class="ag-preview" hidden>
@@ -22,26 +27,74 @@ const AudioGuide = (() => {
     <button type="button" data-ag-listen>${PLAY}<span></span></button>
   </div>`;
 
-  let active = null;
+  let active = null, language = "en";
+  const languages = { en: "English", fr: "Français", it: "Italiano" };
+  const languageKey = "guide.audio.language";
+  function savedLanguage() {
+    try {
+      const saved = localStorage.getItem(languageKey);
+      return Object.hasOwn(languages, saved) ? saved : "en";
+    } catch { return language; }
+  }
+  language = savedLanguage();
+
+  // Another tab can change the default. Keep the current player on its own
+  // recording until the listener switches languages or opens another guide.
+  function syncLanguage() {
+    const saved = savedLanguage();
+    if (language === saved) return;
+    language = saved;
+    refreshDurations();
+  }
+
+  // A translation is usable only with the English script it was reviewed against.
+  function translation(key, lang = language) {
+    if (lang === "en" || typeof GUIDE_AUDIO_LANGUAGES === "undefined" || typeof GUIDE_AUDIO === "undefined") return;
+    const row = GUIDE_AUDIO_LANGUAGES[lang]?.[key];
+    return row && row.track.source === GUIDE_AUDIO[key]?.script ? row : undefined;
+  }
+  // The speed on the button rolls like an odometer. Trailing zeros fold away when the drum is closed.
+  function speedRoll(value) {
+    const text = value.toFixed(2), wheel = (n, off) => `<span class="ag-wheel${off ? " off" : ""}" style="--n:${n}"><span>${[..."0123456789"].map(d => `<i>${d}</i>`).join("")}</span></span>`;
+    return `<span class="ag-roll" aria-hidden="true">${wheel(text[0])}<span class="ag-point${text.endsWith("00") ? " off" : ""}">.</span>${wheel(text[2], text.endsWith("00"))}${wheel(text[3], text[3] === "0")}×</span>`;
+  }
+  function rollSpeed(button, value) {
+    const text = value.toFixed(2), [one, tenth, hundredth] = button.querySelectorAll(".ag-wheel");
+    one.style.setProperty("--n", text[0]);
+    tenth.style.setProperty("--n", text[2]);
+    hundredth.style.setProperty("--n", text[3]);
+    for (const cell of [button.querySelector(".ag-point"), tenth]) cell.classList.toggle("off", text.endsWith("00"));
+    hundredth.classList.toggle("off", text[3] === "0");
+  }
+  function languageMenu(key, lang, name) {
+    const options = Object.keys(languages).filter(code => code === "en" || translation(key, code));
+    if (options.length === 1) return "";
+    return `<button type="button" data-ag-lang popovertarget="${name}-languages" aria-label="Audio language, ${languages[lang]}" title="Audio language">${lang.toUpperCase()}</button>
+      <div id="${name}-languages" class="ag-pop ag-languages" popover="auto" role="group" aria-label="Audio language">
+        ${options.map(code => `<button type="button" data-ag-language="${code}" lang="${code}" aria-pressed="${code === lang}">${languages[code]}</button>`).join("")}
+      </div>`;
+  }
   function recording(kind, id) {
     const key = kind + "s/" + id;
+    const local = translation(key);
+    if (local) return { ...local.track, src: `audio/${language}/${key}.mp3?rev=${local.track.version}` };
     const track = typeof GUIDE_AUDIO !== "undefined" && GUIDE_AUDIO[key];
     return track && { ...track, src: `audio/${key}.mp3?rev=${track.version}` };
   }
   const clock = t => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
   // Recording seconds are also the lookup key for device narration paragraphs.
-  const progressKey = (kind, id) => "guide.audio.position." + kind + "/" + id;
+  const progressKey = (kind, id, track) => "guide.audio.position." + (track.language ? track.language + "/" : "") + kind + "/" + id;
   function savedTime(kind, id, track) {
     if (!track) return 0;
     try {
-      const saved = JSON.parse(localStorage.getItem(progressKey(kind, id)));
+      const saved = JSON.parse(localStorage.getItem(progressKey(kind, id, track)));
       if (saved?.version === track.version && Number.isFinite(saved.time) && saved.time > 0 && saved.time < track.duration) return saved.time;
     } catch {}
     return 0;
   }
   function remember(state, clear = false) {
     if (!state?.track || state.staged) return;
-    const key = progressKey(state.el.dataset.agKind, state.el.dataset.agId);
+    const key = progressKey(state.el.dataset.agKind, state.el.dataset.agId, state.track);
     const time = state.cue ?? state.media?.currentTime ?? state.time;
     try {
       if (clear || !time) localStorage.removeItem(key);
@@ -49,6 +102,10 @@ const AudioGuide = (() => {
     } catch {}
   }
   if (typeof window !== "undefined") {
+    window.addEventListener("storage", event => {
+      if (event.key === languageKey || event.key === null) syncLanguage();
+    });
+    window.addEventListener("pageshow", event => { if (event.persisted) syncLanguage(); });
     window.addEventListener("pagehide", () => remember(active));
     document.addEventListener("visibilitychange", () => { if (document.hidden) remember(active); });
   }
@@ -64,33 +121,44 @@ const AudioGuide = (() => {
   let voices = [], preferred = "";
   try { preferred = localStorage.getItem("guide.audio.voice") || ""; } catch {}
 
+  const voicesFor = lang => voices.filter(v => v.lang.split(/[-_]/)[0].toLowerCase() === lang);
   function voiceOptions(select) {
+    const available = voicesFor(select.closest(".ag").dataset.language);
     const group = select.querySelector("optgroup");
-    group.replaceChildren(...voices.map(v => new Option(v.name + " (" + v.lang + ")", v.voiceURI)));
-    select.value = voices.some(v => v.voiceURI === preferred) ? preferred : "";
-    select.parentElement.hidden = !voices.length;
+    group.replaceChildren(...available.map(v => new Option(v.name + " (" + v.lang + ")", v.voiceURI)));
+    select.value = available.some(v => v.voiceURI === preferred) ? preferred : "";
+    select.parentElement.hidden = !available.length;
     const el = select.closest(".ag");
-    el.querySelector(".ag-narrator").hidden = !!voices.length;
+    el.querySelector(".ag-narrator").hidden = !!available.length;
     el.querySelector(".ag-progress").hidden = !!select.value;
     el.querySelector(".ag-estimate").hidden = !select.value;
   }
   function loadVoices() {
-    voices = (synth()?.getVoices() || []).filter(v => /^en[-_]/i.test(v.lang));
+    voices = synth()?.getVoices() || [];
     document.querySelectorAll("[data-ag-voice]").forEach(voiceOptions);
   }
   loadVoices();
   if (synth()?.addEventListener) synth().addEventListener("voiceschanged", loadVoices);
 
-  const pickVoice = uri => {
+  const pickVoice = (uri, lang) => {
     if (!voices.length) loadVoices();
-    return voices.find(v => v.voiceURI === uri)
-      || voices.find(v => /natural|enhanced|premium|samantha|google/i.test(v.name))
-      || voices[0] || null;
+    const available = voicesFor(lang);
+    return available.find(v => v.voiceURI === uri)
+      || available.find(v => /natural|enhanced|premium|samantha|google/i.test(v.name))
+      || available[0] || null;
   };
 
+  const localized = new WeakMap();
   const entry = (kind, id) => {
     if (typeof AUDIO === "undefined") return null;
-    return AUDIO[kind + "s"]?.[id] || null;
+    const original = AUDIO[kind + "s"]?.[id];
+    const row = translation(kind + "s/" + id);
+    if (!original || !row) return original || null;
+    if (!localized.has(row)) localized.set(row, {
+      ...original, translatedTitle: row.name,
+      chapters: original.chapters.map((chapter, i) => translatedChapter(chapter, row.chapters[i]))
+    });
+    return localized.get(row);
   };
 
   // Cards and detail pages share one player outside the re-rendered page.
@@ -119,6 +187,18 @@ const AudioGuide = (() => {
     </div>`;
   }
 
+  // An article points to a paragraph, so new recordings can have different timings.
+  function passage(kind, id, title, ch, index = 0, label = "") {
+    const chapter = entry(kind, id)?.chapters[ch];
+    if (!chapter?.s.split("\n\n")[index]) return "";
+    const track = recording(kind, id);
+    const time = track?.cues?.[ch]?.[index] ?? track?.starts[ch];
+    const stamp = time == null ? "" : clock(time);
+    return `<button type="button" class="listen-passage" data-ag-open="${esc(id)}" data-kind="${kind}" data-title="${esc(title)}"
+      data-chapter="${ch}" data-paragraph="${index}" aria-label="Play with visuals · ${esc(chapter.t)} ${stamp}">
+      <span class="listen-icon">${PLAY}</span><span>${esc(label || chapter.t)}</span><time>${stamp}</time></button>`;
+  }
+
   function pictureFor(button) {
     const owner = button.closest(".cover, .guide-summary, .card, .sg");
     return owner?.querySelector(":scope > .pic, :scope > .cph");
@@ -130,9 +210,51 @@ const AudioGuide = (() => {
     }
   }
 
-  function updateLinks() {
-    if (active) active.picture = null;
-    document.querySelectorAll(".listen").forEach(button => {
+  // A chapter can illustrate two sections of the same article. Prefer the
+  // latest passage already reached, independently of the order on the page.
+  function markReading(root, time) {
+    const buttons = root.querySelectorAll(".listen-passage");
+    let selected;
+    if (active?.playing) {
+      const cues = active.track?.cues[active.idx];
+      for (const button of buttons) {
+        const { agId, agKind } = active.el.dataset;
+        const { agOpen, kind, chapter, paragraph } = button.dataset;
+        if (agId !== agOpen || agKind !== kind || active.idx !== +chapter) continue;
+        if (cues && cues[paragraph] > time + .025) continue;
+        if (!selected || +paragraph > +selected.dataset.paragraph) selected = button;
+      }
+    }
+    for (const button of buttons) {
+      if (button === selected) button.setAttribute("aria-current", "step");
+      else button.removeAttribute("aria-current");
+    }
+  }
+
+  function refreshDurations() {
+    for (const button of document.querySelectorAll(".listen, .listen-passage")) {
+      const {kind, agOpen, chapter, paragraph} = button.dataset;
+      const track = recording(kind, agOpen);
+      if (!track) continue;
+      if (chapter != null) {
+        const stamp = clock(track.cues[chapter][paragraph]);
+        button.querySelector("time").textContent = stamp;
+        button.setAttribute("aria-label", "Play with visuals · " + entry(kind, agOpen).chapters[chapter].t + " " + stamp);
+      } else {
+        const duration = clock(Math.round(track.duration));
+        const label = button.querySelector("small") || button.closest(".listen-head")?.querySelector(".listen-meta span");
+        if (label?.lastChild?.nodeType === 3) label.lastChild.data = label.lastChild.data.replace(/\d+:\d+$/, duration);
+        button.dataset.duration = duration;
+        delete button.dataset.action;
+      }
+    }
+    updateLinks();
+  }
+
+  function updateLinks(root = document) {
+    if (active && root === document) active.picture = null;
+    markReading(root, active?.time || 0);
+    root.querySelectorAll(".listen").forEach(button => {
       const current = active && active.el.dataset.agId === button.dataset.agOpen && active.el.dataset.agKind === button.dataset.kind;
       // Only a newly mounted link or the last active guide needs a storage read.
       const wasCurrent = button.classList.contains("current");
@@ -170,9 +292,10 @@ const AudioGuide = (() => {
     if (opener?.isConnected) opener.focus({preventScroll:true});
   }
 
-  function loadPlayer(kind, id, title) {
+  function loadPlayer(kind, id, title, passage) {
     guideMap?.opt.onAudioOpen?.();
-    if (!dock || dock.firstElementChild.dataset.agId !== id || dock.firstElementChild.dataset.agKind !== kind) {
+    if (passage || !dock || dock.firstElementChild.dataset.agId !== id || dock.firstElementChild.dataset.agKind !== kind) {
+      const previous = player?.finish && !player.finish.hidden ? player.el.dataset.agId : null;
       const expanded = dock?.firstElementChild.matches(".ag:not(.mini)");
       const transcript = expanded && dock.firstElementChild.dataset.panel === "tr";
       stop();
@@ -187,8 +310,11 @@ const AudioGuide = (() => {
         document.body.classList.add("listening");
       }
       sceneController?.destroy();
-      dock.innerHTML = card(kind, id, title);
-      player = bindPlayer(dock.firstElementChild);
+      dock.innerHTML = card(kind, id, title, previous);
+      const source = GuideLinks.get(id);
+      GuideLinks.transcript(dock.firstElementChild, source);
+      player = bindPlayer(dock.firstElementChild, passage);
+      player.originalTitle = title;
       if (transcript) panel(player.el, "tr");
       else if (expanded) expand(player.el, true);
     }
@@ -199,8 +325,13 @@ const AudioGuide = (() => {
     const {kind, agOpen:id, title} = button.dataset;
     const script = button.hasAttribute("data-script");
     const el = loadPlayer(kind,id,title);
-    opener = button;
+    if (button.isConnected) opener = button;
     const play = el.querySelector("[data-ag-play]");
+    if (button.hasAttribute("data-chapter")) {
+      expand(el, true);
+      player.playPassage(+button.dataset.chapter, +button.dataset.paragraph);
+      return;
+    }
     if (script || !play) panel(el, "tr");
     else play.click();
     if (script || !button.isConnected || button.matches(":focus-visible")) (script ? el.querySelector('[data-ag-panel="tr"]') : play || el.querySelector("[data-ag-close]")).focus({preventScroll:true});
@@ -576,8 +707,7 @@ const AudioGuide = (() => {
       film.scrollLeft = btn.offsetLeft - (film.clientWidth - btn.offsetWidth) / 2;
       film.scrollTop = btn.offsetTop - (film.clientHeight - btn.offsetHeight) / 2;
     }
-    // On a page without an overview, keep the same all-stops option on
-    // the local map. On Guide pages only this button moves the big map.
+    // All stops can also include the distant example in a closing comparison.
     overview.onclick = () => {
       panel(el, null);
       if (guideMap) return guideMap.frameStops();
@@ -619,6 +749,26 @@ const AudioGuide = (() => {
         showMap();
       }
       inspect(row.num === current + 1 && focus ? focus : scenes[row.num - 1]);
+    }
+    // Frame the whole subject once. The live pin can move between paragraphs
+    // and the listener can pan freely without fighting the overview camera.
+    let framedMap;
+    function frameArea() {
+      if (!playing || !el.classList.contains("mini") || !guideMap || framedMap === guideMap ||
+          active?.paused || guideMap.opt.showingCard?.()) return;
+      const local = cue => item.chapters[cue.ch].topic !== "Compare";
+      const points = [];
+      for (const scene of scenes.filter(local)) {
+        const { lat, lon } = scene.point;
+        // Even a single building needs enough context to show nearby streets.
+        const r = scene.radius || (scene.area ? .012 : .002);
+        points.push([lat - r, lon - r], [lat + r, lon + r]);
+      }
+      for (const { lat, lon, feature } of mentions.filter(local)) {
+        points.push([lat, lon], ...(feature.line || []));
+      }
+      guideMap.frameStops(points);
+      framedMap = guideMap;
     }
     function updateOverview() {
       if (!detail) return;
@@ -852,6 +1002,7 @@ const AudioGuide = (() => {
     // Share one timed scene between the open player and the matching page image.
     // The original photo stays mounted for the gallery and for instant restoration.
     function placeFrame() {
+      frameArea();
       const host = playing && el.classList.contains("mini") && active?.picture;
       if (frame.parentNode === (host || root)) return;
       frame.classList.toggle("ag-inline", !!host);
@@ -911,14 +1062,15 @@ const AudioGuide = (() => {
       browsePhotos,
       card(open) {
         if (open) guideMap?.scenes(null);
-        else updateOverview();
+        else { updateOverview(); frameArea(); }
       },
       playback(on) {
         galleryPlayback();
         // Pausing does not necessarily emit another timeupdate.
         if (drawing && active?.el === el && active.paused) drawProgress(1);
-        if (playing === on) return;
+        if (playing === on) return frameArea();
         playing = on;
+        if (!on) framedMap = null;
         placeFrame();
         if (!on) guideMap?.scenes(null);
         updateOverview();
@@ -937,9 +1089,25 @@ const AudioGuide = (() => {
     };
   }
 
-  function card(kind, id, title) {
+  function suggestions(id, previous) {
+    const rows = GuideLinks.related(GuideLinks.get(id), previous).map(target => {
+      const track = recording(target.kind, target.id);
+      return `<div class="ag-recommendation">
+        <a class="guide-ref" href="${esc(target.href)}">${esc(target.title)}</a>
+        <button type="button" data-ag-open="${esc(target.id)}" data-kind="${target.kind}" data-title="${esc(target.title)}"
+          aria-label="Listen to ${esc(target.title)}">${PLAY}${track ? clock(Math.round(track.duration)) : "Play"}</button>
+      </div>`;
+    });
+    return rows.length ? `<div class="ag-finish" hidden><div class="ag-suggestions" role="region" aria-label="Listen next" aria-live="polite">
+      <div><b>Listen next</b><button type="button" data-dismiss-next aria-label="Dismiss suggestions">×</button></div>
+      ${rows.join("")}
+    </div></div>` : "";
+  }
+
+  function card(kind, id, title, previous) {
     const item = entry(kind, id);
     if (!item || !item.chapters?.length) return "";
+    title = item.translatedTitle || title;
     const meta = AUDIO.types?.[item.type] || { label: "Audio guide" };
     const track = recording(kind, id);
     const canSpeak = !!track || !!synth();
@@ -977,12 +1145,12 @@ const AudioGuide = (() => {
         const refs = shortcut || study ? `<div class="ag-refs">${shortcut}${study}</div>` : "";
         return `<div class="ag-line">${stamp}<div><p>${body}${esc(text.slice(end))}</p>${refs}</div></div>`;
       }).join("");
-      return `<div class="ag-sec" data-ag-sec="${i}"><h3 tabindex="-1">${esc(c.t)}</h3>${paragraphs}</div>`;
+      return `<div class="ag-sec" lang="${track?.language || "en"}" data-ag-sec="${i}"><h3 tabindex="-1">${esc(c.t)}</h3>${paragraphs}</div>`;
     }).join("");
     const marks = track ? track.starts.slice(1).map(t => `<i style="left:${100 * t / track.duration}%"></i>`).join("") : "";
     const reading = item.sources?.map(([label, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)} ↗</a>`).join("");
     const name = `ag-${kind}-${id.replace("/", "-")}`;
-    return `<section class="ag" data-ag-kind="${esc(kind)}" data-ag-id="${esc(id)}" data-ag-title="${esc(title)}" aria-label="${esc(meta.label)} for ${esc(title)}">
+    return `<section class="ag" data-language="${track?.language || "en"}" data-ag-kind="${esc(kind)}" data-ag-id="${esc(id)}" data-ag-title="${esc(title)}" aria-label="${esc(meta.label)} for ${esc(title)}">
   <div class="ag-mast">
     <button type="button" class="ag-fold" data-ag-fold aria-label="Minimise player" title="Minimise player">${CHEVRON}<span>${esc(title)}</span></button>
     <div class="ag-legend">
@@ -1021,19 +1189,9 @@ const AudioGuide = (() => {
   </div>
   <div class="ag-field-status" role="status" hidden><span></span><button type="button"></button></div>
   <div class="ag-playback">
+    ${canSpeak ? suggestions(id, previous) : ""}
     <div class="ag-bar">
-      ${canSpeak ? `<div class="ag-ctl">
-        <button type="button" data-ag-prev aria-label="Previous chapter" title="Previous chapter" disabled>${PREV}</button>
-        <button type="button" class="ag-play" data-ag-play aria-label="Play audio guide">${PLAY}</button>
-        <button type="button" data-ag-next aria-label="Next chapter" title="Next chapter">${NEXT}</button>
-      </div>` : ""}
-      <button type="button" class="ag-index" title="Chapters" data-ag-panel="chs" aria-label="Choose a chapter" aria-expanded="false" aria-controls="${name}-chs">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5"/></svg>
-        <strong>${esc(item.chapters[0].t)}</strong><small>1 / ${item.chapters.length}</small>
-      </button>
-      <button type="button" data-ag-panel="tr" aria-expanded="false" aria-controls="${name}-tr" aria-label="Transcript" title="Read transcript">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-5 4v-4H3zM7 9h10M7 13h6"/></svg><span>Read</span>
-      </button>
+      <p class="ag-chapter"><strong>${esc(item.chapters[0].t)}</strong><small>1 / ${item.chapters.length}</small></p>
       <div class="ag-heading">
       <button type="button" class="ag-hd" data-ag-expand aria-expanded="true">
         <span class="ag-thumb" hidden><img alt=""></span>
@@ -1043,21 +1201,35 @@ const AudioGuide = (() => {
           <span class="ag-now" aria-live="polite" hidden></span>
         </span>${CHEVRON}
       </button></div>
-      ${canSpeak ? `<div class="ag-speed">
-        <button type="button" data-ag-spd popovertarget="${name}-rates" aria-label="Playback speed, ${speed}×">${speed}×</button>
-        <div id="${name}-rates" class="ag-rates" popover="auto" role="radiogroup" aria-label="Playback speed">
-          ${SPEEDS.map(rate => `<label><input type="radio" name="${name}-speed" value="${rate}"${speed === rate ? " checked" : ""}><span>${rate}×</span></label>`).join("")}
-        </div>
-      </div>` : ""}
       <button type="button" data-ag-close aria-label="Close audio player" title="Close audio player"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
-      ${track ? `<div class="ag-progress">
-        <span>0:00</span>
-        <div class="ag-rail">${marks}<input type="range" min="0" max="${track.duration}" value="0" step="0.1" aria-label="Playback position">
-          <span class="ag-time-tip" popover="manual" hidden aria-hidden="true"><time></time><strong></strong></span>
+      <div class="ag-timeline">
+        ${track ? `<div class="ag-progress">
+          <span>0:00</span>
+          <div class="ag-rail">${marks}<input type="range" min="0" max="${track.duration}" value="0" step="0.1" aria-label="Playback position">
+            <span class="ag-time-tip" popover="manual" hidden aria-hidden="true"><time></time><strong></strong></span>
+          </div>
+          <span>${clock(Math.round(track.duration))}</span>
+        </div>` : ""}
+        <span class="ag-estimate"${track ? " hidden" : ""}>About ${item.mins} min · ${item.chapters.length} chapters</span>
+      </div>
+      ${canSpeak ? `<div class="ag-options">
+        <button type="button" data-ag-spd popovertarget="${name}-rates" aria-label="Playback speed, ${speed}×" title="Playback speed">${speedRoll(speed)}</button>
+        <div id="${name}-rates" class="ag-pop ag-rates" popover="auto">
+          <div class="ag-drum" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Playback speed" aria-valuemin="0.5" aria-valuemax="3" aria-valuenow="${speed}" aria-valuetext="${speed}×">
+            ${SPEEDS.map(rate => `<span>${rate}×</span>`).join("")}
+          </div>
         </div>
-        <span>${clock(Math.round(track.duration))}</span>
+        ${languageMenu(kind + "s/" + id, track?.language || "en", name)}
+      </div>
+      <div class="ag-ctl">
+        <button type="button" data-ag-prev aria-label="Previous chapter" title="Previous chapter" disabled>${PREV}</button>
+        <button type="button" class="ag-play" data-ag-play aria-label="Play audio guide">${PLAY}</button>
+        <button type="button" data-ag-next aria-label="Next chapter" title="Next chapter">${NEXT}</button>
       </div>` : ""}
-      <span class="ag-estimate"${track ? " hidden" : ""}>About ${item.mins} min · ${item.chapters.length} chapters</span>
+      <div class="ag-panels">
+        <button type="button" data-ag-panel="tr" aria-expanded="false" aria-controls="${name}-tr" aria-label="Transcript" title="Read transcript">${BOOK}</button>
+        <button type="button" class="ag-index" title="Chapters" data-ag-panel="chs" aria-label="Choose a chapter" aria-expanded="false" aria-controls="${name}-chs">${LIST}</button>
+      </div>
     </div>
   </div>
 </section>`;
@@ -1271,6 +1443,7 @@ const AudioGuide = (() => {
         }
       }
       state.currentStamp = current || null;
+      if (state === active) markReading(document, time);
       state.field?.updatePassage();
     }
   }
@@ -1294,6 +1467,7 @@ const AudioGuide = (() => {
   function paint(state) {
     if (!state?.el?.isConnected) return;
     const { el, item, idx, playing, paused } = state;
+    if (playing && state.finish) state.finish.hidden = true;
     if (playing && !paused) state.staged = false;
     el.classList.toggle("on", playing);
     updateLinks();
@@ -1312,8 +1486,8 @@ const AudioGuide = (() => {
     if (el.querySelector(".ag-tr").hasAttribute("data-reading")) el.querySelector(".ag-refollow").hidden = !playing;
     const now = el.querySelector(".ag-now");
     const index = el.querySelector(".ag-index");
-    index.querySelector("small").textContent = `${idx + 1} / ${item.chapters.length}`;
-    index.querySelector("strong").textContent = item.chapters[idx].t;
+    el.querySelector(".ag-chapter small").textContent = `${idx + 1} / ${item.chapters.length}`;
+    el.querySelector(".ag-chapter strong").textContent = item.chapters[idx].t;
     index.setAttribute("aria-label", `Chapters · ${idx + 1} of ${item.chapters.length} · ${item.chapters[idx].t}`);
     const heading = el.querySelector(".ag-caption strong");
     heading.textContent = heading.title = playing ? item.chapters[idx].t : state.title;
@@ -1363,6 +1537,7 @@ const AudioGuide = (() => {
     if (state.media) release(state);
     else synth()?.cancel();
     paint(state);
+    if (finished && state.finish) state.finish.hidden = false;
   }
 
   function unavailable(state) {
@@ -1491,9 +1666,10 @@ const AudioGuide = (() => {
       if (state.token !== tok || event.charIndex >= u.text.length) return;
       speechPosition(state, idx, offset + event.charIndex, event.name !== "sentence");
     };
-    const v = pickVoice(state.voice?.value);
+    const lang = state.el.dataset.language;
+    const v = pickVoice(state.voice?.value, lang);
     if (v) u.voice = v;
-    u.lang = v?.lang || "en-GB";
+    u.lang = v?.lang || ({en:"en-GB", fr:"fr-FR", it:"it-IT"})[lang];
     u.rate = speed;
     u.onend = () => {
       if (active !== state || state.token !== tok) return;
@@ -1508,7 +1684,7 @@ const AudioGuide = (() => {
     s.speak(u);
   }
 
-  function bindPlayer(el) {
+  function bindPlayer(el, passage) {
     el.querySelector("[data-ag-close]").addEventListener("click", closePlayer);
     const fold = el.querySelector("[data-ag-fold]");
     const expandButton = el.querySelector("[data-ag-expand]");
@@ -1528,7 +1704,8 @@ const AudioGuide = (() => {
     expand(el, false);
     el.addEventListener("keydown", event => {
       if (event.key !== "Escape") return;
-      if (el.querySelector(".ag-rates:popover-open")) return;
+      if (el.querySelector(".ag-pop:popover-open")) return;
+      if (state.finish && !state.finish.hidden) return state.finish.querySelector("[data-dismiss-next]").click();
       if (!el.querySelector(".ag-film").hidden) { state.scenes.browsePhotos(false); el.querySelector(".ag-browse").focus(); }
       else if (el.dataset.panel !== "scene") back();
       else if (el.querySelector(".ag-preview:not([hidden])")) el.querySelector("[data-ag-follow]").click();
@@ -1542,6 +1719,20 @@ const AudioGuide = (() => {
       panel(el, "tr");
       fold.focus({ preventScroll:true });
     };
+    state.finish = el.querySelector(".ag-finish");
+    state.finish?.querySelector("[data-dismiss-next]").addEventListener("click", () => {
+      state.finish.hidden = true;
+      el.querySelector("[data-ag-play]").focus({preventScroll:true});
+    });
+    el.addEventListener("click", event => {
+      const button = event.target.closest("[data-ag-open]");
+      if (button) return open(button);
+      if (state.finish && event.target.closest("[data-ag-panel],[data-ag-expand],.ag-browse")) state.finish.hidden = true;
+      if (event.target.closest("a.guide-ref") && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+        if (state.finish) state.finish.hidden = true;
+        expand(el, false);
+      }
+    });
     state.track = recording(el.dataset.agKind, el.dataset.agId);
     state.voice = el.querySelector("[data-ag-voice]");
     if (state.voice) voiceOptions(state.voice);
@@ -1549,6 +1740,7 @@ const AudioGuide = (() => {
     const transcript = el.querySelector(".ag-tr");
     const refollow = el.querySelector(".ag-refollow");
     function followAudio() {
+      if (state.finish) state.finish.hidden = true;
       state.staged = false;
       state.field?.reset();
       transcript.removeAttribute("data-reading");
@@ -1648,6 +1840,11 @@ const AudioGuide = (() => {
       results.hidden = true;
       results.replaceChildren();
     };
+    state.playPassage = (ch, index) => {
+      const paragraphs = item.chapters[ch].s.split("\n\n");
+      const offset = paragraphs.slice(0, index).reduce((n, p) => n + p.length + 2, 0);
+      jump({ ch, index, offset });
+    };
     list.querySelectorAll("[data-ag-topic]").forEach(btn => {
       btn.addEventListener("click", () => jump({ ch: +btn.dataset.agTopic, index: 0, offset: 0 }));
     });
@@ -1717,10 +1914,31 @@ const AudioGuide = (() => {
       paint(state);
     }
     const saved = savedTime(el.dataset.agKind, el.dataset.agId, state.track);
-    if (saved) {
+    if (passage) {
+      const time = state.track.cues[passage.ch][passage.index];
+      prepare(passage.ch, time, paragraphOffset(state, passage.ch, time));
+    } else if (saved) {
       const idx = Math.max(0, state.track.starts.findLastIndex(t => t <= saved + .025));
       prepare(idx, saved, paragraphOffset(state, idx, saved));
     }
+    el.querySelector(".ag-languages")?.addEventListener("click", event => {
+      const button = event.target.closest("[data-ag-language]");
+      if (!button) return;
+      event.currentTarget.hidePopover();
+      language = button.dataset.agLanguage;
+      try { localStorage.setItem(languageKey, language); } catch {}
+      if (language === el.dataset.language) return refreshDurations();
+      // The soundtracks run at different speeds. Resume at the same paragraph.
+      const resume = state.playing && !state.paused;
+      const ch = state.idx;
+      const time = state.cue ?? state.media?.currentTime ?? state.time ?? 0;
+      const index = Math.max(0, state.track.cues[ch].findLastIndex(t => t <= time + .025));
+      const next = loadPlayer(el.dataset.agKind, el.dataset.agId, state.originalTitle, {ch, index});
+      if (resume) next.querySelector("[data-ag-play]").click();
+      if (el.dataset.panel === "chs" || el.dataset.panel === "more") panel(next, el.dataset.panel);
+      next.querySelector("[data-ag-lang]").focus({preventScroll:true});
+      refreshDurations();
+    });
     state.voice?.addEventListener("change", () => {
       state.field.reset();
       preferred = state.voice.value;
@@ -1775,22 +1993,128 @@ const AudioGuide = (() => {
     el.querySelector("[data-ag-next]")?.addEventListener("click", () => stepChapter(state.idx + 1));
     const speedButton = el.querySelector("[data-ag-spd]");
     const rates = el.querySelector(".ag-rates");
-    rates?.addEventListener("beforetoggle", event => {
+    el.querySelectorAll(".ag-pop").forEach(menu => menu.addEventListener("beforetoggle", event => {
       if (event.newState !== "open") return;
-      const bounds = el.getBoundingClientRect();
-      rates.style.right = Math.max(8, innerWidth - bounds.right + 10) + "px";
-      rates.style.bottom = innerHeight - speedButton.getBoundingClientRect().top + 4 + "px";
-    });
+      const button = menu.previousElementSibling.getBoundingClientRect();
+      menu.style.left = Math.max(8, menu === rates ? button.left + Math.max(60, button.width) / 2 - 40 : Math.min(button.left, innerWidth - 156)) + "px";
+      menu.style.bottom = innerHeight - button.top + 8 + "px";
+    }));
     rates?.addEventListener("toggle", () => {
-      if (rates.matches(":popover-open")) rates.querySelector(":checked").focus({preventScroll:true});
+      const open = rates.matches(":popover-open");
+      speedButton.classList.toggle("dialling", open);
+      takeOver();
+      if (!open) return settleSpeed();
+      drum.scrollTop = rowOf(speed) * ROW;
+      drawDrum();
+      drum.focus({preventScroll:true});
     });
-    rates?.addEventListener("change", event => {
-      speed = Number(event.target.value);
-      speedButton.textContent = speed + "×";
-      speedButton.setAttribute("aria-label", "Playback speed, " + speed + "×");
-      try { localStorage.setItem("guide.audio.speed", speed); } catch {}
+    // Scrolling the drum sets the speed. While it glides to a chosen speed, that
+    // speed already applies and the drum only catches up.
+    const drum = el.querySelector(".ag-drum"), rows = drum ? [...drum.children] : [];
+    const still = matchMedia("(prefers-reduced-motion:reduce)");
+    let glide = null, drag = null, settling;
+    function drawDrum() {
+      const at = drum.scrollTop / ROW, radius = ROW / TURN;
+      rows.forEach((row, i) => {
+        const turn = (i - at) * TURN, facing = Math.abs(turn) < 1.5 ? Math.cos(turn) : 0;
+        row.style.opacity = facing ** 1.6;
+        row.style.setProperty("--near", Math.max(0, 1 - Math.abs(i - at)).toFixed(3));
+        // Wrap the flat list around a cylinder: move each row to its height on the curve, then tilt it.
+        row.style.transform = still.matches || !facing ? "" : `translateY(${(radius * Math.sin(turn) - (i - at) * ROW).toFixed(2)}px) perspective(320px) rotateX(${(-turn * 180 / Math.PI).toFixed(2)}deg) scale(${(0.8 + facing * 0.2).toFixed(3)})`;
+      });
+    }
+    function setSpeed(value) {
+      if (value === speed) return;
+      speed = value;
+      const label = speed + "×";
+      rollSpeed(speedButton, speed);
+      speedButton.setAttribute("aria-label", "Playback speed, " + label);
+      drum.setAttribute("aria-valuenow", speed);
+      drum.setAttribute("aria-valuetext", label);
       if (state.media) state.media.playbackRate = speed;
-      else if (state.playing && !state.paused) speakChapter(state, state.idx, state.speechOffset);
+    }
+    // Device speech has to restart to change pace, so it waits for the final value.
+    function settleSpeed() {
+      clearTimeout(settling);
+      try { localStorage.setItem("guide.audio.speed", speed); } catch {}
+      if (state.spokenRate && state.playing && !state.paused && state.spokenRate !== speed) speakChapter(state, state.idx, state.speechOffset);
+    }
+    function takeOver() {
+      cancelAnimationFrame(glide);
+      glide = null;
+      drum.classList.remove("gliding");
+    }
+    function settleSoon() {
+      clearTimeout(settling);
+      settling = setTimeout(settleSpeed, 250);
+    }
+    function glideTo(row) {
+      setSpeed(SPEEDS[Math.max(0, Math.min(SPEEDS.length - 1, row))]);
+      settleSoon();
+      takeOver();
+      const from = drum.scrollTop, way = rowOf(speed) * ROW - from, began = performance.now();
+      if (still.matches || !way) { drum.scrollTop = from + way; return drawDrum(); }
+      // Runs a touch past the row and settles back, like a wheel dropping into its notch.
+      const length = 300 + Math.min(200, Math.abs(way)), spring = Math.min(1.1, 60 / Math.abs(way));
+      drum.classList.add("gliding");
+      const turn = now => {
+        const left = Math.max(0, 1 - (now - began) / length);
+        drum.scrollTop = from + way * (left ? 1 - left ** 3 * (1 + spring) + spring * left * left : 1);
+        drawDrum();
+        if (left) glide = requestAnimationFrame(turn); else takeOver();
+      };
+      glide = requestAnimationFrame(turn);
+    }
+    drum?.addEventListener("scroll", () => {
+      if (!rates.matches(":popover-open")) return;
+      if (glide !== null) return;
+      const row = Math.max(0, Math.min(SPEEDS.length - 1, Math.round(drum.scrollTop / ROW)));
+      if (SPEEDS[row] !== speed) { setSpeed(SPEEDS[row]); settleSoon(); }
+      drawDrum();
+    });
+    drum?.addEventListener("touchstart", takeOver, {passive:true});
+    drum?.addEventListener("wheel", takeOver, {passive:true});
+    // Touch and wheels scroll natively. A mouse drags the drum and can flick it.
+    drum?.addEventListener("pointerdown", event => {
+      if (event.pointerType !== "mouse" || event.button) return;
+      drag = {y:event.clientY, top:drum.scrollTop, last:event.clientY, time:event.timeStamp, pace:0, moved:false};
+      drum.setPointerCapture(event.pointerId);
+    });
+    drum?.addEventListener("pointermove", event => {
+      if (!drag || !drag.moved && Math.abs(event.clientY - drag.y) < 4) return;
+      drag.moved = true;
+      takeOver();
+      drum.classList.add("dragging");
+      drag.pace = drag.pace * 0.6 + (drag.last - event.clientY) / Math.max(1, event.timeStamp - drag.time) * 0.4;
+      drag.last = event.clientY;
+      drag.time = event.timeStamp;
+      drum.scrollTop = drag.top + drag.y - event.clientY;
+    });
+    // The click after a drag belongs to the drag.
+    let dragged = false;
+    const drop = event => {
+      if (!drag) return;
+      const {moved, pace, time} = drag;
+      drag = null;
+      dragged = moved;
+      if (!moved) return;
+      const flick = event.timeStamp - time < 60 ? Math.max(-160, Math.min(160, pace * 140)) : 0;
+      drum.classList.remove("dragging");
+      glideTo(Math.round((drum.scrollTop + flick) / ROW));
+    };
+    drum?.addEventListener("pointerup", drop);
+    drum?.addEventListener("pointercancel", drop);
+    drum?.addEventListener("click", event => {
+      if (dragged) return void (dragged = false);
+      const box = drum.getBoundingClientRect(), y = (event.clientY - box.top - box.height / 2) * TURN / ROW;
+      glideTo(Math.round(drum.scrollTop / ROW + (still.matches ? y : Math.asin(Math.max(-1, Math.min(1, y)))) / TURN));
+    });
+    drum?.addEventListener("keydown", event => {
+      const step = {ArrowUp:-1, ArrowRight:-1, ArrowDown:1, ArrowLeft:1, PageUp:-3, PageDown:3, Home:SPEEDS.length, End:-SPEEDS.length}[event.key];
+      if (!step) return;
+      event.preventDefault();
+      event.stopPropagation();
+      glideTo(rowOf(speed) + step);
     });
     el.querySelectorAll("[data-ag-read]").forEach(btn => {
       btn.onclick = () => {
@@ -1856,7 +2180,7 @@ const AudioGuide = (() => {
     }
     sceneController?.card(open);
   }
-  return { link, mount, mapCard, compare };
+  return { link, passage, mount, mapCard, compare, updateLinks };
 })();
 
 // Only decode the open recording. The same catalogue supplies the MP3
@@ -2006,4 +2330,24 @@ function audioPhotoCues(item, track) {
   // Map mentions still advance independently. A repeat is one continuous
   // shot, not another stop in the gallery.
   return cues.filter((cue, i) => !i || image(cue) !== image(cues[i - 1]));
+}
+
+
+// Scene and drawing anchors are paragraph-based. Map links also carry text
+// offsets, which must be located afresh in the translated paragraph.
+function translatedChapter(chapter, translated) {
+  const paragraphs = translated.s.split("\n\n");
+  const mentions = [];
+  for (const [i, ref] of (chapter.mentions || []).entries()) {
+    const text = paragraphs[ref.index];
+    // One place can be mentioned several times with different wording.
+    const labels = translated.mapLabels;
+    const label = labels?.[Array.isArray(labels) ? i : ref.key] || ref.text;
+    const start = text.indexOf(label);
+    if (start < 0 || mentions.some(m => m.index === ref.index &&
+        m.start < start + label.length && start < m.start + m.text.length)) continue;
+    mentions.push({ ...ref, text: label, start, at: start / text.length });
+  }
+  mentions.sort((a, b) => a.index - b.index || a.start - b.start);
+  return { ...chapter, t: translated.t, s: translated.s, mentions };
 }

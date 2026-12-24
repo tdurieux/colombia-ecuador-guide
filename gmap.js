@@ -660,7 +660,7 @@ const GMap = (() => {
         d.onclose = () => { if (m.dlg != d) return; m.dlg = null; m.full = 0; hold.isConnected ? hold.replaceWith(el) : el.remove(); m.eng?.touch?.("pan-y"); d.remove(); }; },
       tellOf(r) { m.select(r.k); const b = m.dlg.querySelector(".fmi"); b.hidden = false; b.innerHTML = `<b>${esc(r.t)}</b>${r.sub ? `<p>${esc(r.sub)}</p>` : ""}<div class="row">${opt.onPick ? `<button type="button" class="btn" data-read="${esc(r.k)}">Read more</button>` : ""}${r.q ? `<a class="btn b" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=${enc(r.q)}">Directions</a>` : ""}</div>`; },
       box: () => m.eng?.box?.(),
-      set(rows, o = {}) { m.at = null; m.rows = rows; m.details = o.details || []; m.sel = o.sel || ""; m.route = o.line || []; m.pad = o.pad || m.pad; m.core = o.core;
+      set(rows, o = {}) { m.at = o.at || null; m.rows = rows; m.details = o.details || []; m.sel = o.sel || ""; m.route = o.line || []; m.pad = o.pad || m.pad; m.core = o.core;
         if ("here" in o) m.here = o.here;
         if (!m.eng) return;
         m.eng.line(m.lines());
@@ -679,21 +679,35 @@ const GMap = (() => {
       select(k) { m.sel = k; if (m.audio) return; const r = m.lookup(k); if (!m.eng) return; m.eng.layout(); if (r && r.lat != null) m.eng.pan(r.lat, r.lon); },
       lines() { return m.audio?.line.length ? m.route.concat(m.audio.line) : m.route; },
       line(p) { if (p === m.route) return; m.route = p; m.eng?.line(m.lines()); },
-      // Narration is an overlay on the overview. Never fit the camera on a
-      // cue, a seek or dismissal. Only the explicit All stops action fits it.
+      // Changing the active pin never changes the overview camera.
       scenes(layer) {
+        if (!layer) m.pendingStops = null;
         if (!m.audio && !layer) return;
         if (layer) m.eng?.highlight("");
         m.audio = layer;
         m.eng?.line(m.lines());
         if (el.isConnected && m.eng) (m.eng.refreshPins || m.eng.layout)();
       },
-      frameStops() {
-        const points = m.audio?.rows.map(r => [r.lat, r.lon]);
-        if (points?.length > 1) m.eng?.fit(points, m.pad, false, false, true);
+      frameStops(points = m.audio?.rows.map(r => [r.lat, r.lon])) {
+        if (!points || points.length < 2) return;
+        if (!m.eng || !el.clientWidth || !el.clientHeight) {
+          m.pendingStops = points;
+          return;
+        }
+        m.eng.fit(points, m.pad, false, false, true);
       },
       // A resize or a late start keeps the stops in focus, not the whole route.
-      fit(now) { if (m.at && m.eng && el.clientWidth) return m.eng.fit(m.at, m.pad, now, 1); const p = (m.core || m.rows).filter(r => r.lat != null).map(r => [r.lat, r.lon]); if (p.length && m.eng && el.clientWidth) m.eng.fit(p, m.pad, now); },
+      fit(now) {
+        if (!m.eng || !el.clientWidth || !el.clientHeight) return;
+        if (m.pendingStops) {
+          const points = m.pendingStops;
+          m.pendingStops = null;
+          return m.eng.fit(points, m.pad, now, false, true);
+        }
+        if (m.at) return m.eng.fit(m.at, m.pad, now, 1);
+        const p = (m.core || m.rows).filter(r => r.lat != null).map(r => [r.lat, r.lon]);
+        if (p.length) m.eng.fit(p, m.pad, now);
+      },
       focus(pts) { m.at = pts; if (m.eng) { m.eng.layout(); m.eng.fit(pts, m.pad, false, 1); } },
       me(p, go) { m.here = p; if (!m.eng) return; m.eng.layout(); if (go) m.eng.fit([p], m.pad); },
       start(e) { m.eng = e; e.line(m.lines()); m.fit(1); opt.onEngine?.(!!e.google); },

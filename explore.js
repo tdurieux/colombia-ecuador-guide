@@ -327,11 +327,12 @@ ${t?.near && T.here ? `<div class="row ps">${["restaurants", "supermarket", "pha
     document.querySelectorAll("#exlist [data-r]").forEach(b => b.setAttribute("aria-pressed", res.rows[+b.dataset.r].k === place));
   };
   function choose(k, scroll, drag) { preview(); selectedDay = drag?.i; sel = k; tick(); showCard(); if (!drag) strip(); map.pad = pad(); map.line(route()); map.select(k); if (k && !wide() && !guideRows) scrollTo({ top: 0 }); if (scroll && k) {
+      if (cards) x.finishResults();
       const row = cards ? $("exlist").querySelector(`[data-pin="${guideRows.findIndex(r => r.k === selectedPlace())}"]`) : $("exlist").querySelector('.rw[aria-pressed="true"]');
       row?.scrollIntoView({ block: "nearest", behavior: "instant" });
     } }
   function ask(keep, refit) { if (guideRows || !$("exlist")) return; preview(); selectedDay = undefined; res = answer(st.q); if ((res.t?.id || st.q) != topic) { topic = res.t?.id || st.q; F = none(); } res.all = res.rows; if (res.all.length > 8) res.rows = res.all.filter(pass); if (res.t?.id != "trip") cat = ""; map.cat = cat; map.numbered = res.t?.id === "trip"; const old = sel; sel = keep && res.rows.some(r => r.k == old) ? old : wide() && st.q.trim() && res.rows.length < (docked() ? 2 : 4) && res.rows[0]?.lat != null ? res.rows[0].k : ""; if (!keep) adding = false;
-    $("exlist").innerHTML = list(); if (!keep) $("exlist").scrollTop = 0; showCard(); strip(); map.me(T.here); map.set(res.rows, { details: res.t?.id === "trip" ? localPins(res.rows) : [], sel, line: route(), pad: pad(), fit: !keep || refit || last != st.q }); follow(); last = st.q;
+    $("exlist").innerHTML = list(); if (!keep) $("exlist").scrollTop = 0; showCard(); strip(); map.set(res.rows, { here: T.here, details: res.t?.id === "trip" ? localPins(res.rows) : [], sel, line: route(), pad: pad(), fit: !keep || refit || last != st.q }); follow(); last = st.q;
     $("asks").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.ask == (res.t && !res.none && res.t.q)));
     const c = $("asks").querySelector("[aria-pressed=true]"); if (c) $("asks").scrollTo({ left: c.offsetLeft - 60 }); else $("asks").scrollTo({ left: 0 }); }
 
@@ -346,7 +347,9 @@ ${t?.near && T.here ? `<div class="row ps">${["restaurants", "supermarket", "pha
   // Compare rendered markup so filters, new guide data and edits invalidate it.
   let index;
   function results(page) {
-    if (page.cacheIndex && page.body === index?.html) {
+    if (page.cacheIndex && page.cacheIndex === index?.html &&
+        index.list.querySelectorAll(".guide-stop").length === page.rows.length) {
+      page.more = null;
       const list = index.list;
       list.querySelector(".preview")?.classList.remove("preview");
       list.querySelectorAll("[data-s]").forEach(b => b.setAttribute("aria-pressed", saved.has(b.dataset.s)));
@@ -356,7 +359,7 @@ ${t?.near && T.here ? `<div class="row ps">${["restaurants", "supermarket", "pha
     const list = document.createElement("div");
     list.id = "exlist";
     if (page.body) list.innerHTML = `<div class="guide-results">${page.body}</div>`;
-    if (page.cacheIndex) index = { html: page.body, list };
+    if (page.cacheIndex) index = { html: page.cacheIndex, list };
     return list;
   }
   function clearContent() {
@@ -492,7 +495,7 @@ ${t?.near && T.here ? `<div class="row ps">${["restaurants", "supermarket", "pha
   main.addEventListener("keydown", e => {
     if (e.key === "Escape" && !document.querySelector("dialog[open]")) $("excard")?.querySelector("[data-shut]")?.click();
   });
-  const hoverTarget = ".ex [data-pin], .ex .rw[data-r], .ex .pn, [data-tmap] .pn, .scrolly .dy";
+  const hoverTarget = ".ex [data-pin], .ex .rw[data-r], .ex .pn, [data-tmap] .pn, .scrolly .dy, [data-sg-stop]";
   const track = e => {
     if (e.pointerType === "touch" || (e.type === "pointerover" && e.buttons)) return;
     if (e.type === "focusin" && !e.target.matches(":focus-visible")) return;
@@ -500,7 +503,9 @@ ${t?.near && T.here ? `<div class="row ps">${["restaurants", "supermarket", "pha
     if (!target || target.contains(e.relatedTarget)) return;
     const enter = e.type === "pointerover" || e.type === "focusin";
     if (target.classList.contains("local")) return;
-    if (target.closest(".ex")) {
+    if (target.dataset.sgStop) {
+      map?.highlight(enter ? target.dataset.sgStop : "");
+    } else if (target.closest(".ex")) {
       preview(enter ? target.dataset.stop || res.rows[target.dataset.pin ?? target.dataset.r]?.k : "");
     } else {
       const { i: day, stop: key } = target.dataset;
@@ -530,7 +535,7 @@ ${t?.near && T.here ? `<div class="row ps">${["restaurants", "supermarket", "pha
     }
     else if ("add" in d) { adding = !adding; b.textContent = adding ? "Now tap the map" : "Add a pin"; b.setAttribute("aria-pressed", adding); }
     else if (d.unpin) { T.unpin(d.unpin); sel = ""; ask(1); }
-    else if ("near" in d) { b.textContent = "Looking…"; T.locate().then(() => { ask(); map.me(T.here); }, m => { $("exmsg").textContent = m; b.textContent = "Use my position"; }); } });
+    else if ("near" in d) { b.textContent = "Looking…"; T.locate().then(() => ask(), m => { $("exmsg").textContent = m; b.textContent = "Use my position"; }); } });
   main.addEventListener("change", e => { const f = e.target.dataset.f; if (f) { F[f] = e.target.value; if (f == "w" && F.t != "all" && !res.all.some(pass)) F.t = "all"; refilter(); return; } if (e.target.id == "which") { st.trip = e.target.value; store.set("trip2", st.trip); ask(); $("which")?.focus(); } });
 
   /* a trip page: the map and the profile follow the day you are reading */
@@ -550,18 +555,18 @@ ${t?.near && T.here ? `<div class="row ps">${["restaurants", "supermarket", "pha
     const pad = wide() ? { top: 60, left: 60, bottom: 60, right: 130 } : {
       get top() { return innerHeight > 500 ? 94 : 24; }, left: 36, bottom: 24, right: 84
     };
-    trip.set(rows, { pad, details: localPins(rows) });
     if (typeof GUIDE === "undefined") x.loadGuides().then(() => {
       if (tm !== trip) return;
       trip.details = localPins(rows);
       trip.eng?.layout();
     });
-    const D = ROUTES[r].days, days = [...document.querySelectorAll(".dy")]; let now = -1;
+    const D = ROUTES[r].days;
+    let days = [], now = -1;
     dayPlace = i => D[i][2].includes(DAY[r][i][2]) ? DAY[r][i][2] : D[i][2].at(-1);
     const show = i => {
       if (i === now) return;
       now = i;
-      days.forEach((d, k) => d.classList.toggle("on", k === i));
+      days.forEach(d => d.classList.toggle("on", +d.dataset.i === i));
       const { stops, line } = GMap.dayRoute(r, i), k = dayPlace(i);
       tm.sel = k;
       tm.line(line);
@@ -576,13 +581,20 @@ ${t?.near && T.here ? `<div class="row ps">${["restaurants", "supermarket", "pha
         (i === from ? [dayPlace(i)] : stops).forEach(id => ids.add(id));
       }
       now = -1;
-      days.forEach(d => d.classList.remove("on"));
+      seen.disconnect();
+      days = [...main.querySelectorAll(".chapter-days:not([hidden]) .dy")];
+      days.forEach(d => { d.classList.remove("on"); seen.observe(d); });
       tm.sel = "";
-      tm.line(legs);
-      tm.focus([...ids].map(id => [by[id].lat, by[id].lon]));
+      const points = [...ids].map(id => [by[id].lat, by[id].lon]);
+      if (!trip.rows.length) {
+        trip.set(rows, { pad, details: localPins(rows), line: legs, at: points, instant: true });
+      } else {
+        trip.line(legs);
+        trip.focus(points);
+      }
       P2.forEach(p => p.kind === "hero" && p.set(-1));
     };
-    seen = new IntersectionObserver(l => { const e = l.filter(e => e.isIntersecting).at(-1); if (e) show(+e.target.dataset.i); }, { rootMargin: wide() ? "-30% 0px -65% 0px" : "-44% 0px -50% 0px" }); days.forEach(d => seen.observe(d)); };
+    seen = new IntersectionObserver(l => { const e = l.filter(e => e.isIntersecting && days.includes(e.target)).at(-1); if (e) show(+e.target.dataset.i); }, { rootMargin: wide() ? "-30% 0px -65% 0px" : "-44% 0px -50% 0px" }); };
   const profiles = r => { P2.forEach(p => p.stop()); P2 = [...document.querySelectorAll("[data-prof]")].map(el => { const k = el.dataset.prof, t = el.dataset.r || r, S = Profile.stops(t); let picked;
     const o = { hero: { names: true, pick: s => { picked = s; } }, place: { at: S.findIndex(s => s.id == el.dataset.id), pick: s => location.hash = s.id }, today: { at: S.findIndex(s => iso(s.date) == el.dataset.day), pick: s => T.showDay(iso(s.date)) } }[k];
     // Drag along the trip, then let go to open that day. A click never follows a scroll that began on the chart.

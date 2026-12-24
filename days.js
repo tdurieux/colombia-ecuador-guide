@@ -50,8 +50,8 @@ const DAYS = [
 ["2027-02-13","barichara","Camino Real to Guane","barichara",["camino-real"],["Shambalá"],"Leave early, carry water and return by local bus or taxi.","Walk 2–3 h downhill, then ride back",[]],
 ["2027-02-14","barichara","A free day in Barichara","barichara",[],[],"Leave room for heat, road delays or a second village walk.","",[]],
 ["2027-02-15","villa-de-leyva","South to Villa de Leyva","villa-de-leyva",[],[],"Start in daylight and keep the evening free. No return to Bucaramanga.","One-way driver via San Gil and Barbosa, 5–7 h",[]],
-["2027-02-16","villa-de-leyva","First light on Plaza Mayor","villa-de-leyva",[],[],"Walk the whitewashed streets before the day visitors arrive.","On foot",[]],
-["2027-02-17","villa-de-leyva","Casa Terracota and Ráquira pottery","villa-de-leyva",["casa-terracota"],[],"Arrange a workshop and return driver ahead of time.","Local car",[]],
+["2027-02-16","villa-de-leyva","Casa Terracota and Ráquira pottery","villa-de-leyva",["casa-terracota"],[],"Arrange a workshop and return driver ahead of time.","Local car",[]],
+["2027-02-17","villa-de-leyva","First light on Plaza Mayor","villa-de-leyva",[],[],"Walk the whitewashed streets before the day visitors arrive.","On foot",[]],
 ["2027-02-18","villa-de-leyva","A quiet day in the countryside","villa-de-leyva",[],[],"Check the road south. Return to Bogotá early if conditions look uncertain.","",[]],
 ["2027-02-19","bogota","Back to Bogotá","bogota",[],[],"Travel in the morning. Keep the first evening quiet.","Car or bus, 4–5 h with traffic",[]],
 ["2027-02-20","bogota","Goldwork and the stories behind it","bogota",["candelaria-walk"],[],"Give the Gold Museum a full morning now that the pair are back in Bogotá. Check gallery access before setting out. If closed, walk the historic centre by daylight.","Taxi and on foot",[]],
@@ -168,8 +168,8 @@ const DAY_LINES = {
 "barichara|2027-02-13":"Walk the cobbled Camino Real downhill to Guane, then ride back to a free afternoon.",
 "barichara|2027-02-14":"Breakfast on the main square and nothing you have to do.",
 "villa-de-leyva|2027-02-15":"A long drive by way of San Gil, with late light on Plaza Mayor if you arrive in time.",
-"villa-de-leyva|2027-02-16":"Cross Plaza Mayor before the visitors arrive, then take a long lunch off the square.",
-"villa-de-leyva|2027-02-17":"A whole house fired as one piece of clay, then an afternoon with a potter in Ráquira.",
+"villa-de-leyva|2027-02-16":"A whole house fired as one piece of clay, then an afternoon with a potter in Ráquira.",
+"villa-de-leyva|2027-02-17":"Cross Plaza Mayor before the visitors arrive, then take a long lunch off the square.",
 "villa-de-leyva|2027-02-18":"A country walk if the tracks are dry, and time to do very little.",
 "bogota|2027-02-19":"A quiet day to settle back in at 2,600 metres.",
 "bogota|2027-02-20":"A full morning of gold and the Muisca raft, then lunch near Parque Santander.",
@@ -194,6 +194,6 @@ const DAY_LINES = {
 const HIGHLIGHTS = new Set([
 "bogota|2027-01-02","cocora|2027-01-04","guatape|2027-01-08","cartagena|2027-01-12","rosario|2027-01-14",
 "quito|2027-01-19","otavalo|2027-01-23","quilotoa|2027-01-26","ingapirca|2027-01-31","cajas|2027-02-01",
-"barranquilla|2027-02-06","chicamocha|2027-02-11","barichara|2027-02-13","villa-de-leyva|2027-02-17","bogota|2027-02-23",
+"barranquilla|2027-02-06","chicamocha|2027-02-11","barichara|2027-02-13","villa-de-leyva|2027-02-16","bogota|2027-02-23",
 "ciudad-perdida|2027-02-13","tayrona|2027-02-16","villa-de-leyva|2027-02-21"
 ]);

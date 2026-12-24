@@ -26,7 +26,8 @@ const Plan = (() => {
     if (!i) return ""; if (a == b && !(P[i].g.split("|")[0] != b)) return ""; const w = WAY[a + ">" + b]; if (w) return w; if (a == b) return src(P[i])?.[7] || ""; const n = Math.round(km(by[a], by[b])); return n > 260 ? `Plane, about ${n} km. Check the route` : `By road, ${n} km in a straight line. Check the time`; };
 
   /* what the rest of the site reads */
-  const label = t => day(t).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  const shortDate = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  const label = t => shortDate.format(day(t));
   function apply() {
     const R = ROUTES.all, D = P.map((d, i) => { const s = src(d); return { t: date(i), s, d }; });
     R.days = D.map(({ t, d, s }, i) => [label(t), title(i), [d.p], s && s[6] || "", travel(i)]);

@@ -25,6 +25,49 @@ const spots = load("travel.js", "SPOT");
 assert.deepEqual(audio.features.jimenez.ll, audio.features.gaitan.ll, "Both references should mark the same crossing");
 const art = load("audio-art.js", "GuideArt");
 load("audio-studies.js", "addGuideStudies")(audio, art.plates);
+// A written article may point inside a chapter. A valid chapter alone doesn't
+// guarantee that its illustration or start paragraph still exists after edits.
+const essays = load("place-essays.js", "PLACE_ESSAYS");
+const editorial = load("editorial.js", "EDITORIAL");
+const sightCopy = load("sights.js", "SIGHT");
+const visitCopy = load("visits.js", "ONE");
+const openings = new Set();
+for (const [id, item] of Object.entries(places)) {
+  const essay = essays[id];
+  assert.equal(essay.passages.length, essay.sections.length, id);
+  openings.add(essay.intro[0]);
+  for (const [ch, index, caption] of essay.passages) {
+    const chapter = item.chapters[ch];
+    assert(chapter?.s.split("\n\n")[index], `Missing passage at ${id}/${ch}/${index}`);
+    if (caption) {
+      const cue = chapter.scenes?.find(s => s.index === index);
+      const scene = scenes[cue?.key];
+      assert(photos[scene?.photo]?.[scene?.index || 0], `Missing captioned photograph at ${id}/${ch}/${index}`);
+    }
+  }
+}
+for (const [id, item] of Object.entries(sights)) {
+  const {reading, story} = sightCopy[id];
+  if (reading) {
+    for (const part of reading) assert(item.chapters[part.chapter], id);
+    openings.add(story[0]);
+  } else {
+    const copy = editorial.sights[id];
+    assert(copy?.heading && copy.history && copy.focus && copy.opening && copy.detail && item.chapters[2], id);
+    openings.add(copy.opening);
+  }
+}
+for (const [id, item] of Object.entries(visits)) {
+  const copy = editorial.visits[id];
+  assert(copy?.heading && copy.focus && copy.opening && copy.detail, id);
+  openings.add(copy.opening);
+  for (const step of visitCopy[id].steps)
+    assert(item.chapters.slice(1).some(c => c.t === step.n), `Missing passage for ${id} / ${step.n}`);
+}
+// A staged render may contain only the guides whose text changed.
+const scriptCount = [places, sights, visits].reduce((n, group) => n + Object.keys(group).length, 0);
+assert.equal(openings.size, scriptCount, "Each recording should have a distinct written opening");
+
 let now = 0;
 const field = runInNewContext(read("field-guide.js") + "\nFieldGuide", {performance:{now: () => now}});
 // The enlarged map must pick up the inline position, including after a
@@ -126,11 +169,36 @@ assert.equal(torres("Virgilio Barco Library")[0].ch, sights["bogota/0"].chapters
 const coffee = indexTopics(visits["coffee-farm"], visits["coffee-farm"].title);
 assert.match(visits["coffee-farm"].chapters[coffee("Milling")[0].ch].t, /Wet mill/);
 assert.match(coffee("Milling")[0].text, /depulping machine/);
-assert.equal(coffee("Weavers of Barrio San José")[0].ch, visits["coffee-farm"].chapters.length - 1);
+assert.match(coffee("Tasting")[0].text, /compost heap/);
+assert.match(visits["coffee-farm"].chapters.at(-1).s, /brewed coffee/);
+assert.equal(sights["salento/1"].chapters.at(-1).scenes[0].key, "filandia/2");
+
+// Catch copied material even if a paragraph is split, re-punctuated or
+// introduced with different opening words. Short place names can recur.
+const spokenPhrases = new Map();
+
+const links = runInNewContext(read("guide-links.js") + "\nGuideLinks", {
+  PLACES: destinations, GUIDE: guide, MUSEUMS: museums, DO: activities, AUDIO: audio
+});
+links.init();
+assert.equal(links.get("bogota/5").href, "#museo-del-oro");
+assert.equal(links.get("bogota/0").href, "#sight-bogota-0");
+assert.equal(links.get("bogota/9").href, "#sight-bogota-9");
 
 function check(key, title, item) {
   const track = recordings[key];
   const id = key.slice(key.indexOf("/") + 1);
+  const source = links.get(id);
+  assert.equal(source.kind + "s/" + source.id, key);
+  const related = links.related(source);
+  assert(related.length >= 1 && related.length <= 2, "Missing or excessive suggestions for " + key);
+  assert.equal(new Set(related.map(t => t.href)).size, related.length);
+  for (const target of related) {
+    assert.notEqual(target.href, source.href);
+    if (!staged || requireAll) assert(recordings[target.kind + "s/" + target.id], "Missing suggested recording for " + key);
+  }
+  const last = item.chapters.at(-1);
+  if (last.topic === "Compare") assert.equal(related[0].id, last.scenes[0].key, "Closing comparison in " + key);
   const points = new Set();
   const search = indexTopics(item, title);
   assert(photos[item.photo || id]?.[0], "Missing opening image for " + key);
@@ -140,6 +208,16 @@ function check(key, title, item) {
     if (chapter.topic) assert.equal(search(chapter.topic)[0]?.ch, ch, chapter.topic + " in " + key);
     assert(!/\[(?:scene|map|draw):/.test(chapter.s), "Malformed audio tag in " + key);
     const paragraphs = chapter.s.split("\n\n");
+    for (const paragraph of paragraphs) {
+      const words = paragraph.toLowerCase().match(/[\p{L}\p{N}]+/gu);
+      assert(words?.length, "Empty narration in " + key);
+      for (let i = 0; i + 12 <= words.length; i++) {
+        const phrase = words.slice(i, i + 12).join(" ");
+        const other = spokenPhrases.get(phrase);
+        if (other && other !== key) assert.fail(`Repeated passage in ${key} and ${other} — ${phrase}`);
+        spokenPhrases.set(phrase, key);
+      }
+    }
     let last = -1;
     for (const ref of chapter.mentions || []) {
       const feature = audio.features[ref.key] || scenes[ref.key];
@@ -183,8 +261,16 @@ function check(key, title, item) {
   if (key.startsWith("places/")) {
     assert(points.size >= 2, "Expected distinct timed map locations in " + key);
     assert(item.title, "Missing title for " + key);
+  } else if (item.type === "activity" && item.chapters.at(-1).topic !== "Compare") {
+    const last = item.chapters.at(-1);
+    assert(last.topic && last.t !== "Look closer", "Name the closing observation in " + key);
   } else {
     const last = item.chapters.at(-1);
+    // The Candelaria walk revisits Jiménez to reconstruct the crossing on the 1890 plan.
+    if (item.type === "activity" && sights[item.photo] && id !== "candelaria-walk") {
+      assert.notEqual(last.scenes?.[0]?.key, sights[item.photo].chapters.at(-1).scenes[0].key,
+        "Activity repeats its sight’s comparison in " + key);
+    }
     const cue = last.scenes?.[0];
     assert.equal(last.topic, "Compare", key);
     assert.equal(cue?.index, 0, "Missing comparison scene in " + key);

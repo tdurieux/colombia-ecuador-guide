@@ -31,7 +31,7 @@ const DayPlan = x => {
     const bars = L.map((s, i) => { const at = X(mins(s.at)), n = L[i + 1] ? X(mins(L[i + 1].at)) : 100, w = Math.max(1, Math.min(n - at, X(mins(s.at) + (s.min || 60)) - at)), k = GO.has(s.k) && !/walk|hike|cable/.test(s.k) ? "go" : /eat|coffee|market/.test(s.k) ? "eat" : /sleep|relax|check/.test(s.k) ? "off" : "do"; return `<i class="k-${k}${w < 6.6 ? " nr" : ""}" style="left:${at.toFixed(2)}%;width:${w.toFixed(2)}%" title="${esc(s.at + " " + s.t)}">${w > (k == "go" ? 3.2 : 4) ? `<b>${ico(s.k)}</b>` : ""}</i>`; }).join("");
     return `<div class="dch" role="img" aria-label="${esc(`From ${L[0].at} to ${trip ? clock(endOfDay(L)) : L.at(-1).at}` + (show ? `, between ${lo.toLocaleString("en-US")} and ${hi.toLocaleString("en-US")} metres` : ""))}">${show ? `<div class="dcg"><svg viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><clipPath id="${u}"><path d="M0 200L${line}L1000 200Z"/></clipPath><g clip-path="url(#${u})">${ZONES.map(z => { const y0 = Math.max(0, Y(Math.min(z.to, t)) * 2), y1 = Math.min(200, Y(Math.max(z.from, b)) * 2); return z.to > b && z.from < t && y1 > y0 ? `<rect class="z-${z.id}" x="0" width="1000" y="${(z.to >= t ? 0 : y0).toFixed(1)}" height="${(( z.from <= b ? 200 : y1) - (z.to >= t ? 0 : y0) + .5).toFixed(1)}"/>` : ""; }).join("")}<rect class="ngt" width="1000" height="200" fill="url(#${u}n)"/></g><defs><linearGradient id="${u}n"><stop offset="0"/><stop offset="${X(335) / 100}"/><stop offset="${X(385) / 100}" stop-opacity="0"/><stop offset="${X(1070) / 100}" stop-opacity="0"/><stop offset="${X(1125) / 100}"/><stop offset="1"/></linearGradient></defs><path class="rg" d="M${line}" vector-effect="non-scaling-stroke"/></svg><span class="dhi">${lo.toLocaleString("en-US")} to ${hi.toLocaleString("en-US")} m</span></div>` : ""}<div class="dtl"><u style="left:0;width:${X(360)}%"></u><u style="left:${X(1095)}%;right:0"></u>${ticks.slice(1).map(time => `<em style="left:${X(time)}%"></em>`).join("")}${bars}</div><div class="dax">${ticks.map(time => `<span style="left:${X(time)}%">${time / 60 % 24}:00</span>`).join("")}</div></div>`;
   }
-  const chip = (href, icon, t, c = "") => `<a class="lnkc ${c}" href="${esc(href)}"${ext(href)}>${ico(icon)}${t}</a>`;
+  const chip = (href, icon, t) => `<a class="lnkc" href="${esc(href)}"${ext(href)}>${ico(icon)}${t}</a>`;
   const leg = (s, prev) => { const l = s.leg; if (!l || !l.by) return ""; const b = l.by.toLowerCase(), k = /fly|flight|plane/.test(b) ? "fly" : /bus/.test(b) ? "bus" : /boat|ferry|launch/.test(b) ? "boat" : /jeep|4x4|willys/.test(b) ? "jeep" : /cable|gondola/.test(b) ? "cable" : /metro|tram|train/.test(b) ? "train" : /foot|walk/.test(b) ? "walk" : "drive";
     return `<p class="leg2">${ico(k)}<span>${esc([l.by[0].toUpperCase() + l.by.slice(1), l.min && long(l.min) || (l.min ? Math.round(l.min / 60) + " h" : ""), l.km && l.km + " km", l.cost].filter(Boolean).join(" · "))}</span>${s.q && prev?.q && prev.q != s.q ? a(`https://www.google.com/maps/dir/?api=1&origin=${enc(prev.q)}&destination=${enc(s.q)}${k == "walk" ? "&travelmode=walking" : /bus|train|cable/.test(k) ? "&travelmode=transit" : ""}`, "Route") : ""}</p>`; };
   // A planned meal can have a custom title. Keep its saved destination.
@@ -43,13 +43,46 @@ const DayPlan = x => {
     const list = s.k === "sleep" ? STAY : EAT;
     return list.filter(e => e[1] === p && s.t.includes(e[0])).sort((a, b) => s.t.indexOf(a[0]) - s.t.indexOf(b[0]));
   };
-  const row = (s, i, L, p, here, trip) => { const g = sight(s.r), m = g && g.s.m;
-    return `<li class="k-${GO.has(s.k) ? "go" : /eat|coffee|market/.test(s.k) ? "eat" : "do"}">${leg(s, L[i - 1])}<div class="dst"><span class="dic">${ico(s.k)}</span><div><p class="dtm"><b>${s.at}</b>${s.min && s.min < 600 ? ` to ${clock(mins(s.at) + s.min)} · ${long(s.min)}` : ""}<span>${NAME[s.k] || ""}</span></p><p class="dtt">${esc(s.t)}</p>${s.why ? `<p class="dwy">${esc(s.why)}</p>` : ""}<p class="lks">${g ? chip(here == g.id ? "#s-" + g.n : g.s.m ? "#" + g.s.m : `#sight-${g.id}-${g.n}`, g.s.kind || "see", esc(g.s.n.replace(/[:(].*/, "").trim()), here == g.id ? "in" : "") : ""}${g && trip ? audioLink(g.id + "/" + g.n, "icon") : ""}${m && here == g.id ? chip("#" + m, "museum", "Museum guide") : ""}${venues(s, p).map(e => chip(venueUrl(e), s.k === "sleep" ? "stay" : EATS[e[6].type][1], esc(e[0]))).join("")}${s.q ? chip(gm(s.q), "pin", "Map") : ""}${s.url || g?.s.url ? chip(s.url || g.s.url, "web", "Details") : ""}</p></div></div></li>`; };
+  const stepLinks = (s, p, trip) => {
+    const g = sight(s.r), links = [];
+    if (g) {
+      const href = g.s.m ? "#" + g.s.m : `#sight-${g.id}-${g.n}`;
+      links.push(chip(href, g.s.kind || "see", esc(g.s.n.replace(/[:(].*/, "").trim())));
+      if (trip) links.push(audioLink(g.id + "/" + g.n, "icon"));
+    }
+    for (const e of venues(s, p)) links.push(chip(venueUrl(e), s.k === "sleep" ? "stay" : EATS[e[6].type][1], esc(e[0])));
+    if (s.q) links.push(chip(gm(s.q), "pin", "Map"));
+    const url = s.url || g?.s.url;
+    if (url) links.push(chip(url, "web", "Details"));
+    return links.length ? `<p class="lks">${links.join("")}</p>` : "";
+  };
+  const row = (s, i, L, p, trip) => {
+    return `<li class="k-${GO.has(s.k) ? "go" : /eat|coffee|market/.test(s.k) ? "eat" : "do"}">${leg(s, L[i - 1])}<div class="dst"><span class="dic">${ico(s.k)}</span><div><p class="dtm"><b>${s.at}</b>${s.min && s.min < 600 ? ` to ${clock(mins(s.at) + s.min)} · ${long(s.min)}` : ""}<span>${NAME[s.k] || ""}</span></p><p class="dtt">${esc(s.t)}</p>${s.why ? `<p class="dwy">${esc(s.why)}</p>` : ""}${stepLinks(s, p, trip)}</div></div></li>`; };
   // "05:30–18:00", with a mark when the day ends past midnight
   const range = L => { const end = endOfDay(L); return L[0].at + "–" + clock(end) + (end >= 1440 ? ' <abbr title="Next day">(+1)</abbr>' : ""); };
+  // Place pages share a single time column across days, including suggested itineraries.
+  function agenda({ p, t, date, L }, notes) {
+    const heights = L.map(s => s.m ?? ALT[p] ?? 0);
+    const low = Math.min(...heights), high = Math.max(...heights);
+    const altitude = high - low > 120 ? `<small>${ico("hike")}${low.toLocaleString("en-US")}–${high.toLocaleString("en-US")} m</small>` : "";
+    const steps = L.map((s, i) => {
+      const end = s.min && s.min < 600 ? mins(s.at) + s.min : null;
+      return `<li>${leg(s, L[i - 1])}
+        <div class="agenda-time"><b>${esc(s.at)}</b>${end ? `<span>–${clock(end)}${end >= 1440 ? " (+1)" : ""}</span>` : ""}</div>
+        <div class="agenda-kind">${ico(s.k)}${NAME[s.k] || ""}</div>
+        <div class="agenda-plan">${esc(s.t)}${s.why ? `<p class="dwy">${esc(s.why)}</p>` : ""}${stepLinks(s, p)}</div>
+      </li>`;
+    }).join("");
+    return `<article class="agenda-day">
+      ${t || date || altitude ? `<header>${date ? `<time>${esc(date)}</time>` : ""}${t ? `<h3>${esc(t)}</h3>` : ""}${altitude}</header>` : ""}
+      <ol>${steps}</ol>${notes}
+    </article>`;
+  }
   // o: { p place id, t title, date, L steps, rain, cost, here (id of the guide page you are on), trip (scale the chart to the day, play buttons beside the sights) }
   const card = o => { const L = o.L; if (!L.length) return `<article class="dc2 z-${zoneOf(o.p).id}">${o.t ? `<header>${o.date ? `<time>${esc(o.date)}</time>` : ""}<h3>${esc(o.t)}</h3></header>` : ""}<p class="sub">Nothing planned yet.</p></article>`;
-    const list = `<ol class="dls">${L.map((s, i) => row(s, i, L, o.p, o.here, o.trip)).join("")}</ol>${o.rain || o.cost ? `<div class="dft">${o.rain ? `<p>${ico("rain")}<span><b>If it rains or something is shut</b> ${esc(o.rain)}</span></p>` : ""}${o.cost ? `<p>${ico("money")}<span><b>Cost for one person</b> ${esc(o.cost)}</span></p>` : ""}</div>` : ""}`;
+    const notes = o.rain || o.cost ? `<div class="dft">${o.rain ? `<p>${ico("rain")}<span><b>If it rains or something is shut</b> ${esc(o.rain)}</span></p>` : ""}${o.cost ? `<p>${ico("money")}<span><b>Cost for one person</b> ${esc(o.cost)}</span></p>` : ""}</div>` : "";
+    if (o.here) return agenda(o, notes);
+    const list = `<ol class="dls">${L.map((s, i) => row(s, i, L, o.p, o.trip)).join("")}</ol>${notes}`;
     return `<article class="dc2 z-${zoneOf(o.p).id}">${o.t ? `<header>${o.date ? `<time>${esc(o.date)}</time>` : ""}<h3>${esc(o.t)}</h3></header>` : ""}${chart(L, o.p, o.trip)}${list}</article>`; };
   return { card, chart, range, sight, clock, mins, NAME, venues };
 };

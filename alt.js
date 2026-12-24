@@ -132,7 +132,7 @@ const Profile = (() => {
     const up = () => { if (held) o.done?.(); held = false; }; el.addEventListener("pointerup", up); el.addEventListener("pointercancel", () => { up(); o.hover?.(null); mark(keep); });
     el.addEventListener("pointerleave", () => { if (!held) { mark(keep); o.hover?.(null); } });
     el.addEventListener("keydown", e => { const n = { ArrowRight: cur + 1, ArrowUp: cur + 1, ArrowLeft: cur - 1, ArrowDown: cur - 1, Home: 0, End: S.length - 1 }[e.key]; if (n == null) return; e.preventDefault(); choose(Math.min(S.length - 1, Math.max(0, n))); o.done?.(); });
-    const ro = new ResizeObserver(() => { if (el.clientWidth != W || el.clientHeight != H) draw(); }); ro.observe(el); draw(); keep = cur;
+    const ro = new ResizeObserver(() => { if (el.clientWidth != W || el.clientHeight != H) draw(); }); ro.observe(el); keep = cur;
     return { stops: S, preview(i) { if (!held) mark(i ?? keep); }, set(i) { keep = i; mark(i); }, stop() { ro.disconnect(); }, draw };
   }
   return { mount, mini, stops, short, smooth, reset: r => { delete cache[r]; } };

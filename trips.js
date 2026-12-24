@@ -2,7 +2,7 @@
 // (null = not known), price as published, book ahead (1 = yes), text, meeting point, source
 const DO = [
 ["salmona-tour","Salmona architecture tour","bogota","Architecture",9,1,null,"COP 728,000–960,000 per group",1,"All the major buildings in one day, with the foundation that keeps the architect's archive. Weekdays only.","Arrange with the foundation","https://www.fundacionrogeliosalmona.org/visitas-guiadas-recorridos-1-5-pers/obra-completa"],
-["candelaria-walk","Old Bogotá and the Gold Museum","bogota","Culture",4,1,2,"Gold Museum about COP 10,000",0,"García Márquez centre, Plaza de Bolívar and the colonial streets, ending with the gold.","Plaza de Bolívar","https://www.banrepcultural.org/bogota/museo-del-oro"],
+["candelaria-walk","Old Bogotá and the Gold Museum","bogota","Culture",4,1,2,"Gold Museum COP 21,000",0,"García Márquez centre, Plaza de Bolívar and the colonial streets, ending with the gold.","Plaza de Bolívar","https://www.banrepcultural.org/bogota/museo-del-oro"],
 ["monserrate","Monserrate at sunset","bogota","Views",2,1,12,"COP 35,000 return (2026)",0,"The audio walk describes sunset. For the shared trip try a clear morning by funicular or cable car.","Lower station, Carrera 2 Este","https://monserrate.co/es/horarios-y-tarifas/"],
 ["salt-cathedral","Zipaquirá Salt Cathedral","zipaquira","Architecture",5,1,38,"COP 125,000",1,"A nave as tall as a real cathedral, 180 metres underground.","Parque de la Sal, Zipaquirá","https://bogotaturismo.com/catedral-de-sal-zipaquira-precios-como-llegar/"],
 ["cocora-loop","Cocora Valley full loop","cocora","Hike",6,2,18,"About COP 60,000 at the gates, cash",0,"River, swinging bridges, hummingbirds, then the wax palms. 12–15 km.","Jeeps leave from Salento square",""],
@@ -12,7 +12,7 @@ const DO = [
 ["comuna-13","Comuna 13 with a local guide","medellin","Culture",4,1,19,"from $19",1,"Escalators, murals, street food and a cable car, with someone who grew up there.","San Javier metro station","https://www.getyourguide.com/colombia-l168994/guided-tours-tc1144/"],
 ["metrocable","Cable car to Parque Arví","medellin","Views",4,1,null,"Metro ticket plus the Arví cable car",0,"Over the rooftops of the hillside districts, then into the forest.","Acevedo metro station",""],
 ["penol","Climb the Peñol rock","guatape","Hike",8,2,9,"COP 30,000–35,000, cash",0,"About 740 steps, then lunch and painted houses in Guatapé.","North bus terminal, Medellín","https://www.exoticca.com/es/blog/piedra-del-penol/"],
-["camino-real","Camino Real to Guane","barichara","Hike",3,1,0,"Free",0,"An old stone path between two villages, about 5.5 km and mostly downhill.","Top of Calle 4, Barichara",""],
+["camino-real","Camino Real to Guane","barichara","Hike",3,1,0,"Free",0,"An old stone path between two villages, about 5.5 km and mostly downhill.","Calle 1a and Carrera 10, Barichara",""],
 ["earth-workshops","Barichara craft workshops","barichara","Architecture",2,1,null,"Donation or small fee",0,"Rammed earth, stone, paper from the fique plant.","Fundación Escuela Taller",""],
 ["chicamocha-hike","Down into Chicamocha canyon","chicamocha","Hike",7,3,null,"Ask your hotel for a guide",1,"From Los Santos to the near-empty village of Jordán, 885 metres lower. Hot, with no shade. Sleep near Los Santos the night before.","Los Santos",""],
 ["chicamocha-park","Chicamocha park and cable car","chicamocha","Views",6,1,null,"COP 105,000 with the cable car (2026)",0,"Over the canyon and back by cable car, with viewpoints on the rim.","Parque Nacional del Chicamocha","https://parquesdesantander.com/"],
@@ -34,7 +34,7 @@ const DO = [
 ["quito-walk","Old Quito with a local guide","quito","Culture",3,1,0,"Free, tip-based",0,"Plazas, churches, chocolate and the market. Starts at 10:30.","Historic centre","https://communityadventures-ec.com/one-perfect-day-in-quito-the-ultimate-old-town-itinerary/"],
 ["basilica-towers","Climb the Basilica towers","quito","Views",1,2,6,"$4 towers, $2 church",0,"Iron ladders, gargoyles of Andean animals, and the best view of the old town.","Basílica del Voto Nacional","https://quitotrips.com/quito-old-town-guide/"],
 ["brutalist-quito","Brutalist Quito by taxi","quito","Architecture",3,1,10,"Taxi fares, estimated",0,"CIESPAL, Templo de la Dolorosa and the towers of the 1970s.","CIESPAL, Diego de Almagro","https://cae.org.ec/ciespal/"],
-["teleferiqo","TelefériQo cable car","quito","Views",3,2,null,"$9",0,"To 4,050 metres. Leave it until day three.","TelefériQo base station","https://teleferico.com.ec/horarios-y-tarifas/"],
+["teleferiqo","TelefériQo cable car","quito","Views",3,2,null,"$9",0,"To 3,947 metres. Leave it until day three.","TelefériQo base station","https://teleferico.com.ec/horarios-y-tarifas/"],
 ["otavalo-market","Otavalo Saturday market","otavalo","Culture",4,1,0,"Free",0,"The great Andean textile market. Go early.","Plaza de los Ponchos","https://quitotrips.com/otavalo-ecuador/"],
 ["cuicocha-rim","Cuicocha crater rim","otavalo","Hike",5,2,null,"Free or small fee",0,"All the way around a volcanic lake, at over 3,000 metres.","Cuicocha visitor centre",""],
 ["cotopaxi-refuge","Cotopaxi refuge","cotopaxi","Hike",9,3,null,"Shared tours from $73",1,"Loose sand and thin air to about 4,860 metres, then the lagoon.","Day tour from Quito","https://naturegalapagos.com/ecuador-tours/quito-tours/"],

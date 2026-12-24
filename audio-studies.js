@@ -12,7 +12,7 @@ function addGuideStudies(audio, plates) {
   add(audio.places.bogota.chapters[4], 1, "arena", 0, .46);
   add(audio.visits["salmona-tour"].chapters[1], 0, "arena", 0, .57);
   add(audio.sights["filandia/1"].chapters[2], 0, "bays", .63);
-  add(audio.sights["filandia/0"].chapters[2], 0, "wall", 0, .32);
+  add(audio.sights["filandia/0"].chapters[2], 0, "wall", 0, .55);
   add(audio.places.quito.chapters[4], 3, "cantilever");
   add(audio.sights["quito/4"].chapters[0], 0, "cantilever", .12, .87);
   add(audio.visits["brutalist-quito"].chapters[2], 0, "cantilever", .36);
@@ -29,7 +29,7 @@ function addGuideStudies(audio, plates) {
   add(audio.visits["brutalist-quito"].chapters[3], 0, "theatre", .12);
   add(sights["cuenca/6"].chapters[0], 0, "skybridge", .13, .93);
   add(sights["cuenca/6"].chapters[2], 0, "skybridge", 0, .55);
-  add(sights["bogota/0"].chapters[2], 2, "radialSlab");
+  add(sights["bogota/0"].chapters[2], 2, "radialSlab", 0);
   add(places.ingapirca.chapters[4], 2, "rainSeal");
   add(places.cuenca.chapters[0], 1, "barranco", .04);
   add(sights["cuenca/1"].chapters[0], 0, "barranco", .45);

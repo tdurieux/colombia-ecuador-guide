@@ -165,7 +165,7 @@ const Booklet = x => {
     return front(S, ids.length, note, days ? travelDates(days) : "", false);
   };
 
-  const mapSpread = (chapters, profile) => {
+  const mapSpread = (chapters, profile, el) => {
     const stops = [...new Set(chapters.flatMap(c => c.stops))].map(id => by[id]);
     const area = [...new Set(stops.map(p => p.c))].sort().map(esc).join(" &amp; ");
     const rows = stops.map((p,i) => `<li class="z-${z(p.id)}"><span>${twoDigits(i+1)}</span>${mapName(full(p), sh(p.n))}</li>`).join("");
@@ -181,6 +181,15 @@ const Booklet = x => {
         (p,n) => mapName(full(p), twoDigits(n), sh(p.n)), state.map);
     };
     page.drawMap();
+    // These three pages need no pagination or cross-references. Let the
+    // reader use them while we measure the chapters. Folded sheets need
+    // the back cover and the final page count before they can be paired.
+    if (state.paper !== "fold") {
+      const view = el.querySelector(".bk-view");
+      view.classList.remove("fold");
+      view.replaceChildren(sheet([pages[0]]), sheet(pages.slice(1, 3)));
+      size(el);
+    }
   };
   // Keep the itinerary chronological. A place index also lets someone looking
   // for a restaurant or a bed go straight to that part of a destination.
@@ -240,20 +249,73 @@ const Booklet = x => {
   </span>`;
   const facts = p => { const g = G(p.id), N = (DAY[state.key] || DAY.all).filter(d => d[2] === p.id).length; return `<dl class="bk-f"><div><dt>Altitude</dt><dd>${ALT[p.id] < 100 ? "0 m" : metres(ALT[p.id])}</dd></div><div><dt>Night to day</dt><dd>${g.climate.lo}–${g.climate.hi} °C</dd></div><div><dt>Rain</dt><dd>${drops(g.climate.rain)}</dd></div>${placesOnly() ? `<div><dt>To see</dt><dd>${g.sights.filter(s => s.kind !== "museum").length} sights</dd></div>` : `<div><dt>${N ? "Nights" : "Visit"}</dt><dd>${N || "By day"}</dd></div>`}</dl>`; };
   const paragraphs = texts => texts.map(t => `<p>${esc(t)}</p>`).join("");
+  // Reserve three digits before measuring the columns. Bind the real
+  // folios only after every chapter has found its final page.
+  const reserveFolio = (link, target) => {
+    link.dataset.bkTarget = target.id;
+    link.dataset.bkjump = "888";
+    return true;
+  };
+  // One introduction per destination. Longer practical notes join the local tips.
   const stop = (id, c, tail) => {
-    const p = by[id], g = G(id);
-    if (p.transit || p.option) {
-      const o = p.option;
-      const intro = o ? `<div class="bk-overview">${paragraphs(p.guide)}</div>
-        <div class="bk-s2 even bk-option-notes">
-          <div class="bk-l"><p><b>Getting there</b>${esc(p.how)}</p></div>
-          <div class="bk-l"><p><b>Safety</b>${esc(o.safe)}</p></div>
-        </div>` : paragraphs([...p.guide, p.how, ...p.todo, p.tip]);
-      add("bk-stop", `<div class="bk-opening">${pic(id)}<div class="bk-place">
-        <span>${esc(p.c)} · ${metres(ALT[id])}</span>${H(2,"bk-t2",mapName(full(p),p.n))}<p>${esc(p.one)}</p>
-        ${o ? `<p>${esc(p.when)}</p><div class="bk-coordinates">${coordinates(p)}</div>` : ""}
-      </div></div><div class="bk-in">${intro}</div>`,
-        { z:z(id), tab:c.k, key:"p-" + id, head:sh(p.n) });
+    const p = by[id], g = G(id), o = p.option, essay = PLACE_ESSAYS[id];
+    const meta = { z: z(id), tab: c.k, head: sh(p.n), city: id };
+    const S = g?.sights || [];
+    const three = S.length && id === c.ph && c.stops.length && state.pics === "draw" && !placesOnly();
+    const art = three ? `<div class="bk-tri">${S.map((s, i) => i)
+      .filter(i => S.findIndex(q => q.kind === S[i].kind) === i).slice(0, 3)
+      .map(i => { seenK.push(S[i].kind); return sightPic(id, i); }).join("")}</div>` : pic(id);
+    const sections = essay.sections.map(([title, text]) =>
+      `<section>${H(4, "bk-h3", esc(title))}<p class="bk-pp prose">${esc(text)}</p></section>`);
+    const sources = essay.sources.map(([label, url]) => `<li>${a(url, esc(label))}</li>`).join("");
+    const refs = `<div class="bk-essay-sources">${H(4, "bk-h3", "Sources")}<ul>${sources}</ul></div>`;
+    const page = add("bk-stop bk-essay", `<div class="bk-opening">
+        ${art}
+        <div class="bk-place">
+          <span>${esc(p.c)}${g ? "" : " · " + metres(ALT[id])}</span>
+          ${H(2, "bk-t2", mapName(full(p), p.n.replace(/ \(.*\)/, "")))}
+          <p>${esc(essay.lead)}</p>
+          ${o ? `<p>${esc(p.when)}</p>` : ""}
+          <div class="bk-coordinates">${coordinates(p)}</div>
+        </div>
+      </div>
+      <div class="bk-in">
+        ${g ? facts(p) : ""}
+        <div class="bk-s2 even bk-history">${paragraphs(essay.intro)}</div>
+        <div class="bk-background">
+          ${H(3, "bk-essay-title", "History &amp; architecture")}
+          <div class="bk-essay-text">${sections.join("")}</div>${refs}
+        </div>
+      </div>`, { ...meta, key: "p-" + id });
+
+    const body = page.querySelector(".bk-in");
+    GuideLinks.annotate(page, GuideLinks.get(id), ".bk-place p,.bk-history p,.bk-essay-text p", reserveFolio);
+    if (over(body)) page.classList.add("compact");
+    if (over(body)) page.classList.add("long");
+    // A longer future essay or wider substitute font can still use the normal paginator.
+    if (over(body)) {
+      body.querySelector(".bk-background").remove();
+      columns("c2 bk-reading", "History &amp; architecture", esc(meta.head), [...sections, refs], meta);
+    }
+    const notes = g
+      ? [["Good to know", p.tip], ["Getting there", p.how], ["Safety", g.safe], ["Getting around", g.around], ["Weather", g.climate.t]]
+      : [["Getting there", p.how], ["Safety", o?.safe], ["Planning", p.guide.join(" ")],
+         ...(o ? [] : [["At this stop", p.todo.join(" ")], ["Good to know", p.tip]])];
+    const extra = [];
+    const practical = document.createElement("div");
+    practical.className = "bk-brief bk-l";
+    body.append(practical);
+    for (const [label, text] of notes) {
+      if (!text) continue;
+      const row = `<p><b>${label}</b> ${esc(text)}</p>`;
+      practical.insertAdjacentHTML("beforeend", row);
+      if (over(body)) {
+        practical.lastElementChild.remove();
+        extra.push(`<div class="bk-it">${row}</div>`);
+      }
+    }
+    if (!g) {
+      if (extra.length) columns("c2", "Local tips", esc(meta.head), extra, meta);
       if (o) {
         add("bk-stop", `<div class="bk-opening">${pic(id)}<div class="bk-place">
           <span>Suggested times · ${esc(p.n)}</span>${H(2,"bk-t2",esc(o.title))}<p>${esc(p.tip)}</p>
@@ -266,44 +328,7 @@ const Booklet = x => {
       }
       return;
     }
-    const S = g.sights;
-    const three = id === c.ph && c.stops.length && state.pics === "draw" && !placesOnly();
-    const art = three ? `<div class="bk-tri">${S.map((s, i) => i)
-      .filter(i => S.findIndex(q => q.kind === S[i].kind) === i).slice(0, 3)
-      .map(i => { seenK.push(S[i].kind); return sightPic(id, i); }).join("")}</div>` : pic(id);
-    const page = add("bk-stop", `<div class="bk-opening">
-        ${art}
-        <div class="bk-place">
-          <span>${esc(p.c)}</span>
-          ${H(2, "bk-t2", mapName(full(p), p.n.replace(/ \(.*\)/, "")))}
-          <p>${esc(p.one)}</p>
-          <div class="bk-coordinates">${coordinates(p)}</div>
-        </div>
-      </div>
-      <div class="bk-in">
-        <div class="bk-overview">${paragraphs(p.guide)}</div>
-        ${facts(p)}
-        <div class="bk-s2 even">
-          <div class="bk-l bk-history">${paragraphs(g.story)}</div>
-          <div class="bk-l bk-practical">${p.tip ? `<p class="bk-tip"><b>Good to know</b>${esc(p.tip)}</p>` : ""}</div>
-        </div>
-      </div>`, { z: z(id), tab: c.k, key: "p-" + id, head: placesOnly() ? sh(p.n) : c.n });
-
-    // Reserve room for both the overview and the full story. Continue longer
-    // practical notes at the end of the destination instead of dropping them.
-    const body = page.querySelector(".bk-in"), notes = body.querySelector(".bk-practical");
-    if (over(body)) page.classList.add("compact");
-    if (over(body)) page.classList.add("long");
-    const extra = [];
-    for (const [label, text] of [["Getting there", p.how], ["Safety", g.safe], ["Getting around", g.around], ["Weather", g.climate.t]]) {
-      const row = `<p><b>${label}</b> ${esc(text)}</p>`;
-      notes.insertAdjacentHTML("beforeend", row);
-      if (over(body)) {
-        notes.lastElementChild.remove();
-        extra.push(`<div class="bk-it">${row}</div>`);
-      }
-    }
-    sights(id, { z: z(id), tab: c.k, head: sh(p.n), destination: id }, tail, extra);
+    sights(id, { ...meta, destination: id }, tail, extra);
   };
   const sightFacts = facts => facts.length ? `<dl class="bk-facts">${facts.map(([label, text]) =>
     `<div><dt>${esc(label)}</dt><dd>${esc(text)}</dd></div>`).join("")}</dl>` : "";
@@ -314,6 +339,7 @@ const Booklet = x => {
     let number = 0, feature = "";
     S.forEach((s, i) => {
       const museum = s.kind === "museum";
+      const notes = EDITORIAL.sights[id + "/" + i];
       const v = SIGHT[id + "/" + i], F = [...(v?.facts || [])];
       const date = F.findIndex(([label]) => /^(Built|Formed|Since|Opened|Founded|Made)$/.test(label));
       if (date > 1) F.splice(1, 0, ...F.splice(date, 1));
@@ -328,11 +354,13 @@ const Booklet = x => {
       const lead = !museum && number === 1;
       const wide = isPanorama(photo);
       const ratio = wide ? ` style="--photo-ratio:${photo[3]}/${photo[6]}"` : "";
-      const plate = `<div class="bk-sv${lead ? " bk-feature" : ""}${wide ? " bk-wide" : ""}"${ratio}>${heading}${figure}${sightFacts(F)}</div>`;
+      const plate = `<div data-guide="${id}/${i}" class="bk-sv${lead ? " bk-feature" : ""}${wide ? " bk-wide" : ""}"${ratio}>${heading}${figure}${sightFacts(F)}</div>`;
       if (lead) feature = plate;
       else story.push(plate);
       story.push(
-        ...(v ? [...v.story.map(t => para(t)), para(v.intent, "The idea")] : [para(s.t)]),
+        ...(notes ? [para(notes.opening, esc(notes.heading))] : []),
+        ...(v ? [...v.story.map(t => para(t)), para(v.intent, notes ? esc(notes.focus) : "The idea")] : [para(s.t)]),
+        ...(notes ? [para(notes.detail)] : []),
         ...[s.look, ...(v?.look || [])].filter(Boolean).slice(0, 3).map((t, x) => x ? `<p class="bk-pp nx2">${esc(t)}</p>` : para(t, "Look for")), `<small class="bk-hours">${esc([s.open, s.fee, s.time].filter(Boolean).join(" · "))}</small>`);
       if (museum) museums.push({ key: s.m, story });
       else items.push(...story);
@@ -382,8 +410,11 @@ const Booklet = x => {
     const visit = (key, opening) => {
       const guide = ONE[key];
       if (!guide) return [];
-      const intro = `<div class="bk-it"><p>${esc(guide.intro[0])}</p></div>`;
-      return [opening ? opening(intro) : intro, ...guide.steps.map(step),
+      const notes = EDITORIAL.visits[key];
+      // A museum with a sight article already has its introduction above the room guide.
+      const intro = `<div data-guide="${key}" class="bk-it"><p>${esc(notes?.opening || guide.intro[0])}</p></div>`;
+      return [...(opening ? [opening(intro)] : []), ...guide.steps.map(step),
+        ...(notes ? [`<div class="bk-it"><p><b>${esc(notes.focus)}</b> ${esc(notes.detail)}</p></div>`] : []),
         ...guide.know.slice(0, 3).map(([k, t]) => `<div class="bk-it"><p><b>${esc(k)}:</b> ${esc(t)}</p></div>`)];
     };
     const sites = { church: "Church", fort: "Fortress", building: "Architecture", ruin: "Ruins" };
@@ -549,25 +580,67 @@ const Booklet = x => {
     next(true);
     // CSS keeps headings with their text across columns. Carry the same
     // groups across physical pages, including a sight's last lines and hours.
-    let hold = [];
-    for (const html of items) {
+    const nodes = items.map(html => {
       const wrapper = document.createElement("div");
       wrapper.innerHTML = html;
-      const item = wrapper.firstElementChild;
-      cols.append(item);
-      if (cols.scrollWidth > cols.clientWidth + 2) {
-        if (item.matches(".bk-hours") && item.previousElementSibling?.matches(".bk-pp")) {
-          hold.push(item.previousElementSibling);
+      return wrapper.firstElementChild;
+    });
+    if (m.city) {
+      const city = GuideLinks.get(m.city);
+      let subject = GuideLinks.get(page.querySelector("[data-guide]")?.dataset.guide) || city;
+      let seen = new Set();
+      for (const node of nodes) {
+        const marker = node.dataset.guide || node.querySelector("[data-guide]")?.dataset.guide;
+        if (marker || node.matches(".bk-sec")) {
+          subject = GuideLinks.get(marker) || city;
+          seen = new Set();
         }
-        item.remove();
-        hold.forEach(el => el.remove());
-        next();
-        cols.append(...hold, item);
+        if (node.matches(".bk-pp,.bk-wp,.bk-it,.bk-activity,section"))
+          GuideLinks.annotate(node, subject, node.matches(".bk-pp") ? null : "p", reserveFolio, seen);
       }
+    }
+    let hold = [], at = 0;
+    const accept = item => {
       if (item.matches(".bk-gh,.bk-sv,.bk-gt")) hold.push(item);
       else {
         if (hold.some(el => el.className === "bk-gt")) page.meta = { ...m, key2: "sleep" };
         hold = [];
+      }
+    };
+    while (at < nodes.length) {
+      // Measure a run together. On overflow, search just its tail for the
+      // last fitting prefix, leaving earlier columns in place.
+      let end = at, fit = at, over = Math.min(at + 24, nodes.length);
+      const put = n => {
+        while (end > n) nodes[--end].remove();
+        if (end < n) cols.append(...nodes.slice(end, n));
+        end = n;
+      };
+      put(over);
+      if (cols.scrollWidth > cols.clientWidth + 2) {
+        // The first fragment outside the page gives a close estimate.
+        // Confirm it because removing an item can rebalance the columns.
+        const edge = cols.getBoundingClientRect().right + 2;
+        let guess = at;
+        while (guess < over && nodes[guess].getBoundingClientRect().right <= edge) guess++;
+        while (over - fit > 1) {
+          const mid = guess > fit && guess < over ? guess : (fit + over) >> 1;
+          put(mid);
+          if (cols.scrollWidth > cols.clientWidth + 2) over = mid;
+          else fit = mid;
+          guess = mid === fit ? mid + 1 : mid - 1;
+        }
+        put(fit);
+      } else fit = over;
+      while (at < fit) accept(nodes[at++]);
+      if (fit < over) {
+        const item = nodes[at++];
+        if (item.matches(".bk-hours") && cols.lastElementChild?.matches(".bk-pp")) {
+          hold.push(cols.lastElementChild);
+        }
+        next();
+        cols.append(...hold, item);
+        accept(item);
       }
     }
   };
@@ -575,7 +648,7 @@ const Booklet = x => {
     columns("c4", "Eat", "In the order of the trip. A star means: worth a detour. The dollar signs compare prices. Check opening days and prices for your dates.", [...has.flatMap(id => { const L = EAT.filter(e => e[1] == id).sort((q, s) => (s[6].rare || 0) - (q[6].rare || 0)); return L.length ? [`<div class="bk-gh z-${z(id)}">${mapName(full(by[id]), sh(by[id].n))}</div>`, ...L.map(e => entry(e, "eat"))] : []; }), '<div class="bk-gt">Sleep</div>', ...has.flatMap(id => { const L = STAY.filter(e => e[1] == id).sort((q, s) => (s[6].rare || 0) - (q[6].rare || 0)); return L.length ? [`<div class="bk-gh z-${z(id)}">${mapName(full(by[id]), sh(by[id].n))}</div>`, ...L.map(e => entry(e, "sleep"))] : []; })], { key: "eat", head: "Eat and sleep" }); };
 
   const bands = ids => add("bk-bands", `${ZONES.slice().reverse().map(q => { const L = [...new Set(ids)].filter(i => z(i) == q.id); return `<div class="z-${q.id}"><div>${H(3, "bk-t2", q.n)}<p>${q.id == "cold" ? "Above 3,000 m" : q.from ? `${q.from.toLocaleString("en-US")}–${q.to.toLocaleString("en-US")} m` : "Sea to 1,000 m"}<br>${q.t}</p></div><div><p>${q.wear}</p><small>${esc(L.map(i => sh(by[i].n)).join(", "))}</small></div></div>`; }).join("")}`, { key: "wear", bare: 1 });
-  const lists = () => { add("bk-chk", `<div class="bk-in"><div class="bk-sh">${H(2, "bk-t2", "Book and bring")}</div><div class="bk-s2 even"><ul>${tasksFor(state.key).map(t => `<li><i class="bk-box${done.has(t[0]) ? " on" : ""}"></i><div><b>${esc(t[1])}</b><small>By ${fmt(t[2], { day: "numeric", month: "long" })}</small></div></li>`).join("")}</ul><div>${Object.entries(PACK).map(([k, L]) => `${H(3, "bk-h3", k)}<ul>${L.map(t => `<li><i class="bk-box"></i><div>${esc(t)}</div></li>`).join("")}</ul>`).join("")}</div></div></div>`, { key: "list", head: "Book and bring" });
+  const lists = () => { add("bk-chk", `<div class="bk-in"><div class="bk-sh">${H(2, "bk-t2", "Book and bring")}</div><div class="bk-s2 even"><ul>${tasksFor(state.key).map(t => `<li><i class="bk-box${done.has(t[0]) ? " on" : ""}"></i><div><b>${esc(t[1])}</b><small>By ${dm(t[2])}</small></div></li>`).join("")}</ul><div>${Object.entries(PACK).map(([k, L]) => `${H(3, "bk-h3", k)}<ul>${L.map(t => `<li><i class="bk-box"></i><div>${esc(t)}</div></li>`).join("")}</ul>`).join("")}</div></div></div>`, { key: "list", head: "Book and bring" });
     add("bk-say", `<div class="bk-in">
       ${H(2, "bk-t2", "Say it in Spanish")}
       <div class="bk-languages"><span>English</span><span lang="es">Español</span></div>
@@ -649,12 +722,12 @@ const Booklet = x => {
     const ids = new Set(days ? days.map(d => d.p) : state.pick);
     return guidePlaces.filter(p => ids.has(p.id)).map(p => p.id);
   };
-  const guide = async (days, tell, me) => { const ids = chosen(days); if (!ids.length) return; const C = ids.map((id, i) => ({ k: i + 1, n: sh(by[id].n), ph: id, z: z(id), stops: [id], D: [] })); const jacket = coverPlaces(ids, days); mapSpread(C, jacket.profile); placeIndex(C);
+  const guide = async (days, tell, me, el) => { const ids = chosen(days); if (!ids.length) return; const C = ids.map((id, i) => ({ k: i + 1, n: sh(by[id].n), ph: id, z: z(id), stops: [id], D: [] })); const jacket = coverPlaces(ids, days); mapSpread(C, jacket.profile, el); placeIndex(C);
     for (const c of C) { tell(c.n); await wait(); if (me !== run) return; stop(c.ph, c, 1); } bands(ids); lists(); help(ids.some(id => by[id].c == "Ecuador") ? "all" : "four"); thanks(); while (fill()) notes({}); back(jacket); };
 
   /* put it together */
   const wait = () => new Promise(r => setTimeout(r));
-  async function build(key, slim, tell, me) {
+  async function build(key, slim, tell, me, el) {
     credits.clear();
     const D = by[key] || key === "choice" ? null : dayList(key);
     if (D && !D.length || key === "choice" && !state.pick.length) return [];
@@ -675,7 +748,7 @@ const Booklet = x => {
     const faces = ["800 40px Archivo", "400 12px Archivo", "600 12px Archivo", '400 16px "Source Serif 4"'];
     await Promise.allSettled(faces.map(face => document.fonts.load(face)));
     if (me !== run) return;
-    if (by[key]) place(by[key]); else if (state.mode == "places" || key == "choice") await guide(D, tell, me); else { const r = key, C = chapters(r, D), seen = new Set, jacket = cover(r, D); mapSpread(C, jacket.profile); contents(C); calendar(D);
+    if (by[key]) place(by[key]); else if (state.mode == "places" || key == "choice") await guide(D, tell, me, el); else { const r = key, C = chapters(r, D), seen = new Set, jacket = cover(r, D); mapSpread(C, jacket.profile, el); contents(C); calendar(D);
       if (slim) dayPages(D, { head: "Day by day" }, C); else for (const c of C) { tell(c.n); await wait(); if (me !== run) return; if (pages.length % 2 == 0 && pages.length > 4) notes({ tab: c.k - 1, z: C[c.k - 2].z }); opener(c); for (const s of c.stops) { if (!seen.has(s)) { seen.add(s); stop(s, c); } } dayPages(c.D, { tab: c.k, z: c.z, head: c.n }); }
       const ids = [...new Set(D.flatMap(d => [d.p, d.h]).filter(Boolean))]; if (!slim) directory(ids); bands(ids); lists(); help(r); thanks(); while (fill()) notes({}); back(jacket); }
     if (me !== run) return;
@@ -709,6 +782,26 @@ const Booklet = x => {
         heading.innerHTML = `<a href="#bk-page-${num}" data-bkjump="${num}">${esc(heading.textContent)}</a>`;
       }
     });
+    // Resolve links after pagination. A custom edition may omit a whole
+    // destination or put a museum in the activities section.
+    const folios = new Map();
+    pages.forEach((page, i) => {
+      if (page.matches(".bk-essay")) folios.set(page.meta.city, i+1);
+      for (const mark of page.querySelectorAll("[data-guide]"))
+        if (!folios.has(mark.dataset.guide)) folios.set(mark.dataset.guide, i+1);
+    });
+    pages.forEach((page, i) => {
+      for (const link of page.querySelectorAll("[data-bk-target]")) {
+        const num = folios.get(link.dataset.bkTarget);
+        if (!num || num === i+1) {
+          link.replaceWith(link.textContent);
+          continue;
+        }
+        link.href = "#bk-page-" + num;
+        link.dataset.bkjump = num;
+        link.title += ", page " + num;
+      }
+    });
     const L = pages; root.remove(); return L; }
 
   /* on screen: spreads you can leaf through; on paper: pages, or sheets to fold */
@@ -731,22 +824,22 @@ const Booklet = x => {
     L.at(-1).id = "bk-page-" + L.length;
     return L;
   };
+  const sheet = (pair, title) => {
+    const s = document.createElement("div");
+    s.className = "bk-sp" + (pair.length === 1 ? " one" : "");
+    if (title) s.dataset.t = title;
+    pair.forEach(p => {
+      const h = document.createElement("div");
+      h.className = "bk-h";
+      h.append(p);
+      s.append(h);
+    });
+    return s;
+  };
   const arrange = el => {
     const v = el.querySelector(".bk-view"), fold = state.paper == "fold";
     if (!pages.length) return;
     const L = printedPages(fold), N = L.length;
-    const sheet = (pair, title) => {
-      const s = document.createElement("div");
-      s.className = "bk-sp" + (pair.length === 1 ? " one" : "");
-      if (title) s.dataset.t = title;
-      pair.forEach(p => {
-        const h = document.createElement("div");
-        h.className = "bk-h";
-        h.append(p);
-        s.append(h);
-      });
-      return s;
-    };
     const out = [];
     if (fold) {
       for (let i = 0; i < N / 4; i++) {
@@ -866,7 +959,7 @@ const Booklet = x => {
     const info = el.querySelector(".bk-info");
     el.querySelector("[data-bksection]").disabled = true;
     const slim = state.mode === "short" && !by[state.key] && state.key !== "choice";
-    const L = await build(state.key, slim, tell => { info.textContent = `Laying out the pages… ${tell}`; }, me);
+    const L = await build(state.key, slim, tell => { info.textContent = `Laying out the pages… ${tell}`; }, me, el);
     if (me !== run || !el.isConnected) { go(); return; }
     pages = L;
     if (!L.length) {

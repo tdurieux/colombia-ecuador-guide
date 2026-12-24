@@ -68,3 +68,37 @@ For the matched Bogotá test, the original 14 passages were synthesized one at a
 On the same machine, a fresh staging run for the three tracks above took 4m 05s wall time, including loading, waveform decoding, mastering, Whisper alignment and encoding. The result was 17m 14s of finished audio with 2,319 word cues. MLX reported a 28.6 GB peak. Extrapolating by word count and amortizing initial loading gives about four hours for all 359 tracks, before listening and any retakes. Sustained performance may differ.
 
 The progress log lists suspect chapter and paragraph numbers for each new track. Review flags include low overall matching, unexpected words at the beginning or end, and long insertions or omissions. A flag can also be a transcription error.
+
+### French and Italian recordings
+
+The player’s language button shows **EN**, **FR** or **IT**. Open it to choose a recording. All 359 guides have both translations. The last language you choose becomes the default in this browser across tabs and visits. English-only guides keep your preference for the next translated guide. Switching language during playback resumes at the start of the corresponding paragraph. Each recording has its own word timings and playback position. The rest of the site remains in English.
+
+The editable inputs are `audio/fr/catalog.json` and `audio/it/catalog.json`. Both use the same guide IDs, chapter order and paragraph breaks as the English catalogue. Each entry has a translated `name`, a `chapters` array with `t` and `s` strings, and a `source` matching the English recording’s `script` hash. Review the translation when the original changes before updating that hash. Spell out dates, amounts and times in the target language where appropriate. Keep the two catalogues in sync.
+
+For translated map links, copy each label exactly from its translated paragraph into the chapter’s `mapLabels` object, keyed by the original feature ID. If the same feature appears with different wording in a chapter, use an array instead. Include one label per mention in the order of the English chapter’s `mentions` array, including unchanged labels. Map labels do not change speech hashes.
+
+For Italian, the aligner can optionally retry recognizer artifacts with the local `mlx-community/whisper-large-v3-turbo` snapshot at `a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb` (config and safetensors). Without that snapshot, the affected paragraphs appear in the review report.
+
+For a new staging folder, use one subdirectory per language. The following commands reuse completed paragraphs on subsequent runs with the same profile.
+
+```sh
+dest="$HOME/Downloads/Drama-3-audition/GPU-Rowan"
+stage="$dest/Languages"
+mkdir -p "$stage"
+for lang in fr it; do
+  cp "audio/$lang/catalog.json" "$stage/$lang.json"
+  uv run --offline scripts/generate-drama3.py --fast --batch-size 128 \
+    --reference "$dest/Rowan.wav" --language "$lang" \
+    --translations "$stage/$lang.json" --output "$stage/$lang" --all || exit 1
+done
+```
+
+Check the generated review files before installing. The installer verifies the English source hashes, both catalogues, audio hashes, chapter and paragraph structure, and word timing files before writing the translated MP3s, sidecars, catalogues and the offline player bundle. Use `--audio-dir` to target a staged copy of the English audio directory. The last command checks the installed files without writing anything.
+
+```sh
+node scripts/check-audio.mjs --all
+node scripts/audio-languages.mjs --stage "$stage"
+node scripts/audio-languages.mjs
+```
+
+Bump the page and service worker cache versions together after changing the bundle. Audio files are cached as they are played.

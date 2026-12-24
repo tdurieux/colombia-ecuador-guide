@@ -374,25 +374,25 @@ STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-SUMMARY:Villa de Leyva
+SUMMARY:Casa Terracota & Ráquira
 DTSTART;VALUE=DATE:20270216
 DTEND;VALUE=DATE:20270217
 DTSTAMP:20261223T181736Z
 UID:proposal-2027-02-16@colombia-ecuador-guide.local
-DESCRIPTION:Plaza Mayor and whitewashed streets before the day visitors ar
- rive.\n\nOvernight — Villa de Leyva\nProposed itinerary. No reservations
-  made.
+DESCRIPTION:Casa Terracota and a pottery workshop in Ráquira.\n\nOvernigh
+ t — Villa de Leyva\nProposed itinerary. No reservations made.
 STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-SUMMARY:Casa Terracota & Ráquira
+SUMMARY:Villa de Leyva
 DTSTART;VALUE=DATE:20270217
 DTEND;VALUE=DATE:20270218
 DTSTAMP:20261223T181736Z
 UID:proposal-2027-02-17@colombia-ecuador-guide.local
-DESCRIPTION:Casa Terracota and a pottery workshop in Ráquira.\n\nOvernigh
- t — Villa de Leyva\nProposed itinerary. No reservations made.
+DESCRIPTION:Plaza Mayor and whitewashed streets before the day visitors ar
+ rive.\n\nOvernight — Villa de Leyva\nProposed itinerary. No reservations
+  made.
 STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT

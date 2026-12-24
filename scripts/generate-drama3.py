@@ -26,6 +26,7 @@ import mlx.core as mx
 import numpy as np
 import parselmouth as pm
 from huggingface_hub import snapshot_download
+from huggingface_hub.errors import LocalEntryNotFoundError
 from imageio_ffmpeg import get_ffmpeg_exe
 from mlx_audio.codec.models.fish_s1_dac import DAC
 from mlx_audio.tts.utils import load_model
@@ -80,7 +81,9 @@ def year(match):
     return value
 
 
-def spoken(text):
+def spoken(text, language="en"):
+    if language != "en":
+        return text
     return re.sub(r"\b(1[5-9]|20)(\d\d)(s?)\b", year, text)
 
 
@@ -95,7 +98,8 @@ def reuse_codes(source, settings, jobs):
     def synthesis_key(profile):
         revision, voice, transcript, seed, _, version, *extra = profile
         reference_tempo = extra[0] if extra else 1.
-        return revision, voice, transcript, seed, version, reference_tempo
+        language = extra[2] if len(extra) > 2 else "en"
+        return revision, voice, transcript, seed, version, reference_tempo, language
 
     if synthesis_key(previous) != synthesis_key(settings):
         raise ValueError("The cached model, reference, seed or reference tempo differs")
@@ -210,6 +214,8 @@ def normalize(word):
 
 
 def needs_review(row):
+    if recognition_artifact(row["heard"]):
+        return True
     # A single extra word at the end of a long paragraph barely changes its score.
     expected = list(map(normalize, row["expected"].split()))
     heard = list(map(normalize, row["heard"].split()))
@@ -221,15 +227,37 @@ def needs_review(row):
                for op, i, j, start, end in edits)
 
 
-def timings(text, pcm, whisper):
+def recognition_artifact(transcript):
+    return "<|" in transcript or "sottotitoli" in transcript.lower()
+
+
+def timings(text, pcm, whisper, language):
     """Align the recognizer's words to guide tokens. Interpolate unmatched names."""
     import mlx_whisper
     from scipy.signal import resample_poly
 
-    result = mlx_whisper.transcribe(
-        resample_poly(pcm, 160, 441), path_or_hf_repo=whisper, language="en",
-        temperature=0, condition_on_previous_text=False, word_timestamps=True,
-    )
+    samples = resample_poly(pcm, 160, 441)
+
+    def recognize(model):
+        return mlx_whisper.transcribe(
+            samples, path_or_hf_repo=model, language=language, temperature=0,
+            condition_on_previous_text=False, word_timestamps=True,
+        )
+
+    result = recognize(whisper)
+    # Whisper Small can insert language tokens in the middle of Italian verbs.
+    # Retry the same PCM with a second local recognizer before aligning words.
+    if language == "it" and recognition_artifact(result["text"]):
+        try:
+            turbo = snapshot_download(
+                "mlx-community/whisper-large-v3-turbo", local_files_only=True,
+                revision="a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+                allow_patterns=["config.json", "weights.safetensors"],
+            )
+        except LocalEntryNotFoundError:
+            pass  # The review report still flags the paragraph.
+        else:
+            result = recognize(turbo)
     words = [w for s in result["segments"] for w in s["words"]]
     expected = list(map(normalize, text.split()))
     actual = [normalize(w["word"]) for w in words]
@@ -271,13 +299,13 @@ def current(item, path, track):
         return False
 
 
-def mastered(item, jobs, decoder, worker, tempo):
+def mastered(item, jobs, decoder, worker, tempo, language):
     # Overlap CPU pitch processing with the next GPU decode. Bound the queue
     # to two paragraphs, regardless of how long a guide is.
     pending = None
     for ci, chapter in enumerate(paragraphs(item)):
         for pi, text in enumerate(chapter):
-            cache = jobs[spoken(text)]
+            cache = jobs[spoken(text, language)]
             pcm = decoder(np.load(cache, allow_pickle=False))
             info = ci, pi, text, cache
             if worker is None:
@@ -291,10 +319,10 @@ def mastered(item, jobs, decoder, worker, tempo):
         yield pending[0], pending[1].result()
 
 
-def render(decoder, item, path, jobs, whisper, worker, tempo):
+def render(decoder, item, path, jobs, whisper, worker, tempo, language):
     pieces, cues, starts_ms, review = [], [], [], []
     cursor = tail = 0
-    for (ci, pi, text, cache), (audio, head, new_tail) in mastered(item, jobs, decoder, worker, tempo):
+    for (ci, pi, text, cache), (audio, head, new_tail) in mastered(item, jobs, decoder, worker, tempo, language):
         if pi == 0:
             cues.append([])
             starts_ms.append([])
@@ -305,7 +333,7 @@ def render(decoder, item, path, jobs, whisper, worker, tempo):
         cursor += pad
         offset = round(cursor * 1000 / RATE)
         cues[-1].append(offset / 1000 if ci or pi else 0)
-        ms, score, transcript = timings(text, audio, whisper)
+        ms, score, transcript = timings(text, audio, whisper, language)
         starts_ms[-1].append((ms + offset).tolist())
         review.append(dict(chapter=ci + 1, paragraph=pi + 1, match=round(score, 3),
                            expected=text, heard=transcript, cache=cache.name))
@@ -328,11 +356,31 @@ def render(decoder, item, path, jobs, whisper, worker, tempo):
                 starts=[c[0] for c in cues], cues=cues, wordTimes=word_deltas(starts_ms)), review
 
 
+def translated_catalog(source, path):
+    """Translations preserve the keys and paragraph boundaries of the source."""
+    catalog = json.loads(path.read_text(encoding="utf-8"))
+    if not catalog or not isinstance(catalog, dict) or catalog.keys() - source.keys():
+        raise ValueError("Expected translations keyed by valid guide IDs")
+    for key, item in catalog.items():
+        if item.get("source") != script_hash(source[key]):
+            raise ValueError(f"{key}: translation needs the current English script hash")
+        rows = paragraphs(item)
+        if list(map(len, rows)) != list(map(len, paragraphs(source[key]))):
+            raise ValueError(f"{key}: translated chapter or paragraph count differs")
+        if not item["name"].strip() or not all(c["t"].strip() for c in item["chapters"]):
+            raise ValueError(f"{key}: missing title")
+        if any(not p.strip() for group in rows for p in group):
+            raise ValueError(f"{key}: empty translated paragraph")
+    return catalog
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True, help="Dedicated staging folder")
     parser.add_argument("--reference", type=Path, required=True, help="Rowan WAV with adjacent .txt")
     parser.add_argument("--batch-size", type=int)
+    parser.add_argument("--language", choices=("en", "fr", "it"), default="en")
+    parser.add_argument("--translations", type=Path, help="French or Italian guide catalogue JSON")
     parser.add_argument("--fast", action="store_true", help="Brisk delivery, fast GPU codec and shorter pauses")
     parser.add_argument("--reference-tempo", type=float, help="Pace of the Rowan reference before synthesis")
     parser.add_argument("--tempo", type=float, help="Additional speed change after synthesis")
@@ -360,6 +408,10 @@ def main():
     ref = args.reference.resolve()
     transcript = ref.with_suffix(".txt").read_text().strip()
     catalog = json.loads(subprocess.check_output(["node", ROOT / "scripts/audio-catalog.mjs"]))
+    if (args.language != "en") != bool(args.translations):
+        parser.error("Use --language fr or it together with --translations")
+    if args.translations:
+        catalog = translated_catalog(catalog, args.translations)
     if args.only:
         unknown = set(args.only) - catalog.keys()
         if unknown:
@@ -368,8 +420,10 @@ def main():
     # A staging folder belongs to one voice, recipe and seed. Never import an
     # unrelated recordings.js or copy stale timings from the live site.
     settings = [REVISION, digest(ref.read_bytes()), transcript, args.seed, args.tempo, 1]
-    if args.fast or args.reference_tempo != 1.:
+    if args.fast or args.reference_tempo != 1. or args.translations:
         settings.extend([args.reference_tempo, args.fast])
+    if args.translations:
+        settings.append(args.language)
     profile = compact(settings)
     marker = out / "drama3.json"
     if marker.exists():
@@ -390,6 +444,9 @@ def main():
     for key, item in catalog.items():
         dest = audio / (key + ".mp3")
         if current(item, dest, manifest.get(key)):
+            if args.translations and manifest[key].get("source") != item["source"]:
+                manifest[key].update(language=args.language, source=item["source"])
+                upgraded = True
             # Earlier staged runs used sidecar-only timing files.
             if manifest[key].get("wordTimes") is True:
                 data = json.loads(dest.with_suffix(".words.json").read_text())
@@ -399,7 +456,7 @@ def main():
         pending[key] = item
         for chapter in paragraphs(item):
             for text in chapter:
-                line = spoken(text)
+                line = spoken(text, args.language)
                 jobs[line] = cache / (digest(line.encode()) + ".npy")
     if upgraded:
         write_atomic(manifest_path, prefix + compact(manifest) + ";\n")
@@ -441,7 +498,9 @@ def main():
     with pool as worker:
         seconds = 0
         for key, item in pending.items():
-            track, review = render(decoder, item, audio / (key + ".mp3"), jobs, whisper, worker, args.tempo)
+            track, review = render(decoder, item, audio / (key + ".mp3"), jobs, whisper, worker, args.tempo, args.language)
+            if args.translations:
+                track.update(language=args.language, source=item["source"])
             report = out / "review" / (key + ".json")
             report.parent.mkdir(parents=True, exist_ok=True)
             write_atomic(report, json.dumps(review, ensure_ascii=False, indent=2))
