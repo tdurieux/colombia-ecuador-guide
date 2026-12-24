@@ -2,7 +2,9 @@
 import assert from "node:assert/strict";
 import { audio, guide, places as destinations, museums, activities } from "./audio-catalog.mjs";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
 
 const read = file => readFileSync(new URL("../" + file, import.meta.url));
@@ -10,23 +12,102 @@ const load = (file, key) => runInNewContext(read(file) + "\n" + key);
 const hash = data => createHash("sha256").update(data).digest("hex").slice(0, 12);
 const names = new Map(destinations.map(p => [p.id, p.n]));
 const { places, sights, visits, scenes } = audio;
-const recordings = load("audio/recordings.js", "GUIDE_AUDIO");
+const dirIndex = process.argv.indexOf("--audio-dir");
+const staged = dirIndex !== -1;
+if (staged) assert(process.argv[dirIndex + 1] && !process.argv[dirIndex + 1].startsWith("--"), "Expected a directory after --audio-dir");
+const audioDir = staged ? resolve(process.argv[dirIndex + 1]) : fileURLToPath(new URL("../audio/", import.meta.url));
+const recordings = runInNewContext(readFileSync(resolve(audioDir, "recordings.js"), "utf8") + "\nGUIDE_AUDIO");
 for (const key of Object.keys(audio.features)) {
   assert(!scenes[key], "Ambiguous photo and map key " + key);
 }
 const photos = load("photos/catalog.js", "GUIDE_PHOTOS");
 const spots = load("travel.js", "SPOT");
+assert.deepEqual(audio.features.jimenez.ll, audio.features.gaitan.ll, "Both references should mark the same crossing");
 const art = load("audio-art.js", "GuideArt");
 load("audio-studies.js", "addGuideStudies")(audio, art.plates);
-let drawingCount = 0;
+let now = 0;
+const field = runInNewContext(read("field-guide.js") + "\nFieldGuide", {performance:{now: () => now}});
+// The enlarged map must pick up the inline position, including after a
+// backward seek or a manual adjustment.
+{
+  const reveal = field.planReveal();
+  function view() {
+    const input = { get valueAsNumber() { return Number(this.value); } };
+    const disconnect = reveal.connect({querySelector: () => input, style:{setProperty() {}}});
+    return {input, disconnect};
+  }
+  const inline = view();
+  reveal.follow(0);
+  assert.equal(inline.input.value, 50);
+  reveal.follow(.65);
+  const expanded = view();
+  assert(expanded.input.value > 50);
+  assert.equal(expanded.input.value, inline.input.value);
+  expanded.input.value = 12;
+  expanded.input.oninput();
+  reveal.follow(.7);
+  assert.equal(inline.input.value, 12);
+  now += 2500;
+  reveal.follow(1);
+  assert.equal(expanded.input.value, 12);
+  reveal.reset();
+  assert.equal(expanded.input.value, 50);
+  expanded.disconnect();
+  reveal.follow(.1);
+  assert.equal(inline.input.value, 50);
+  assert.equal(expanded.input.value, 50);
+  inline.disconnect();
+}
+const notes = load("field/notes.js", "FIELD_NOTES");
+assert.equal(new Set(notes.map(note => note.key)).size, notes.length);
+for (const note of notes) {
+  for (const id of note.places) assert(places[id] || sights[id] || visits[id], "Missing field note destination " + id);
+  if (note.plate) assert(art.plates[note.plate]?.strokes?.length, "Missing section or plan for " + note.key);
+  const source = note.url || places[note.places[0]].sources[note.source][1];
+  assert(note.title && note.text && note.credit && new URL(source).protocol === "https:", note.key);
+}
+for (const key of [...notes.map(note => note.key), "penguin", "potoo", "screamer"]) {
+  assert(read("field/" + key + ".mp3").length > 10000, "Missing field audio " + key);
+}
+assert.deepEqual(jpegSize("field/bogota-1890.jpg"), [1400, 1700], "Check the historical map registration");
+// A reference to a square is not a route, and the river photograph is
+// context for the move uphill, not a tracing of an individual rock.
+assert(!visits["riosucio-carnival"].chapters.at(-1).drawings?.length);
+assert(!Object.values(art.plates).some(plate => plate.photo === "salento/5"));
+assert.deepEqual(Array.from(art.plates["compare-salento-5"].views, view => view.photo), ["salento/5", "salento/2"]);
+// A narrated crossing should coincide on both lines and with its pin.
+const { septimaAxis, jimenez, gaitan, transmi, tunal } = audio.features;
+for (const street of [septimaAxis, jimenez]) {
+  assert(street.line.some(([lat, lon]) => lat === gaitan.ll[0] && lon === gaitan.ll[1]), street.name + " misses the crossing");
+}
+assert.deepEqual(transmi.line.at(-1), tunal.ll, "TransMiCable should end at Portal El Tunal");
+let drawingCount = 0, comparisonCount = 0;
+const planCues = [];
 let sceneCount = 0, mapCount = 0, additionalPhotos = 0;
 const requireAll = process.argv.includes("--all");
-let count = 0, chapters = 0, seconds = 0, bytes = 0;
+let count = 0, chapters = 0, seconds = 0, bytes = 0, wordCount = 0;
 
 // Exercise the same offline matcher as the player without requiring a browser.
-const { indexAudioTopics: indexTopics, audioPhotoCues } = runInNewContext(read("audioguide.js") + "\n({ indexAudioTopics, audioPhotoCues })", {
+const { indexAudioTopics: indexTopics, audioPhotoCues, audioWordStarts } = runInNewContext(read("audioguide.js") + "\n({ indexAudioTopics, audioPhotoCues, audioWordStarts })", {
   AUDIO: audio, document: { querySelectorAll: () => [] }, ResizeObserver: class {}
 });
+// A changed crop can silently move a line off the landmark it describes.
+// Read the JPEG frame dimensions without pulling in an image library.
+function jpegSize(path) {
+  const file = read(path);
+  for (let i = 2; i + 8 < file.length && file[i] === 0xff;) {
+    const marker = file[i + 1];
+    if (marker >= 0xc0 && marker <= 0xc3) return [file.readUInt16BE(i+7), file.readUInt16BE(i+5)];
+    if (marker === 0xda) break;
+    i += 2 + file.readUInt16BE(i+2);
+  }
+  assert.fail("Cannot read JPEG dimensions for " + path);
+}
+for (const plate of Object.values(art.plates)) {
+  if (!plate.photo) continue;
+  const [path] = photos[plate.photo][plate.index || 0];
+  assert.deepEqual([...plate.size], jpegSize(path), "Check the tracing on " + path);
+}
 const bogota = indexTopics(places.bogota, "Bogotá");
 assert.match(bogota("When was Bogota founded?")[0].text, /1538/);
 assert.match(bogota("Take me to the river under Avenida Jimenez")[0].text, /San Francisco River/);
@@ -43,7 +124,8 @@ const torres = indexTopics(sights["bogota/0"], "Torres del Parque");
 assert.equal(torres("Virgilio Barco Library")[0].ch, sights["bogota/0"].chapters.length - 1);
 
 const coffee = indexTopics(visits["coffee-farm"], visits["coffee-farm"].title);
-assert.match(coffee("Milling")[0].text, /Wet mill/);
+assert.match(visits["coffee-farm"].chapters[coffee("Milling")[0].ch].t, /Wet mill/);
+assert.match(coffee("Milling")[0].text, /depulping machine/);
 assert.equal(coffee("Weavers of Barrio San José")[0].ch, visits["coffee-farm"].chapters.length - 1);
 
 function check(key, title, item) {
@@ -79,10 +161,15 @@ function check(key, title, item) {
     for (const { index, key: tag } of chapter.scenes || []) {
       const scene = scenes[tag];
       assert(scene?.name && photos[scene.photo]?.[scene.index || 0], "Unknown scene or photo " + tag);
-      const [city, sightIndex] = scene.photo.split("/");
+      const [city, sightIndex] = (scene.subject || scene.photo).split("/");
       const sight = guide[city]?.sights[sightIndex];
       const area = scene.city && destinations.find(p => p.id === scene.city);
-      const [lat, lon] = scene.ll || sight?.ll || spots[sight?.m] || (area ? [area.lat, area.lon] : []);
+      const point = scene.ll || sight?.ll || spots[sight?.m] || spots[scene.visit];
+      if (scene.mapLabel) {
+        assert(scene.mapLabel.trim() && scene.radius > 0 && scene.ll, "Incomplete map reference for " + tag);
+      }
+      if (scene.subject && !key.startsWith("places/")) assert(point, "Unmapped detail photo in " + key);
+      const [lat, lon] = point || (area ? [area.lat, area.lon] : []);
       assert(Number.isFinite(lat) && Math.abs(lat) <= 90 && Number.isFinite(lon) && Math.abs(lon) <= 180, "Missing or invalid location for " + tag);
       if (track) assert(Number.isFinite(track.cues?.[ch]?.[index]), "Missing timestamp for " + tag);
       sceneCount++;
@@ -107,13 +194,35 @@ function check(key, title, item) {
   if (item.chapters.some(c => c.scenes?.length)) {
     assert.equal(item.chapters[0].scenes?.[0]?.index, 0, "Start with a scene in " + key);
   }
-  if (!track && !requireAll && item.type !== "city" && item.type !== "walk") return;
+  if (!track && !requireAll && (staged || (item.type !== "city" && item.type !== "walk"))) return;
   assert(track && title, "Missing title or recording for " + key);
   assert(track.cues, "Missing transcript timing for " + key);
   let previous = -1;
   const photoCues = audioPhotoCues(item, track);
-  for (const cue of photoCues) {
+  if (!key.startsWith("places/")) {
+    const first = photoCues[0];
+    const [city, index] = (first.subject || first.photo).split("/");
+    const sight = guide[city]?.sights[index];
+    const ll = first.ll || sight?.ll || spots[sight?.m] || spots[first.visit] || spots[id];
+    assert(ll?.length === 2 && ll.every(Number.isFinite) && Math.abs(ll[0]) <= 90 && Math.abs(ll[1]) <= 180,
+      "Missing or invalid opening map point in " + key);
+  }
+  if (key === "places/zipaquira") {
+    const photoAt = (ch, paragraph) => photoCues.findLast(c => c.time <= track.cues[ch][paragraph])?.photo;
+    assert.equal(photoAt(2, 2), "zipaquira/0", "Show the nave while describing the piers");
+    assert.equal(photoAt(2, 3), "zipaquira/2", "Show the dome at its paragraph");
+    assert.equal(photoAt(3, 0), "zipaquira/1", "Return to the Stations of the Cross");
+  }
+  for (const [i, cue] of photoCues.entries()) {
     assert(cue.time > previous && cue.time < track.duration, "Photo out of order in " + key);
+    const next = photoCues[i + 1];
+    assert(!next || next.photo !== cue.photo || (next.index || 0) !== (cue.index || 0),
+      "Consecutive duplicate photo in " + key);
+    if (!staged) {
+      const hold = (next?.time ?? track.duration) - cue.time;
+      assert(hold >= 6, "Brief photo in " + key);
+      assert(hold <= 120, `${key}: ${cue.photo} stays on screen for ${hold.toFixed(1)} seconds`);
+    }
     assert(photos[cue.photo]?.[cue.index || 0], "Unknown photo in " + key);
     assert(!cue.city || names.has(cue.city), "Unknown photo location in " + key);
     if (cue.fromMention) additionalPhotos++;
@@ -122,7 +231,6 @@ function check(key, title, item) {
   // A tracing must remain registered to its photograph or street for the
   // entire cue, including any extra photos inserted by mapped mentions.
   const drawings = art.cues(item, track);
-  assert(drawings.length, "No drawing in " + key);
   let previousDrawingEnd = 0;
   for (const drawing of drawings) {
     const { ch, index, plate, time, end } = drawing;
@@ -133,15 +241,40 @@ function check(key, title, item) {
     previousDrawingEnd = end;
     const ref = chapter.drawings.find(r => r.index === index && r.key === drawing.key);
     assert(ref.from >= 0 && ref.to <= 1, "Invalid cue range " + message);
+    if (plate.views) {
+      comparisonCount++;
+      assert(!plate.strokes && !plate.photo && !plate.map, "Comparison must use clean photos " + message);
+      assert.equal(plate.views.length, 2, message);
+      if (chapter.topic === "Compare") {
+        assert.equal(plate.views[0].photo, id, message);
+        assert.equal(plate.views[1].photo, scenes[chapter.scenes[0].key].photo, message);
+      }
+      assert.notEqual(plate.views[0].photo, plate.views[1].photo, message);
+      for (const view of plate.views) {
+        assert(!view.trace && view.label && photos[view.photo]?.[0], message);
+      }
+    }
+    if (plate.archive) {
+      assert.equal(plate.archive, "bogota", message);
+      planCues.push([key, ch, index]);
+      assert(chapter.s.split("\n\n")[index].match(/Jiménez|San Francisco/), message);
+      continue;
+    }
     if (plate.map) {
       assert(audio.features[plate.map]?.line?.length >= 2, "Missing street " + message);
       const mentions = chapter.mentions?.filter(r => r.index === index && r.at >= ref.from && r.at < ref.to);
       assert(mentions?.length === 1 && mentions[0].key === plate.map && mentions[0].at === ref.from,
         "Align the drawing with its map mention " + message);
     } else {
-      assert(plate.strokes?.length, "Missing strokes " + message);
-      for (const [from,to,d,color,width] of plate.strokes)
+      assert(plate.views || plate.strokes?.length, "Missing strokes " + message);
+      for (const [from,to,d,color,width] of plate.strokes || [])
         assert(from >= 0 && from < to && to <= 1 && d.startsWith("M") && color && width > 0, message);
+      for (const [from,d,color] of plate.fills || [])
+        assert(from >= 0 && from <= .9 && d.startsWith("M") && d.endsWith("Z") && color, message);
+      for (const [from,x,y,label] of plate.labels || [])
+        assert(from >= 0 && from < 1 && x > 0 && x < 640 && y > 0 && y < 360 && label, message);
+      for (const [label,url] of plate.sources || [])
+        assert(label && new URL(url).protocol === "https:", message);
       if (plate.photo) {
         const image = photoCues.findLast(p => p.time <= time);
         assert(image?.photo === plate.photo && (image.index || 0) === (plate.index || 0), "Wrong photo " + message);
@@ -149,7 +282,7 @@ function check(key, title, item) {
         assert(plate.size?.length === 2 && plate.size.every(n => n > 0), "Missing image size " + message);
       }
     }
-    drawingCount++;
+    if (!plate.views) drawingCount++;
   }
   if (item.type === "city") {
     assert.equal(item.chapters.length, 6, key);
@@ -169,8 +302,33 @@ function check(key, title, item) {
       });
     }
   });
-  const mp3 = read("audio/" + key + ".mp3");
+  const mp3 = readFileSync(resolve(audioDir, key + ".mp3"));
   assert.equal(hash(mp3), track.version, "Recording changed for " + key);
+  const timingFile = resolve(audioDir, key + ".words.json");
+  if (requireAll) assert(track.wordTimes, "Missing word timings for " + key);
+  assert.equal(!!track.wordTimes, existsSync(timingFile), "Word timing flag out of date for " + key);
+  if (existsSync(timingFile)) {
+    const {script, version, startsMs} = JSON.parse(readFileSync(timingFile));
+    assert.equal(script, track.script, "Word timings belong to another script " + key);
+    assert.equal(version, track.version, "Word timings belong to another recording " + key);
+    // Standalone previews may still use the separate timing file.
+    if (!staged || track.wordTimes !== true) {
+      assert.deepEqual(JSON.parse(JSON.stringify(audioWordStarts(track))), startsMs, "Bundled word timings differ for " + key);
+    }
+    assert.equal(startsMs.length, item.chapters.length, key);
+    startsMs.forEach((rows, i) => {
+      const paragraphs = item.chapters[i].s.split("\n\n");
+      assert.equal(rows.length, paragraphs.length, key);
+      rows.forEach((row, j) => {
+        const from = track.cues[i][j], to = track.cues[i][j+1] ?? track.starts[i+1] ?? track.duration;
+        const label = `Word timings in ${key}, chapter ${i+1}, paragraph ${j+1}`;
+        wordCount += row.length;
+        assert.equal(row.length, paragraphs[j].trim().split(/\s+/).length, label);
+        assert(row.every((ms, n) => Number.isInteger(ms) && ms/1000 >= from && ms/1000 < to &&
+          (!n || ms >= row[n-1])), label);
+      });
+    });
+  }
   bytes += mp3.length;
   count++;
   chapters += item.chapters.length;
@@ -193,5 +351,10 @@ for (const [id, title] of activities) check("visits/" + id, title, visits[id]);
 for (const { id, n, p } of museums) {
   if (!guide[p].sights.some(s => s.m === id)) check("visits/" + id, n, visits[id]);
 }
+if (requireAll) assert.deepEqual(planCues.sort(), [
+  ["places/bogota", 2, 0], ["sights/bogota/9", 0, 1],
+  ["visits/candelaria-walk", 5, 0], ["visits/candelaria-walk", 8, 0]
+], "Check the historical plan against the narrated passages");
 assert.equal(count, Object.keys(recordings).length, "Unexpected recordings in manifest");
-console.log(`${count} recordings, ${chapters} chapters, ${sceneCount} scenes + ${additionalPhotos} timed photos, ${mapCount} map links, ${drawingCount} drawings, ${Math.round(seconds / 60)} min, ${(bytes / 1e6).toFixed(1)} MB`);
+console.log(`${notes.length} field notes, 3 field recordings`);
+console.log(`${count} recordings, ${chapters} chapters, ${wordCount} word cues, ${sceneCount} scenes + ${additionalPhotos} timed photos, ${mapCount} map links, ${drawingCount} drawings and map traces, ${comparisonCount} photo pairs, ${planCues.length} historical plan cues, ${Math.round(seconds / 60)} min, ${(bytes / 1e6).toFixed(1)} MB`);

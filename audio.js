@@ -1,25 +1,66 @@
 // Destination, sight and activity scripts. completeAudioGuides adds chapters from the local guide text.
 // Lazy-loaded alongside guides.js; recordings are generated from these chapters by scripts/generate-audio.py.
+// Avenida Jiménez and the passage about the covered river share the
+// modern street alignment. Simplified from OpenFreeMap / OpenMapTiles,
+// © OpenStreetMap contributors.
+const jimenezLine = [[4.60218, -74.0777], [4.60212, -74.07662], [4.60226, -74.07539], [4.60226, -74.07509],
+  [4.60221, -74.07478], [4.60209, -74.07445], [4.60140, -74.07339], [4.60089, -74.07248],
+  [4.60062, -74.07109], [4.60063, -74.07092], [4.60081, -74.07039], [4.60087, -74.07000],
+  [4.60088, -74.06959], [4.60093, -74.06923]];
 const AUDIO = {
   types: {"city":{"label":"City audio guide","sections":["Landscape","Settlement","Economy","Urban change","Architecture","Contemporary city"]},"walk":{"label":"Audio walk","sections":["A bridge beneath the crossing","Who paid to bury a river?","The avenue and the railway","A river drawn in section"]},"town":{"label":"Town audio guide","sections":["First impression","What built this town","Craft, streets & materials","Living tradition"]},"nature":{"label":"Landscape audio guide","sections":["How the land formed","Climate, plants & wildlife","People on this land","On the trail"]},"coast":{"label":"Coast & island audio guide","sections":["Sea & island origins","Marine & coastal life","Island communities","Moving by water"]},"archaeology":{"label":"Ancient site audio guide","sections":["The builders & their world","Engineering & stonework","Rediscovery & living heritage","Walking the site"]},"architecture":{"label":"Architecture audio guide","sections":["Stand outside","Who built it & why","Structure, materials & light","Details to notice"]},"sacred":{"label":"Sacred building audio guide","sections":["Approach & facade","Faith, power & builders","Inside the space","Close-up details"]},"fort":{"label":"Fortress audio guide","sections":["Strategic position","Sieges, empire & labour","How the defences worked","Walk the ramparts"]},"museum":{"label":"Museum audio guide","sections":["The house & the mission","History of the collection","Reading the objects","Pacing your visit"]},"plaza":{"label":"Civic space audio guide","sections":["Reading the space","History underfoot","Facades & edges","Light & street life"]},"ancient":{"label":"Monument audio guide","sections":["Arrival & setting","Society & ritual","Stonework & alignment","Among the stones"]},"landmark":{"label":"Landmark audio guide","sections":["Scale & first view","How the landscape formed","People and the landscape","Experiencing it"]}},
   // [scene:key] at a paragraph start links its first words to a photo and map point.
   // Without ll, the point comes from the sight referenced by the photo key.
   scenes: {
+    bgaCity: {name: "Bucaramanga from Cacique", photo: "bucaramanga", ll: [7.102, -73.107]},
+    bgaRovira: {name: "Parque García Rovira", photo: "bucaramanga", index: 1, ll: [7.11692, -73.13008]},
+    bgaSantander: {name: "Parque Santander", photo: "audio/bga-santander", ll: [7.11964, -73.12285]},
+    bgaBridge: {name: "Viaducto de la Novena", photo: "audio/bga-bridge", ll: [7.10829, -73.12983]},
+    bgaCables: {name: "Central stays on the viaduct", photo: "audio/bga-cables", ll: [7.10829, -73.12983]},
+    ltSquare: {name: "Parque Vicente León", photo: "latacunga", ll: [-0.93368, -78.61506]},
+    ltCathedral: {name: "Latacunga Cathedral", photo: "audio/lt-cathedral", ll: [-0.93437, -78.615]},
+    ltSchool: {name: "Colegio Vicente León", photo: "audio/lt-school", ll: [-0.93411, -78.61652]},
+    ltHouse: {name: "Casa de los Marqueses de Miraflores", photo: "latacunga", index: 1, ll: [-0.93097, -78.61513]},
+    uioTerminal: {name: "Mariscal Sucre International Airport", photo: "tababela", ll: [-0.12444, -78.36018]},
+    uioRunway: {name: "Tababela runway under construction", photo: "audio/uio-runway", ll: [-0.12744, -78.35536]},
+    uioVillage: {name: "Tababela village square", photo: "tababela", index: 1, ll: [-0.1848, -78.3447]},
+    uioPark: {name: "Parque Bicentenario, Quito", photo: "audio/uio-park", ll: [-0.14114, -78.48821]},
+    mincaCoffee: {name: "Coffee farms in the Sierra Nevada", photo: "audio/minca-coffee", ll: [11.1236, -74.0903]},
+    rinconRoots: {name: "Mangroves near Cartagena · comparison", photo: "rosario/1", ll: [9.7668, -75.6411], sightName: "Rincón del Mar"},
+    caliChapel: {photo: "audio/cali-chapel", name: "Capilla de San Antonio", ll: [3.44751, -76.54193]},
+    caliVarela: {photo: "audio/cali-niche", name: "Plaza Jairo Varela", ll: [3.4558, -76.531]},
+    caliBells: {name: "Brickwork at San Antonio", photo: "audio/cali-bells", ll: [3.44751, -76.54193]},
+    guajiraHarvest: {name: "Harvesting salt in Manaure", photo: "audio/manaure-harvest", ll: [11.76309, -72.51422]},
+    guajiraHammocks: {name: "Hammocks at Cabo de la Vela", photo: "audio/cabo-hammocks", ll: [12.198, -72.146]},
+    mincaBird: {name: "Black-headed tanager in Minca", photo: "minca", ll: [11.143, -74.117]},
+    mincaForest: {name: "Woodland around Minca", photo: "minca", index: 1, ll: [11.143, -74.117]},
+    rinconVillage: {name: "Rincón del Mar", photo: "rincon-del-mar", ll: [9.7668, -75.6411]},
+    rinconBeach: {name: "The beach at Rincón del Mar", photo: "rincon-del-mar", index: 1, ll: [9.7668, -75.6411]},
+    paloBeach: {name: "Palomino beach", photo: "palomino", ll: [11.257, -73.56]},
+    paloRiver: {name: "Palomino River", photo: "palomino", index: 1, ll: [11.25926, -73.57327]},
+    caliSkyline: {name: "Central Cali", photo: "cali", ll: [3.4516, -76.532]},
+    caliBulevar: {name: "Bulevar del Río", photo: "cali", index: 1, ll: [3.4537, -76.5327]},
+    guajiraSea: {name: "The coast at Cabo de la Vela", photo: "la-guajira", ll: [12.198, -72.146]},
+    guajiraCabo: {name: "Cabo de la Vela", photo: "la-guajira", index: 1, ll: [12.198, -72.146]},
     "monserrate": {"name": "Monserrate", "photo": "bogota/7"},
-    "jaboque": {"name": "Humedal Jaboque", "photo": "audio/jaboque", "ll": [4.718, -74.141]},
+    "jaboque": {"name": "Humedal Jaboque", "photo": "audio/jaboque", "ll": [4.7205, -74.1395], "radius": 0.006},
     "bolivar": {"name": "Plaza de Bolívar", "photo": "bogota/6"},
     "eje": {"name": "Eje Ambiental", "photo": "bogota/9"},
     "teusaquillo": {"name": "Teusaquillo", "photo": "audio/teusaquillo", "ll": [4.625, -74.072]},
     "bogotazo": {"name": "Bogotá, April 1948", "photo": "audio/bogotazo", "ll": [4.602, -74.073]},
+    "humboldt": {name: "Humboldt’s section of the Andes", photo:"audio/humboldt", contain:true, ll:[-1.4692,-78.8175]},
+    "quitoSchool": {name: "Virgen de Quito · Quito School", photo:"audio/quito-school", contain:true, ll:[-0.2202,-78.5153]},
+    "balcony": {"name": "Corner balcony, Filandia", "photo": "audio/filandia-corner", "ll": [4.67477, -75.65809]},
     "torres": {"name": "Torres del Parque", "photo": "bogota/0"},
     "garcia": {"name": "Centro Cultural Gabriel García Márquez", "photo": "bogota/1"},
     "cable": {"name": "TransMiCable · Ciudad Bolívar", "photo": "audio/cable", "ll": [4.553, -74.149]},
     "terraces": {"name": "Torres del Parque · Terraces", "photo": "bogota", "ll": [4.6137, -74.0668]},
-    "septima": {"name": "View from Carrera Séptima", "photo": "audio/septima", "ll": [4.613, -74.068]},
+    "septima": {"name": "View from Carrera Séptima", "photo": "audio/septima", "ll": [4.61297, -74.06952]},
     "towers": {"name": "Torres del Parque · Brickwork", "photo": "audio/towers", "ll": [4.6137, -74.0668]},
     "avenida": {"name": "Avenida Jiménez", "photo": "audio/avenida", "ll": [4.602, -74.069]},
-    "crossing": {"name": "Carrera Séptima at Avenida Jiménez", "photo": "bogota/9", "ll": [4.602, -74.072]},
-    "chipre": {"name": "Chipre", "photo": "manizales/3", "ll": [5.074, -75.528]},
+    "crossing": {"name": "Carrera Séptima at Avenida Jiménez", "photo": "bogota/9", "ll": [4.6014, -74.07339]},
+    // Sight coordinates and street junctions checked against OpenFreeMap / © OpenStreetMap contributors.
+    "chipre": {"name": "Chipre", "photo": "audio/chipre", "ll": [5.07699, -75.52781]},
     "manizales": {"name": "Historic centre · Manizales", "photo": "audio/manizales", "ll": [5.068, -75.517]},
     "manizales-panorama": {"name": "Manizales", "photo": "audio/manizales-panorama", "ll": [5.0675, -75.51]},
     "old-church": {"name": "The first cathedral of Manizales", "photo": "audio/old-church", "ll": [5.0677, -75.5174]},
@@ -32,7 +73,7 @@ const AUDIO = {
     "bello": {"name": "Bello", "photo": "audio/bello", "ll": [6.335, -75.558]},
     "metrocable": {"name": "Metrocable · Line K", "photo": "medellin/0"},
     "explora": {"name": "Parque Explora", "photo": "medellin/6"},
-    "moravia": {"name": "Moravia", "photo": "medellin/7", "ll": [6.276, -75.566]},
+    "moravia": {"name": "Moravia", "photo": "medellin/7", "ll": [6.27627, -75.56458]},
     "comuna": {"name": "Comuna 13", "photo": "medellin/3"},
     "walls": {"name": "City walls · Cartagena", "photo": "audio/walls", "ll": [10.4301, -75.5465]},
     "skyline": {"name": "Cartagena skyline", "photo": "cartagena", "ll": [10.411, -75.554]},
@@ -47,9 +88,9 @@ const AUDIO = {
     "minca": {"name": "Minca", "photo": "santa-marta/6", "ll": [11.143, -74.117]},
     "customs": {"name": "Casa de la Aduana", "photo": "santa-marta/0"},
     "teyuna": {"name": "Teyuna · Ciudad Perdida", "photo": "ciudad-perdida", "ll": [11.038, -73.925]},
-    "novios": {"name": "Parque de los Novios", "photo": "santa-marta/3", "ll": [11.243, -74.212]},
+    "novios": {"name": "Parque de los Novios", "photo": "santa-marta/3", "ll": [11.2422, -74.2133]},
     "santa-cathedral": {"name": "Santa Marta Cathedral", "photo": "santa-marta/2"},
-    "quinta": {"name": "Quinta de San Pedro Alejandrino", "photo": "audio/quinta", "ll": [11.228, -74.179]},
+    "quinta": {"name": "Quinta de San Pedro Alejandrino", "photo": "audio/quinta", "ll": [11.2282, -74.17766]},
     "altar": {"name": "Altar de la Patria", "photo": "santa-marta/1", "ll": [11.228, -74.179]},
     "railway": {"name": "Santa Marta Railway · Historical document", "photo": "audio/railway", "ll": [11.25, -74.212]},
     "rodadero": {"name": "El Rodadero", "photo": "audio/rodadero", "ll": [11.20145, -74.228]},
@@ -60,7 +101,7 @@ const AUDIO = {
     "prado": {"name": "El Prado", "photo": "barranquilla/4", "ll": [10.99868, -74.80019]},
     "carnival": {"name": "Carnival · Vía 40", "photo": "barranquilla/2", "ll": [11.015, -74.789]},
     "tradicion": {"name": "Gran Parada de Tradición", "photo": "barranquilla/1", "ll": [11.015, -74.789]},
-    "barrio": {"name": "Museo del Carnaval · Barrio Abajo", "photo": "barranquilla/6", "ll": [10.993, -74.785]},
+    "barrio": {"name": "Museo del Carnaval · Barrio Abajo", "photo": "barranquilla/6", "ll": [10.99284, -74.78767]},
     "quito-street": {"name": "Calle Venezuela", "photo": "audio/quito-street", "ll": [-0.218, -78.512]},
     "quito": {"name": "Quito panorama", "photo": "quito", "ll": [-0.216, -78.51], "index": 1},
     "grande": {"name": "Plaza Grande", "photo": "quito", "ll": [-0.22, -78.512]},
@@ -68,13 +109,13 @@ const AUDIO = {
     "compania": {"name": "La Compañía de Jesús", "photo": "quito/0"},
     "panecillo": {"name": "El Panecillo", "photo": "audio/panecillo", "ll": [-0.22861, -78.5186]},
     "inaquito": {"name": "Iñaquito skyline", "photo": "quito/8", "ll": [-0.181, -78.484]},
-    "ciespal": {"name": "CIESPAL", "photo": "quito/4", "ll": [-0.199, -78.486]},
+    "ciespal": {"name": "CIESPAL", "photo": "quito/4", "ll": [-0.19241, -78.48278]},
     "alabado": {"name": "Casa del Alabado", "photo": "quito/7"},
     "carolina": {"name": "Parque La Carolina", "photo": "audio/carolina", "ll": [-0.181, -78.484]},
     "crespo": {"name": "Casa Remigio Crespo Toral", "photo": "cuenca/7"},
     "barranco": {"name": "El Barranco", "photo": "cuenca/1", "ll": [-2.902, -79.006]},
     "tomebamba": {"name": "Río Tomebamba", "photo": "cuenca", "ll": [-2.902, -79.006], "index": 1},
-    "turi": {"name": "Mirador de Turi", "photo": "cuenca/9", "ll": [-2.916, -79.011]},
+    "turi": {"name": "Mirador de Turi", "photo": "cuenca/9", "ll": [-2.92232, -79.01007]},
     "pumapungo": {"name": "Pumapungo", "photo": "cuenca/2"},
     "old-cathedral": {"name": "Old Cathedral", "photo": "cuenca/5"},
     "new-cathedral": {"name": "New Cathedral", "photo": "cuenca/0"},
@@ -85,6 +126,24 @@ const AUDIO = {
   // Map details within a photo scene. Radii are in degrees of latitude.
   // An axis is illustrative, not a reconstruction of a historical route.
   features: {
+    bgaCentre: {name: "Bucaramanga", ll: [7.12, -73.12]},
+    ltHall: {name: "Palacio Municipal de Latacunga", ll: [-0.93377, -78.61429]},
+    uioBaseline: {name: "Oyambaro survey marker", ll: [-0.20165, -78.32605]},
+    mincaTown: {name: "Minca", ll: [11.143, -74.117]},
+    mincaDorado: {name: "El Dorado reserve", ll: [11.0993, -74.0704]},
+    mincaPort: {name: "Santa Marta", ll: [11.244, -74.215]},
+    mincaVictoria: {name: "Hacienda La Victoria", ll: [11.12276, -74.09483]},
+    rinconOnofre: {name: "San Onofre", ll: [9.7371, -75.5248]},
+    rinconMucura: {photo: "audio/mucura", name: "Isla Múcura", ll: [9.78178, -75.87252]},
+    paloTown: {name: "Palomino", ll: [11.246, -73.56]},
+    paloMouth: {name: "Mouth of the Palomino River", ll: [11.25926, -73.57327]},
+    paloSalvador: {photo: "audio/san-salvador", name: "San Salvador River", ll: [11.25119, -73.53095]},
+    caliErmita: {name: "La Ermita", ll: [3.45399, -76.53202]},
+    caliOrtiz: {name: "Puente Ortiz", ll: [3.45373, -76.53268]},
+    caliWalk: {name: "Bulevar del Río", ll: [3.4537, -76.5327]},
+    guajiraRio: {name: "Riohacha", ll: [11.544, -72.907]},
+    guajiraSalt: {photo: "audio/manaure", name: "Salinas de Manaure", ll: [11.76309, -72.51422]},
+    guajiraCape: {name: "Cabo de la Vela", ll: [12.19784, -72.14586]},
     botanical: { name: "Jardín Botánico de Medellín", ll: [6.2709, -75.564] },
     guadalupe: { name: "Cerro de Guadalupe", ll: [4.59194, -74.0544], radius: .018 },
     bogotaRiver: { name: "Río Bogotá · Western savanna", ll: [4.727, -74.164], radius: .05 },
@@ -94,24 +153,27 @@ const AUDIO = {
     justice: { name: "Palacio de Justicia", ll: [4.59889, -74.0756] },
     capitol: { name: "Capitolio Nacional", ll: [4.5975, -74.07639] },
     lievano: { name: "Palacio Liévano · City Hall", ll: [4.59842, -74.07654] },
-    septimaAxis: { name: "Carrera Séptima", ll: [4.6001, -74.0745],
-      line: [[4.59825, -74.07536], [4.6015, -74.07382], [4.6051, -74.07213]] },
-    jimenez: { name: "Avenida Jiménez", ll: [4.6015, -74.07382],
-      line: [[4.60269, -74.0777], [4.6014, -74.07465], [4.6015, -74.07382], [4.60124, -74.07285], [4.6015, -74.0715], [4.6015, -74.0697], [4.6007, -74.0682]] },
-    bogotaSF: { name: "Río San Francisco · Eje Ambiental", ll: [4.6015, -74.0697], radius: .004 },
+    // Simplified from OpenFreeMap / OpenMapTiles, © OpenStreetMap contributors.
+    // The two street lines and the Gaitán pin share the same intersection.
+    septimaAxis: { name: "Carrera Séptima", ll: [4.59955, -74.07454],
+      line: [[4.59828, -74.07542], [4.59838, -74.07529], [4.59955, -74.07454], [4.60088, -74.07374],
+        [4.60140, -74.07339], [4.60166, -74.07319], [4.60261, -74.07265], [4.60445, -74.07189], [4.60557, -74.07148]] },
+    jimenez: { name: "Avenida Jiménez", ll: [4.60140, -74.07339],
+      line: jimenezLine },
+    bogotaSF: { name: "Río San Francisco · Eje Ambiental", ll: [4.60088, -74.06959], line: jimenezLine },
     victorino: { name: "San Victorino", ll: [4.60104, -74.07735] },
     sabana: { name: "Estación de La Sabana", ll: [4.60728, -74.08322], radius: .006 },
     chapinero: { name: "Chapinero · Plaza de Lourdes", ll: [4.64944, -74.0625], radius: .012 },
     northAxis: { name: "Centre to Chapinero · Growth axis", ll: [4.626, -74.068], axis: true,
       line: [[4.59806, -74.0758], [4.626, -74.068], [4.64944, -74.0625]] },
-    gaitan: { name: "Carrera Séptima at Avenida Jiménez", ll: [4.6014, -74.0738] },
+    gaitan: { name: "Carrera Séptima at Avenida Jiménez", ll: [4.60140, -74.07339] },
     pilot: { name: "1950 pilot plan · Proposed civic centre", ll: [4.59806, -74.0758], radius: .005 },
     bullring: { name: "Plaza de Santamaría", ll: [4.61305, -74.06806] },
     park: { name: "Parque de la Independencia", ll: [4.6115, -74.068] },
     ciudad: { name: "Ciudad Bolívar", ll: [4.55, -74.155], radius: .018 },
-    transmi: { name: "TransMiCable", ll: [4.55589, -74.1475],
-      line: [[4.55039, -74.15872], [4.55133, -74.15061], [4.55589, -74.1475], [4.5692, -74.13971]] },
-    tunal: { name: "Portal El Tunal", ll: [4.5692, -74.13971], radius: .005 },
+    transmi: { name: "TransMiCable", ll: [4.55444, -74.14816],
+      line: [[4.55007, -74.15840], [4.55023, -74.15057], [4.55444, -74.14816], [4.56917, -74.13970]] },
+    tunal: { name: "Portal El Tunal", ll: [4.56917, -74.13970], radius: .005 },
     // Local details from OpenFreeMap / OpenMapTiles, © OpenStreetMap contributors.
     // Zipaquirá Salt Cathedral
     sal: { name: "Parque de la Sal", photo: "zipaquira/7", radius: 0.005 },
@@ -159,6 +221,7 @@ const AUDIO = {
     ingruma: { name: "Cerro Ingrumá", photo: "riosucio/4", radius: 0.011 },
     sanSebastian: { name: "San Sebastián", photo: "riosucio/1" },
     rioUpper: { name: "Iglesia de San Sebastián", ll: [5.42135, -75.70465] },
+    parishSquares: { name: "San Sebastián and La Candelaria", ll: [5.42084, -75.70334], radius: .0016 },
     rioLower: { name: "Iglesia de La Candelaria", ll: [5.42002, -75.70201] },
     candelariaRio: { name: "La Candelaria", photo: "riosucio/3" },
     // Guatapé and the Peñol rock
@@ -191,6 +254,8 @@ const AUDIO = {
     encantada: { name: "Laguna Encantada", ll: [10.17856, -75.72806], radius: 0.004 },
     oceanario: { name: "San Martín de Pajarales", photo: "rosario/2", radius: 0.005 },
     orika: { name: "Orika", photo: "rosario/5", radius: 0.004 },
+    tierraBomba: { name: "Tierra Bomba · Bay entrances", ll: [10.349, -75.566], radius: .052 },
+    bocaGrandeMouth: { name: "Bocagrande · Northern entrance", ll: [10.389, -75.570], radius: .021 },
     bocachica: { name: "Bocachica", ll: [10.32364, -75.58107], radius: 0.008 },
     sanFernando: { name: "Fuerte de San Fernando", photo: "rosario/3", radius: 0.004 },
     playaBlanca: { name: "Playa Blanca", photo: "rosario/4", radius: 0.012 },
@@ -343,6 +408,223 @@ const AUDIO = {
     tortuga: { name: "Tortuga Bay", photo: "galapagos/0", radius: 0.013 },
   },
   places: {
+    "bucaramanga": {
+      type: "city", title: "A city held together by bridges", mins: 3,
+      sources: [
+        ["Bank of the Republic · The civic buildings at García Rovira", "https://cervantesvirtual.com/portales/biblioteca_virtual_del_banco_de_la_republica/obra/parque-garcia-rovira-1275139/"],
+        ["City of Bucaramanga · How the public squares changed", "https://www.bucaramanga.gov.co/wp-content/uploads/2024/09/01-sintesis-del-Plan-Maestro-de-Espacio-Publico-de-Bucaramanga.pdf#page=14"],
+        ["Regional environmental authority · The drainage investigation", "https://cdmb.gov.co/images/documentos/institucional/sigc/MANUAL_DEL_SIGC__E-GE-_MA01version___18.pdf#page=17"],
+        ["Regional environmental authority · The erosion studies", "https://www.cdmb.gov.co/index.php/planes-programas/p-manejo/pm-drmi/pnr-drmi-bucaramanga/2731-documento-tecnico-drmi-bucaramanga/file#page=25"],
+        ["Carlos Fernández Casado · The engineers explain the viaduct", "https://cfcsl.com/portfolio-items/viaducto-carrera-novena-bucaramanga-colombia-2015/"]
+      ],
+      chapters: [
+        { t: "The streets that stop", s: `[scene:bgaCity] Find a straight street on the map of [map:bgaCentre@0.22|Bucaramanga]. Follow it west with your finger. Sooner or later, the neat blocks give way to a branching pattern of green. Try the next street. It happens again, but at a different point.
+
+From a distance, the city looks as though it sits on a broad shelf. Up close, the western edge of that shelf is deeply cut by streams. A neighbour across the trees can be a long way away by road.` },
+        { topic: "History", t: "A square for public business", s: `[scene:bgaRovira] At [map:bgaRovira@0.02|Parque García Rovira], look beyond the palms. The church of San Laureano, the city government and the offices of the department of Santander all face this space. Before there was a garden here, this was the main square.
+
+In the late nineteenth century, the square became a park. Imagine the difference on a market day. An open surface leaves the traders free to arrange their stalls. Once you put in paths and planting beds, the person who designs the garden has already decided where the crowds can go.` },
+        { t: "Who owned the other square?", s: `[scene:bgaSantander] A few blocks east, [map:bgaSantander@0.12|Parque Santander] has a different history. This was the Plaza de Belén. In 1912 the municipality bought it from private owners for the festivities that July. The city's plan for public space records a curious detail. The right to run games of chance was to be auctioned off. Even a temporary fair needed someone to settle who could use the ground.` },
+        { topic: "Water", t: "A city outgrows its drains", s: `[scene:bgaCity] By the nineteen fifties, a much larger question about public space was taking shape at the edge of the plateau. The city was losing ground to erosion. Investigators traced part of the trouble to a drainage system designed for sixty-five thousand people. The population had already passed a hundred thousand.
+
+On a hillside, where you release water matters. A hundred roofs can shed rain into a single pipe. At the end of the pipe, all that water has to find a way down. In 1965 a new regional authority took on the defence of the plateau.` },
+        { t: "Two streams and a single crossing", s: `[scene:bgaBridge] Now look south of the old square at the [map:bgaBridge@0.19|Carrera Novena viaduct]. Two ravines meet here, La Rosita and El Loro. The engineers saw an opportunity. One bridge could clear both cuts in the ground. Long spans would also leave more of the trees standing below.
+
+They chose just two main piers. Each stands close to a ravine floor, where the flatter ground meant less digging into the slopes. Nearly three hundred metres separate them.` },
+        { topic: "Engineering", t: "The puzzle beneath the traffic", s: `[scene:bgaCables] Follow the cables down from the tops of the towers. They meet the road along its centre. Now imagine a heavy truck travelling in an outside lane. What stops the deck from twisting?
+
+[draw:bgaDeck] Picture a slice through the bridge. The road is thirty metres wide. Beneath the middle is a hollow box of concrete. Trace the box from the road down one sloping wall, across the bottom and back up the other wall. That closed shape resists the twist of traffic passing on one side.
+
+From the street, the cables get all the attention. From down in the valley, you can see the other half of the solution.` }
+      ]
+    },
+    "latacunga": {
+      type: "city", title: "A city built with volcanic bubbles", mins: 3,
+      sources: [
+        ["Latacunga tourism office · The cathedral, school, city hall and Miraflores house", "https://turismo.latacunga.gob.ec/wp-content/uploads/2024/08/CONOCELATACUNGA2024-1.pdf#page=1"],
+        ["Technical University of Cotopaxi · The house and its courtyards", "https://repositorio.utc.edu.ec/server/api/core/bitstreams/bec985ed-5672-403c-baaa-1b746a8137b0/content#page=56"],
+        ["US Geological Survey · How pumice forms", "https://volcanoes.usgs.gov/vsc/glossary/pumice.html"],
+        ["El Telégrafo · The legacy of Vicente León", "https://www.eltelegrafo.com.ec/noticias/regional/1/la-unidad-educativa-vicente-leon-consolida-la-coeducacion"]
+      ],
+      chapters: [
+        { t: "The volcano at arm’s length", s: `[scene:ltSquare] Suppose the clouds have hidden Cotopaxi for the day. There is still a way to see what a volcano can make. Start in [map:ltSquare@0.44|Parque Vicente León], in the centre of Latacunga. Pick out the cathedral on the south side. Then look east towards city hall. Both buildings have something in common with a stone so light that some pieces float on water.` },
+        { topic: "Geology", t: "The weight of a stone", s: `It's pumice. When pressure drops inside rising magma, dissolved gases can form bubbles. If the froth cools quickly enough, the walls of the bubbles set before they collapse. The result is a rock full of tiny cavities.
+
+Think of a mason lifting a block onto a wall. A good part of the volume between those hands is air. Now think of the same block in the hands of a carver. What happens when a fine line cut with a chisel meets one of those holes?` },
+        { topic: "Architecture", t: "A façade and an altar", s: `Work began on [map:ltHall@0.07|the municipal palace] in 1910. The architect, José María Pereira, used pumice across the entire façade. From the park, the repeated openings give the building an orderly rhythm. Up close, the surface of each stone breaks that regularity.
+
+[scene:ltCathedral] Across the corner, [map:ltCathedral@0.09|the cathedral] has an altar made of the same material. Consider the distance from which each was meant to be seen. One faces people on the far side of a public square. The other draws your eye to the end of an interior.` },
+        { t: "A name on the school gates", s: `[scene:ltSchool] The name of the park turns up again at [map:ltSchool@0.16|Colegio Vicente León]. Vicente León was a lawyer who left his fortune to establish a school in his home town. The school took shape on the site of a former Jesuit convent and seminary.
+
+Look at the photograph of the school courtyard. Two levels of covered passages look inwards. It is easy to imagine how a building organised around a cloister could lend itself to the daily life of a school.` },
+        { topic: "Courtyards", t: "Where two arcades meet", s: `[scene:ltHouse] A few blocks north of the park, [map:ltHouse@0.14|the house of the Marquises of Miraflores] takes us back to the first half of the eighteenth century. Behind the street wall is a garden edged by stone arches.
+
+[draw:ltArcade] Look for the carriage in the photograph. Just to its left is a square pier. Follow the curve of the arch arriving at that pier from the left. Now follow the next arch as it turns away to the right. Two covered walks share a single support at the corner. You could walk from one wing of the house to the other in the rain and never have to cross the garden.` },
+        { t: "A pattern cut into foam", s: `The city's architectural inventory records a finer detail inside the house. Several vaulted ceilings carry interlacing patterns carved into pumice. The inventory describes them as Mudéjar, a decorative tradition that grew out of the meeting of Islamic and Christian craftsmanship in Spain.
+
+So there are two patterns here. A carver worked out one of them with tools. The other, a scatter of tiny holes running right through the ornament, was there before the stone ever left the ground.` }
+      ]
+    },
+    "tababela": {
+      type: "town", title: "How to measure the Earth from Tababela", mins: 3,
+      sources: [
+        ["Tababela parish · The village square and the surveying expedition", "https://tababela.gob.ec/?p=142"],
+        ["Tababela parish · The estates beneath the airport", "https://tababela.gob.ec/?page_id=122"],
+        ["Cuadernos Galileo · Choosing the survey baseline", "https://www.cervantesvirtual.com/research/la-geometrizacion-de-la-tierra-observaciones-y-resultados-de-la-expedicion-geodesica-hispano-francesa-al-virreinato-del-peru-1735-1744/c8254224-d25f-11e1-b1fb-00163ebf5e63.pdf#page=63"],
+        ["University of Cuenca · Measuring with wooden rods", "https://biblioteca.ucuenca.edu.ec/digital/files/original/9a84fa49753c270be9ec57c69f2584da9c5c091c.pdf#page=10"],
+        ["Spanish National Geographic Institute · Triangles and astronomical observations", "https://www.ign.es/web/resources/acercaDe/libDigPub/Astronomia-Cartografia-siglos-XVIII-XIX.pdf#page=30"],
+        ["Spanish National Geographic Institute · The expeditions to Peru and Lapland", "https://www.ign.es/resources/acercaDe/libDigPub/La_Medida_de_la_Tierra.pdf#page=10"],
+        ["Quiport · Moving flight operations to Tababela", "https://www.quiport.com/el-aeropuerto-internacional-mariscal-sucre-celebra-cinco-anos-de-exitosa-operacion/"],
+        ["Ecuadorian foreign ministry · The new runway", "https://www.cancilleria.gob.ec/2013/02/14/representantes-diplomaticos-visitaron-el-nuevo-aeropuerto-de-quito-en-tababela/"],
+        ["Quito Informa · The old airport becomes a park", "https://quitoinforma.quito.gob.ec/2022/06/08/el-parque-bicentenario-tiene-6-accesos-operativos/"]
+      ],
+      chapters: [
+        { t: "A straight line in the mountains", s: `[scene:uioTerminal] If you're waiting for a flight at [map:uioTerminal@0.12|Quito airport], look past the terminal towards the mountains. Imagine trying to find a stretch of ground here where you could lay a ruler twelve kilometres long.
+
+[scene:uioRunway] The runway at Tababela measures four thousand one hundred metres. Lay three of those runways end to end and you have roughly the length an international team of surveyors wanted to measure here in 1736.` },
+        { topic: "History", t: "The village beyond the terminal", s: `[scene:uioVillage] The airport and the village of [map:uioVillage@0.10|Tababela] occupy different parts of the same plain. The village has a small park where neighbours meet. The parish histories remember a landscape divided among large estates. Several of those estates occupied land where the airport stands today.
+
+In October 1736 a French and Spanish expedition began work on the plain of Yaruquí. The surveyors wanted to know how far you travel over the ground when your latitude changes by one degree near the equator. Comparing that distance with a measurement in Lapland would help settle a dispute about the shape of the Earth. Was it flattened at the poles, or stretched out towards them?` },
+        { topic: "Surveying", t: "The first side of a triangle", s: `The team had considered another site near Cayambe. The land sloped too much. Here, between [map:uioBaseline@0.24|Oyambaro] and Caraburo, they could measure a long baseline with wooden rods. It took them nearly a month. Why spend so long on a single line?
+
+[draw:uioTriangle] Imagine standing at one end of that line while a colleague stands at the other. You both sight the same distant summit. Each of you measures the angle between the baseline and the summit. Draw those two lines of sight on a sheet of paper. Where they meet, you have a triangle.
+
+You know the length of the base. That gives the whole drawing a scale. Now you can calculate the distance to the summit without laying a single rod up the mountainside. And one of those new distances can become the base of another triangle.
+
+A chain of triangles gave the expedition a distance along the Andes. Observations of the stars gave them the difference in latitude at the two ends. A small error in that first line would have travelled with them all the way.
+
+And the answer? A degree of latitude is shorter near the equator than in Lapland. The Earth bulges a little at the equator and flattens at the poles.` },
+        { topic: "Airport", t: "What became of the other runway?", s: `[scene:uioPark] On the twentieth of February, 2013, flight operations moved here from the old airport in northern Quito. Its grounds became [map:uioPark@0.39|Parque Bicentenario]. In the photograph you can still pick out the long strips of pavement running towards the city.
+
+[scene:uioRunway] Back at [map:uioRunway@0.06|Tababela], look along the runway one more time. Its length is easy to forget once the plane starts moving. Imagine the surveyors setting a wooden rod down on the ground, picking it up, and starting again at the far end. Now imagine doing that all the way to the horizon.` }
+      ]
+    },
+    "minca": {
+      type: "town", title: "The mountain that runs a coffee mill", mins: 3,
+      sources: [
+        ["Museo Minca · The coffee estates and their workers", "https://museominca.org/cafe/"],
+        ["La Victoria · Growing and washing coffee", "https://www.fincalavictoria1892.com/"],
+        ["A visit to the mill · Tanks and water power", "https://beadventurepartners.com/19th-century-coffee-farm/"],
+        ["ProAves · El Dorado and the study of birds by elevation", "https://proaves.org/reserva-proaves-el-dorado/"]
+      ],
+      chapters: [
+        { t: "A bird list with a third column", s: `[scene:mincaBird] A birder in [map:mincaTown@0.085|Minca] can give you a name for the bird in this photograph. A black-headed tanager. Ask for two more pieces of information. Where was it seen? And how high up the mountain?
+
+Those last two answers can be surprisingly different. On a map, a bird in the valley and another on the ridge might appear to be neighbours. In the forest, a change in elevation can put them in quite different worlds.` },
+        { topic: "Birds", t: "Climbing through the forest", s: `[scene:mincaForest] Higher up the Sierra Nevada, the [map:mincaDorado@0.21|El Dorado reserve] protects forest on the slopes above the coffee farms. Early in the twentieth century, the ornithologist Melbourne Carriker collected birds at different heights in these mountains. The specimens went to museums in the United States. The elevations attached to them helped him describe how one community of birds gives way to another.
+
+You can try a small version of that experiment by ear. Listen for a call you recognise near the village. Make a note of it. If you go higher with a guide, stop again for a full minute and see which sounds have changed.` },
+        { topic: "History", t: "The railway engineers and the pickers", s: `[scene:minca] What brought an English couple to this mountainside in the first place? A railway down by the sea. The local museum traces the story of Charles and Alice Bowden to the railway works at [map:mincaPort@0.58|Santa Marta]. Charles joined a group of investors. In 1892 they established the estate of [map:mincaVictoria@0.92|La Victoria].
+
+Families came from the Colombian interior to work on the estates. Some eventually started farms of their own. The museum tells the story of the Balaguera family, who stayed on the farm that grew into the village of Minca. The company gave its name to a mill. The workers helped give the mountain a town.` },
+        { topic: "Engineering", t: "Where the power comes from", s: `[scene:mincaCoffee] At [map:mincaVictoria@0.04|La Victoria], try to work out where the engine room ends. Start with a rotating shaft. Follow it back to the wheel, then look for the pipe that supplies the wheel. To find the beginning of that machine, you would have to walk uphill.
+
+[draw:millHead] Spring water collects in tanks above the mill. A pipe carries it down the slope. At the bottom, a nozzle directs a narrow jet into the buckets of a wheel. The important measurement is the vertical drop from the water in the tank to the nozzle. Engineers call that height the head.
+
+Now listen to the water again. Some of it washes coffee. Some of it drives machinery. And the hillside itself has done a job you could easily miss on a tour of the building. It has given the water room to fall.` }
+      ]
+    },
+    "rincon-del-mar": {
+      type: "coast", title: "A village with two waterfronts", mins: 3,
+      sources: [
+        ["Colombia Visible · The residents behind Mundo Verde", "https://colombiavisible.com/los-habitantes-de-rincon-del-mar-sucre-que-se-unieron-para-limpiar-los-manglares/"],
+        ["NOAA · Life among mangrove roots", "https://oceanservice.noaa.gov/education/tutorial_estuaries/est06_habitats.html"],
+        ["Dos Aguas · Designing between beach and lagoon", "https://dosaguas.co/es/viaje-sostenible-rincon-del-mar"],
+        ["Colombia Travel · San Onofre and the islands", "https://colombia.travel/en/san-onofre"]
+      ],
+      chapters: [
+        { t: "Which side is the front?", s: `[scene:rinconVillage] Suppose someone in [map:rinconVillage@0.11|Rincón del Mar] offers you a room overlooking the water. Which water? On one side of the village, waves break on an open beach. On the other, a canoe slips between trees in a sheltered lagoon. A house here can have two waterfronts.
+
+From inland, the road comes from [map:rinconOnofre@0.19|San Onofre]. From the beach, a boat can take you west towards [map:rinconMucura@0.59|Múcura] and the other islands of the San Bernardo archipelago. Imagine a fishing boat drawn up on the sand. Its crew needs space to unload, mend gear and push off again. The stretch of beach that looks empty from a deck chair may be a working yard between shifts.` },
+        { topic: "Architecture", t: "A garden between two views", s: `[scene:rinconBeach] Back in [map:rinconVillage@0.06|Rincón del Mar], the designers of a lodge called Dos Aguas have made that double aspect the organising idea of the building. Its name means two waters. A deck looks out to the beach. A terrace faces the mangrove lagoon. In between, the rooms and shared spaces gather around a planted garden.
+
+[draw:twoWaters] Draw the building in your mind as a sequence of places to sit. A deck, a garden, a terrace. Now add the roofs. Palm thatch makes deep shade. Earth packed around a lattice, a technique called bahareque, makes a more solid enclosure. How much wall do you need when the view changes just by turning your chair?` },
+        { topic: "Mangroves", t: "The spaces between the roots", s: `[scene:rinconRoots] The lagoon has its own architecture. A red mangrove sends roots down from its trunk and branches at an angle. Each root divides the water into smaller spaces. Watch a little fish move between them and imagine a much larger fish trying to make the same turn.
+
+That thicket slows the water. Fine particles settle out. Crabs find cover and young fish can feed in the gaps. A fishing ground offshore may depend on a stretch of muddy water that a fishing boat could barely enter.` },
+        { topic: "Community", t: "What a paddle trip pays for", s: `[scene:rinconVillage] Those same roots catch rubbish. In 2015 a group of residents formed Mundo Verde to clean up the mangroves. One of the guides, Ánderson Tuirán Blanco, explained to Colombia Visible how the money from their tours helped pay for further cleanups.
+
+There is a useful question to take on a canoe trip. Ask your guide which part of the channel has changed most since the work began. A visitor sees a tunnel of leaves. Someone who has spent years clearing it can show you what it took to keep that passage open.` }
+      ]
+    },
+    "palomino": {
+      type: "coast", title: "Two rivers and a roof for dancing", mins: 3,
+      sources: [
+        ["Universidad del Norte · Measuring coastal change at Palomino", "https://manglar.uninorte.edu.co/handle/10584/12803"],
+        ["UNESCO · Ancestral knowledge in the Sierra Nevada", "https://ich.unesco.org/es/RL/sistema-de-conocimiento-ancestral-de-los-cuatro-pueblos-indgenas-arhuaco-kankuamo-kogui-y-wiwa-de-la-sierra-nevada-de-santa-marta-01886"],
+        ["Inteligencias Colectivas · Field notes and models for the Casa de la Cultura", "https://inteligenciascolectivas.org/es/prototype/infraestructura-cubierta-en-palomino/"]
+      ],
+      chapters: [
+        { t: "The beach that should be growing", s: `[scene:paloBeach] Here is a puzzle about the beach at [map:paloTown@0.27|Palomino]. A river delivers sand to the coast. Here, two rivers do that job. And yet parts of this beach have been disappearing. Where does the sand go?
+
+[scene:paloRiver] Find the mouth of the [map:paloMouth@0.10|Palomino River] on the map. Now move east along the coast to the [map:paloSalvador@0.55|San Salvador River]. Think of the stretch between those two mouths as a store of sand. Every wave can make a small deposit or carry a little away.` },
+        { topic: "Erosion", t: "A shoreline in several photographs", s: `[scene:paloBeach] Researchers at the Universidad del Norte put together a sequence of satellite images of this shore. They compared the movement of the waterline with records of waves and sea level. The shape of the beach itself matters. Its underwater slope helps determine where a wave breaks and how much energy reaches the bank. A cold front can bring a spell of powerful waves that reshapes the shore in days.
+
+Look for the edge of the vegetation in an old photograph. Then find the same building or tree in a later picture. The wet line on the sand can move in an afternoon. The loss of ground beneath a row of palms tells a longer story.` },
+        { topic: "Territory", t: "Looking upstream", s: `[scene:paloRiver] Turn inland, towards the Sierra Nevada de Santa Marta. The rivers connect this beach to a mountain territory shared by four Indigenous peoples, the Arhuaco, Kankuamo, Kogui and Wiwa.
+
+Their system of knowledge includes obligations to care for sacred places across the territory. A river is one way to understand why those responsibilities extend beyond a single settlement. What happens to water at one elevation travels to people living at another. Ask a local guide which places are open to visitors.` },
+        { topic: "Architecture", t: "The dancers and the roof makers", s: `In the village of [map:paloTown@0.08|Palomino], a dance group needed a place to rehearse and perform. The community offered the site of the Casa de la Cultura. Builders and designers faced a lovely problem. The dancers needed a perfectly steady floor. The audience needed a clear view. The people who laid the palm thatch needed a roof steep enough to shed rain.
+
+[draw:danceRoof] Picture the rehearsal space in section. A concrete platform below the dancers. Timber overhead. Wherever the roof changes direction, the palm covering still has to fall at more than forty-five degrees. Flatten the roof to open up a view, and you risk slowing the rainwater down.
+
+The team made models to test the angles. They even used the final model to work out lengths of timber. For the audience, the reward was a view across the stage towards the mountains. For the builders, it was a roof that could turn a corner and still drain.` }
+      ]
+    },
+    "cali": {
+      type: "city", title: "A river promenade and a score in brass", mins: 3,
+      sources: [
+        ["Cali tourism office · San Antonio chapel and its materials", "https://idesc.cali.gov.co/download/turismo/recursos_zonas/RT-80-C03p.pdf#page=1"],
+        ["Universidad del Valle · Avenida Colombia and the riverfront", "https://lapalabra.univalle.edu.co/bulevar-del-rio-tejiendo-historias-y-melodias/"],
+        ["City of Cali · The boulevard and tunnel", "https://www.cali.gov.co/turismo/publicaciones/131931/sitios-para-visitar-en-santiago-de-cali/"],
+        ["City of Cali · Record collecting and the rise of salsa", "https://web1.cali.gov.co/publicaciones/informe_especial_sobre_cmo_cali_se_convirti_en_la_capital_mundial_de_la_salsa_pub"],
+        ["City of Cali · The sound installation in Plaza Jairo Varela", "https://www.cali.gov.co/gobierno/publicaciones/150611/los-datos-curiosos-de-nuestra-ciudad-que-solo-los-mas-calenos-conocen/"],
+        ["City of Cali · Fredy Pantoja’s sculpture", "https://web1.cali.gov.co/publicaciones/gobierno_de_cali_impulso_niche_obra_sonora_que_le_da_vida_musical_a_la_plazoleta_jairo_varela_pub"]
+      ],
+      chapters: [
+        { t: "Turn away from the view", s: `[scene:caliSkyline] On the hill of [map:caliChapel@0.12|San Antonio], everyone turns towards the view. Give the city a moment, then turn around. The little chapel behind you has an unusually good lesson in how a building tells you what it is made of.` },
+        { topic: "Architecture", t: "Three materials on one façade", s: `[scene:caliChapel] Start at your feet. Stone steps take the wear of people coming up from the square. Above them, lime covers a wall of adobe, bricks of earth dried in the sun. Look higher and the brickwork around the bells is exposed. You can pick out individual units again.
+
+[scene:caliBells] The chapel dates to the middle of the eighteenth century. A bell wall like this one gives a small church a presence on the skyline with very little extra building. Let your eye follow the edge of the wall above the roof. The openings frame pieces of sky, and the bells can be heard far beyond the square.` },
+        { t: "A bridge as a door to the city", s: `[scene:caliBulevar] Down at the river, find the slender spire of [map:caliErmita@0.17|La Ermita]. Nearby, [map:caliOrtiz@0.31|Puente Ortiz] crosses the water. A bridge brings people to a precise spot on a riverbank. What kind of city do they step into when they come off it?
+
+For years the answer here involved negotiating traffic along Avenida Colombia. An avenue that helped people travel along the river made it harder for others to get to the water.` },
+        { topic: "Urban design", t: "Where the avenue went", s: `[draw:caliSection] In 2013, [map:caliWalk@0.05|the river boulevard] opened. On the surface, people gained a promenade nearly a kilometre long. Under part of it, cars pass through a tunnel roughly seven hundred metres long. Imagine a slice across the street. At the top, two friends can stop to talk. Directly below them, drivers are trying to keep moving.
+
+Watch where someone coming off the bridge changes direction. They can turn along the water or carry on into the centre. That small freedom to choose a direction is one measure of what the tunnel bought the city.` },
+        { t: "The education of a listener", s: `[scene:caliSkyline] To understand how Cali became a city of salsa, start with the people who listened to records. In Barrio Obrero, collectors and dancers learned to recognise Cuban and Puerto Rican orchestras long before a visitor could take a salsa class here. Try listening the way a collector might. Could you pick out the band from the first entrance of the horns?` },
+        { topic: "Salsa", t: "Walking through an arrangement", s: `[scene:caliVarela] Across the river, [map:caliVarela@0.08|Plaza Jairo Varela] gives you a chance to take a recording apart. Varela founded Grupo Niche. The architect Fredy Pantoja bent the forms of brass instruments into the letters of the band's name. Step back to read it. Move closer and look under the four great bells.
+
+When the sound system is running, one bell plays the full arrangement. Another isolates the voices. A third gives you the winds and piano. The last lets you hear the percussion on its own.
+
+Go back to the full mix. Can you still follow the pattern you heard under the last bell? In the space of a few steps, a public square has taught you how to listen to a band.` }
+      ]
+    },
+    "la-guajira": {
+      type: "coast", title: "Salt pans, shade and a loom", mins: 3,
+      sources: [
+        ["Municipality of Manaure · Industrial and family salt ponds", "https://www.manaureguajira.gov.co/MiMunicipio/Paginas/Economia.aspx"],
+        ["Universidad Jorge Tadeo Lozano · Architecture of a Wayuu ranchería", "https://www.utadeo.edu.co/es/noticias/la-rancheria-de-los-wayuu-en-la-guajira"],
+        ["Artesanías de Colombia · Looms and hammock structures", "https://repositorio.artesaniasdecolombia.com.co/server/api/core/bitstreams/d20d495d-37c0-4c7f-b493-d68276aa1091/content#page=6"],
+        ["Ranchería Utta · Wayuu hosts at Cabo de la Vela", "https://rancheriautta.com/"]
+      ],
+      chapters: [
+        { t: "Who drew the rectangles?", s: `[scene:guajiraSea] Look at the coastline of La Guajira on the map. Follow it northeast from [map:guajiraRio@0.26|Riohacha] towards [map:guajiraSalt@0.36|Manaure]. Close to the water, the loose curve of the shore breaks into a pattern of straight banks and shallow rectangles. Someone has divided the sea into fields.
+
+Here, people speak of harvesting salt. The word makes sense once you see how much depends on the weather and on choosing the right moment to gather the crop.` },
+        { topic: "Salt", t: "A field made of water", s: `In the shallow ponds at [map:guajiraSalt@0.10|Manaure], the sun and wind take water away. The salt stays behind. The brine grows more concentrated until crystals form on the bottom. A low bank between two ponds lets the workers keep water at different stages of that process side by side.
+
+[scene:guajiraHarvest] Large industrial works share this coast with shallow family ponds where Wayuu workers harvest salt by hand. Seen from above, two rectangles may look almost identical. Ask who controls the flow of water and who decides when to lift the crystals. Those questions tell you much more about the organisation of the salt works than their outline does.` },
+        { topic: "Architecture", t: "Where does the house end?", s: `[scene:guajiraCabo] Farther north, near [map:guajiraCape@0.09|Cabo de la Vela], consider how you would draw the plan of a Wayuu family settlement, a ranchería. If you draw a line around the walls of the sleeping quarters, you leave most of the household outside.
+
+The Colombian architect Alberto Saldarriaga describes a group of separate structures. There is a place to cook, a pen for animals and a protected plot for crops. And then there is the enramada, an open shelter where people meet and where a loom can stand.
+
+[draw:guajiraShade] Start with the posts. Add a roof and draw the patch of shade beneath it. Early in the day the shade extends well beyond the posts. As the sun climbs, it draws closer to them. The useful edge of this room moves by the hour.` },
+        { topic: "Weaving", t: "A second frame inside the first", s: `[scene:guajiraHammocks] Inside that timber frame, picture a second, smaller frame. This one holds a set of threads under tension. On a vertical loom the weaver first sets out the long threads, the warp. The way the threads cross and bind determines whether the finished fabric is dense or open enough to see through.
+
+A tightly woven hammock and an open chinchorro can hang between the same two posts. Look at the light that passes through each. If your host is showing you the work, ask how the first threads were set up. The answer takes you back to the beginning of the house, to the distance between two supports.` }
+      ]
+    },
     "bogota": {
       type: "city",
       title: "A capital built across the savanna",
@@ -432,17 +714,17 @@ Rock salt can deform slowly under sustained pressure. That is why engineers keep
 
 The architect Roswell Garavito Pearl worked with an unusual drawing board. Some of the spaces in his plan already existed, cut by earlier generations of miners. Between 1992 and 1995, the engineer Jorge Enrique Castelblanco directed the work underground. Every decision to widen a gallery also reduced the amount of rock available to carry the roof.
 
-[scene:zipaquira/2] In the nave, four great cylindrical piers stand for the four Evangelists. A sculptor could have carved figures on the faces of the piers. Here the number of supports itself carries the religious meaning. Each pier also records a decision by the excavation crew. This much salt stays in the mountain.
+In the nave, four great cylindrical piers stand for the four Evangelists. A sculptor could have carved figures on the faces of the piers. Here the number of supports itself carries the religious meaning. Each pier also records a decision by the excavation crew. This much salt stays in the mountain.
 
-The dome brings a different problem into focus. In a church above ground, windows around its base might admit daylight. Here the blue of the artificial light supplies an underground sky. There is a place for a lighting designer on the team that builds a cathedral from solid rock.` },
-        { t: "A procession drawn in section", s: `[scene:zipaquira/2] Follow the [map:saltCathedral@0.0251|Stations of the Cross]. Watch how the architect changes the figure of the cross from one recess to the next. At one station the cross projects from the wall in relief. At another, the cross is a deep cut in the salt. Your eye has to decide whether the shape has weight or depth.
+[scene:zipaquira/2] The dome brings a different problem into focus. In a church above ground, windows around its base might admit daylight. Here the blue of the artificial light supplies an underground sky. There is a place for a lighting designer on the team that builds a cathedral from solid rock.` },
+        { t: "A procession drawn in section", s: `[scene:zipaquira/1] Follow the [map:saltCathedral@0.0251|Stations of the Cross]. Watch how the architect changes the figure of the cross from one recess to the next. At one station the cross projects from the wall in relief. At another, the cross is a deep cut in the salt. Your eye has to decide whether the shape has weight or depth.
 
 The sequence also controls when you can judge the size of the excavation. Along the approach, a person standing near the next opening gives you a scale. At the dome, the eye can travel much farther. Then the descent brings the great cross at the end of the central nave into view. Its luminous face is an illusion produced by a recess in the wall.
 
 [scene:zipaquira/3] At the Water Mirror, find the actual edge of the shallow pool. A reflection doubles the height of the chamber below your feet. In a building made by taking material away, the last and apparently deepest excavation takes almost no digging at all.` },
         { t: "The church above ground", s: `[scene:zipaquira/5] Back in town, the [map:comuneros@0.0528|Plaza de los Comuneros] takes its name from the revolt of 1781. Marchers protesting royal fiscal measures reached Zipaquirá on their way towards the capital. The terms negotiated here were sworn in an earlier church on the square. The Crown subsequently repudiated the agreement.
 
-[scene:zipaquira/6] The commission for the present [map:zipTrinidad@0.043|Cathedral of the Holy Trinity] dates from 1804. The design is associated with the Capuchin architect Domingo de Petrés. Look at the way the classical orders divide the façade into bays, then carry those divisions in your mind through the door. Here the outside gives you a useful prediction of the inside. Think how little the profile of the hill told you about the other cathedral.` }
+[scene:zipaquira/6] The Capuchin architect Domingo de Petrés submitted plans for the [map:zipTrinidad@0.16|Cathedral of the Holy Trinity] in 1801. The commission followed in 1804. Look at the way the classical orders divide the façade into bays, then carry those divisions in your mind through the door. Here the outside gives you a useful prediction of the inside. Think how little the profile of the hill told you about the other cathedral.` }
       ]
     },
     "santa-rosa": {
@@ -494,10 +776,10 @@ In a traditional bahareque wall, the frame takes the roof loads down to the base
         ["Turismo Quindío · Church and Calle del Tiempo Detenido", "https://turismoquindio.com/municipios/filandia/"]
       ],
       chapters: [
-        { t: "The corner balconies of Filandia", s: `[scene:filandia/0] [draw:corner@0.14-1] Stand on [map:filParque@0.0217|Parque Central] and choose a corner house with a balcony. Follow the line of the handrail around the turn. Underneath, the projecting ends of the joists show which way the balcony frame extends out from the wall. Carrying a balcony past a corner is a small structural puzzle. The floor timbers running out from one wall run parallel to the next.
+        { t: "The corner balconies of Filandia", s: `[scene:balcony] [draw:corner@0.14-1] Stand on [map:filParque@0.0217|Parque Central] and choose a corner house with a balcony. Follow the line of the handrail around the turn. Underneath, the projecting ends of the joists show which way the balcony frame extends out from the wall. Carrying a balcony past a corner is a small structural puzzle. The floor timbers running out from one wall run parallel to the next.
 
 Below, two lines of shopfronts meet at the point where customers approach from four directions. Above, someone leaning on that rail can see the square and halfway down a side street. An extra metre of timber gives one family a commanding view of the street.` },
-        { topic: "History", t: "A ridge and a surveyor’s grid", s: `[scene:filandia/4] Settlers from Antioquia founded Filandia in 1878, on an upland route linking communities on either side of the coffee country. Look at the [map:filIglesia@0.3278|church of María Inmaculada]. Work on the present building began in 1905. Behind the painted towers and arches lies a local way of building. Carpenters used timber frames and bahareque, a form of lightweight walling.
+        { topic: "History", t: "A ridge and a surveyor’s grid", s: `[scene:filandia/4] Settlers from Antioquia founded Filandia in 1878, on an upland route linking communities on either side of the coffee country. Look at the [map:filIglesia@0.3278|church of María Inmaculada]. The parish was established in 1905, a decade after work on the church began. Behind the painted towers and arches lies a local way of building. Carpenters used timber frames and bahareque, a form of lightweight walling.
 
 [draw:calle@0.0479-0.5] From the square, follow [map:filCalle7@0.0479|Calle 7, the Street of Stopped Time]. The long sight line is a clue to how the town was laid out. Project the street grid a few blocks farther and you run out of ridge. At [map:filCarrera9@0.5|Carrera 9], step over to the [map:filMirador@0.581|Mirador del Tiempo Detenido]. You can see why extending a straight street here becomes an increasingly expensive proposition.` },
         { topic: "Architecture", t: "Guadua and bahareque walls", s: `[scene:filandia/1] [draw:bays] Back along [map:filCalle7@0.0295|Calle del Tiempo Detenido], find a pair of houses that share an eaves line. Compare the spacing of the doors with the rhythm of the posts above. A regular frame can accommodate a shop opening two bays wide, a narrow domestic entrance and a row of smaller openings upstairs.
@@ -507,7 +789,7 @@ Below, two lines of shopfronts meet at the point where customers approach from f
 [scene:filandia/0] Now notice the gaps in the roofscape behind the [map:filCentro@0.0998|central streets]. In a deep urban plot, an open patio brings daylight to rooms a long way from the front door. A covered passage around its edge allows the family to move between them during a downpour. The street balcony and the courtyard gallery are close relatives. One looks out at the town, the other in at the household.` },
         { t: "The carpenters of María Inmaculada", s: `[scene:filandia/4] On the square, the blue paint of [map:filIglesia@0.0751|María Inmaculada] picks out the lines of a building that seems almost drawn in ink. One line runs up the side of a tower. Another turns a corner and disappears along the flank of the nave. The effect depends on a very small distance between the surface of the wall and the moulding that casts the shadow.
 
-The builders used cedar and laurel here. The spacing of the columns inside gives us a clue to the lengths of timber they could obtain. A carpenter working with a limited length of good straight timber faces a different problem from a mason who can keep adding courses to a pier. The distance between one post and the next has consequences all the way up to the roof.
+Stay on the square, clear of any barriers after the August 2026 earthquake. The builders used cedar and laurel. Even from here, the rhythm of the façade hints at the spacing of the timber posts inside. A carpenter working with a limited length of good straight timber faces a different problem from a mason who can keep adding courses to a pier. The distance between one post and the next has consequences all the way up to the roof.
 
 Down on the street, the same workshop skills could supply a balustrade, a shutter or a shop door. A coffee town of this size could sustain specialists because a single craft served so many kinds of building.` },
         { topic: "Basketry", t: "A basket made to fit a body", s: `[scene:filandia/2] Take [map:filCarrera4@0.0091|Carrera 4] towards [map:filSanJose@0.0679|Barrio San José], on the road to Quimbaya. The traditional coffee picking basket was worn at the waist. A picker can drop the fruit into it with either hand, without turning away from the branch. The opening needs to stay wide, the rim has to resist distortion, and the side against the body has to be comfortable for hours.
@@ -519,7 +801,7 @@ When plastic containers displaced much of that market, local weavers had to find
 One particularly fine example made by Marino de Jesús López had nothing to do with the harvest. It was a clothes basket. He chose vines of different colours and interlaced them to draw geometric figures. The pattern ran through the material. Remove a dark strand to correct a line and you would also be undoing part of the basket.
 
 Another local maker, Jaime Salazar, turned his hand to hats. A useful question for a weaver here is which fibre can take the tight curve at the junction of crown and brim. The answer may take you several kilometres out of town.` },
-        { t: "Where the material grows", s: `[scene:filandia/5] At the [map:filBejuco@0.007|Bejuco al Canasto weaving centre], look for the transition between the flat base of a basket and its upright sides. Pick out one rib and follow it round the bend. The weaver has to make that change of direction before the fibre loses its flexibility.
+        { t: "Where the material grows", s: `[scene:filandia/2] The earthquake damaged the weaving centre by the square. In [map:filSanJose@0.27|Barrio San José], ask a weaver if you can see a basket in progress. Look for the transition between the flat base of a basket and its upright sides. Pick out one rib and follow it round the bend. The weaver has to make that change of direction before the fibre loses its flexibility.
 
 [scene:filandia/6] The supply of climbing plants connects these workshops with the cloud forest of [map:filBarbas@0.1772|Barbas Bremen]. In the [map:filCanyon@0.2447|Barbas river canyon], a vine has a living support, the trunk and branches of a tree. In the workshop the same slender material can be woven into a form that stands by itself. That short journey from forest to town is part of the construction history of Filandia.` }
       ]
@@ -624,13 +906,13 @@ Think of a bag of coffee changing vehicles. On a mule track, the animal has to n
 Most of the towers were steel. The timber survivor was dismantled and brought to Manizales after the line closed. Beside it the former terminal became part of the National University's architecture school. Students arriving for a design class enter a building whose dimensions were once governed by the handling of freight.` },
         { topic: "Rebuilding", t: "Three fires and a new skyline", s: `[scene:manizales-cathedral] The cable began operating in the same year as the first of three great urban fires. The fires of 1922, 1925 and 1926 exposed the other side of the earthquake house. Light timber frames, roof spaces and the close proximity of neighbouring buildings allowed a fire to travel through a block. The last of the three destroyed the wooden cathedral.
 
-[scene:manizales-plaza] Stand in [map:manizales-plaza@0.0202|Plaza de Bolívar] and compare [map:manizales-cathedral@0.1035|the cathedral] with the commercial streets leading away from it. Both belong to the response to that emergency. In roughly five years, around two hundred buildings went up again in the centre. Owners who had been building at different moments and to different tastes suddenly had to commission work at much the same time.
+[scene:manizales-plaza] From the open side of [map:manizales-plaza@0.06|Plaza de Bolívar], outside any barriers, compare [map:manizales-cathedral@0.1035|the cathedral] with the commercial streets leading away from it. Both belong to the response to that emergency. In roughly five years, around two hundred buildings went up again in the centre. Owners who had been building at different moments and to different tastes suddenly had to commission work at much the same time.
 
 That helps explain the extraordinary consistency of the street elevations. Look along the parapets, then lower your eye to the divisions between shopfronts. The recurring classical details give a row of separate properties the presence of a single composition.
 
 [map:manizales-cathedral@0.0|The cathedral] takes another course. The French architect Julien Polty used the pointed arches and vertical emphasis of Gothic construction. Italian contractors realised the design in reinforced concrete. Consider the work behind one repeated opening. A carpenter first had to build its shape in reverse, in timber, so that wet concrete could be poured into it. Wood was essential to building a skyline intended to survive fire.
 
-[scene:manizales/4] The Italian firm Papio Bonarda began work on [map:manizales-cathedral@0.1512|the new cathedral] in February 1928. The next great test came from below. On the thirtieth of July, 1962, an earthquake brought down sculpture from the towers. The figure of Christ on the central tower alone weighed six tonnes.
+[scene:manizales/4] The Italian firm Papio Bonarda began work on [map:manizales-cathedral@0.1512|the new cathedral] in February 1928. The next great test came from below. On the thirtieth of July, 1962, an earthquake brought down sculpture from the towers. The figure of Christ on the central tower alone weighed six tonnes. In August 2026 another earthquake damaged the cathedral. From the square, look at how the narrow pinnacles rise above the much wider structure below.
 
 On a drawing of the elevation, a statue that high up can look like the final stroke of a pen. To an engineer calculating how a tower will sway, six tonnes at the very top is one of the first things to consider.` },
         { t: "After the rain", s: `[scene:dusk] When it rains in Manizales, watch the edge of a road. Water runs against the kerb, disappears into an inlet and emerges further down the slope. Follow that sequence with your eye and you'll see a second system of circulation, every bit as carefully engineered as the streets.
@@ -660,7 +942,7 @@ Since 2003, women employed by the city's Guardians of the Slope programme have i
 
 Two parish priests, José Ramón Bueno and José Bonifacio Bonafont, were instrumental in negotiating the move. Riosucio celebrates its foundation on the seventh of August, 1819. Yet the two groups laid out their settlements separately. The people of Quiebralomo established themselves around [map:sanSebastian@0.717|San Sebastián], on the upper ground. The people of La Montaña built around [map:candelariaRio@0.9021|La Candelaria], below.
 
-Accounts of the early town describe a fence separating the two sides. In 1846 the provincial government ordered their administrative union. A line on a map could disappear in an afternoon. The two sets of streets, meeting places and parish loyalties had a much longer life.` },
+Accounts of the early town describe a fence separating the [map:parishSquares@0.2|two sides]. In 1846 the provincial government ordered their administrative union. A line on a map could disappear in an afternoon. The two sets of streets, meeting places and parish loyalties had a much longer life.` },
         { topic: "Architecture", t: "A history of repairs", s: `[scene:riosucio/5] Look up at the [map:rioUpper@0.0263|church of San Sebastián]. Fired brick gave this parish a very different building tradition from the timber construction associated with the church below. Residents read distinctions of status into that choice of materials. As a structural comparison, it gets more complicated.
 
 [scene:riosucio/6] The story of the [map:rioLower@0.0268|church of La Candelaria] includes a dome that came down on Christmas Day in 1924, damage to the towers in the earthquake of 1938, and another earthquake in 1961. Stand far enough back to see where the towers meet the body of the church. Tall, slender elements and a broad low nave can move quite differently when the ground shakes. Their junction is a particularly demanding piece of design.
@@ -894,9 +1176,9 @@ The approach was just as much a part of that investment as the span. On a paved 
 
 The Spanish settlement founded by Pedro de Heredia in 1533 occupied the site of an Indigenous village called Calamarí. The choice of location gave the town a sheltered anchorage on one side and the open sea on the other. Between the two lay a complicated arrangement of islands, reefs and shifting sand.
 
-[scene:skyline] Imagine arriving in a heavily loaded ship. To the south, the island of Tierra Bomba divides the approaches to the bay. There are two openings, the wide mouth of Bocagrande and the narrow mouth of Bocachica. The names tell you the width. They tell you remarkably little about the depth.
+[scene:skyline] Imagine arriving in a heavily loaded ship. To the south, the island of [map:tierraBomba@0.25|Tierra Bomba] divides the approaches to the bay. There are two openings, the wide mouth of Bocagrande and the narrow mouth of Bocachica. The names tell you the width. They tell you remarkably little about the depth.
 
-Over the centuries, sand accumulated and channels opened again. Spanish engineers eventually built a submerged barrier across Bocagrande to keep large vessels out. A captain could see a broad expanse of open water and still be obliged to take the narrow passage, under the guns of the forts. One of the city's most effective pieces of architecture was designed to disappear beneath the surface.
+Over the centuries, sand accumulated and channels opened again. Spanish engineers eventually built a submerged barrier across [map:bocaGrandeMouth@0.32|Bocagrande] to keep large vessels out. A captain could see a broad expanse of open water and still be obliged to take the [map:bocachica@0.61|narrow passage], under the guns of the forts. One of the city's most effective pieces of architecture was designed to disappear beneath the surface.
 
 The barrier was completed in 1778. Its builders laid out three rows of large baskets to form a bed for the work, then capped it with stone. Think of the investment already sunk into fortifying the other channel. If deep water returned to Bocagrande, an entire system of batteries, magazines and barracks at Bocachica could be bypassed without firing a shot.` },
         { topic: "History", t: "What came ashore", s: `[scene:clock] At the [map:clock@0.0058|clock gate], imagine a line extending from the landing place through the entrance and into the first square. The open ground on either side of the wall gave room to unload, inspect, sort and sell. Beyond it lay the customs offices, warehouses and the houses of merchants who could arrange credit across an ocean.
@@ -1461,7 +1743,7 @@ The friars needed a level entrance to the church and a workable relationship bet
 Now watch the way people use the steps. They form a grandstand facing the square, a meeting place and a setting for photographs. A monumental piece of construction that establishes the distance between a religious order and the town also provides one of the most sociable seats in Quito. You can spend a good ten minutes here before you even look up at the towers.` },
         { topic: "Art", t: "The Quito School and Legarda’s Virgin", s: `[scene:compania] Inside one of Quito's colonial churches, pick out a carved figure whose robe has a gold pattern on a coloured ground. Try to follow that pattern into the deepest fold. The work you're looking at may have passed through several pairs of hands, each with a different understanding of the surface.
 
-A carver gave the garment its volume in wood. Layers of preparation covered the grain. In a technique called estofado, the workshop laid down gold leaf before applying colour. By scratching through the paint, a craftsperson could bring the gold back into view in the form of a flower, a border or a woven pattern.
+[scene:quitoSchool] A carver gave the garment its volume in wood. Layers of preparation covered the grain. In a technique called estofado, the workshop laid down gold leaf before applying colour. By scratching through the paint, a craftsperson could bring the gold back into view in the form of a flower, a border or a woven pattern.
 
 The phrase Quito School gathers together centuries of production by Indigenous, European and mixed ancestry artists. Engravings circulated across the Atlantic. Apprentices learned by repeating models. Religious orders commissioned images that had to communicate a particular story even when they were lifted above a crowd and seen by candlelight.
 
@@ -1780,9 +2062,9 @@ Now listen under a metal roof during a shower. A material that sheds water extre
         { t: "Vicuñas on the high plain", s: `[scene:chimborazo/2] Surrounding the volcano lies the nearly sixty thousand hectare [map:chimborazoPeak@0.0912|Chimborazo] wildlife reserve, a broad expanse of high, windswept páramo. Scan the dry flats as you cross the plain and you will likely see wild vicuñas grazing freely, back in Ecuador thanks to a 1988 programme, alongside community herds of llamas and alpacas. In June 1802 Alexander von Humboldt, Aimé Bonpland, and Carlos Montúfar climbed these slopes without proper alpine gear to roughly 5,875 metres. Humboldt recorded every band of plant life they passed, and the cross-section he drew from those notes helped found modern plant ecology and biogeography.` },
         { topic: "Botany", t: "Humboldt’s drawing of the Andes", s: `[scene:chimborazo/3] On the twenty third of June, 1802, Alexander von Humboldt, Aimé Bonpland and Carlos Montúfar attempted to climb [map:chimborazoPeak@0.3833|Chimborazo]. They turned back below the summit. One of the most influential results of their travels was a drawing that allowed readers in Europe to travel up the mountain with a finger.
 
-Humboldt cut an imaginary section through the Andes. Inside the outline of the mountain he placed the names of plants at the elevations where they grew. A reader could move vertically from one climate to another, or horizontally to find which species shared a band of altitude.
+[scene:humboldt] Humboldt cut an imaginary section through the Andes. Inside the outline of the mountain he placed the names of plants at the elevations where they grew. A reader could move vertically from one climate to another, or horizontally to find which species shared a band of altitude.
 
-[scene:chimborazo/2] The drawing compresses observations from different places into one ideal mountain. That decision made a whole region legible on a sheet of paper. It also left out the difference a traveller feels on crossing from a damp slope into the shelter of a dry one at exactly the same height. A section is always an argument about which differences matter.` },
+The drawing compresses observations from different places into one ideal mountain. That decision made a whole region legible on a sheet of paper. It also left out the difference a traveller feels on crossing from a damp slope into the shelter of a dry one at exactly the same height. A section is always an argument about which differences matter.` },
         { topic: "History", t: "Climbers and ice cutters", s: `[scene:chimborazo] On 4 January 1880, English climber Edward Whymper reached the summit with Italian guides Jean-Antoine and Louis Carrel, then returned later that year on another face to quiet the sceptics. Both mountain refuges still bear their names. For generations, local ice cutters called hieleros also worked these heights. They hacked glacier blocks, wrapped them in straw, and hauled them down to Riobamba and Guaranda markets. Baltazar Ushca kept that trade alive until he retired in 2019, and died in October 2024. Lower down, indigenous farming villages like [map:palacioReal@0.886|Palacio Real] and [map:moya@0.9141|La Moya] still herd camelids.` },
         { t: "On the trail", s: `[scene:chimborazo/0] An eight-kilometre gravel track climbs from the El Arenal gate to the [map:carrel@0.0917|Hermanos Carrel] refuge at 4,850 metres, the highest point most visitors reach. From there, a slow one-kilometre walk up loose volcanic scree leads to the [map:whymper@0.374|Whymper Hut] at 5,000 metres. Daytime air at the refuges hovers near freezing and drops well below zero overnight, so bring full winter layers, warm gloves, ultraviolet sunglasses, and high-factor sun cream. Back on the lower slopes, visit [map:palacioReal@0.7745|Palacio Real] or [map:moya@0.8057|La Moya] to meet herders and watch camelids being sheared, or head to Riobamba for hornado and rompenucas.` }
       ]
@@ -1847,7 +2129,7 @@ The distinction that mattered to Salmona was between ownership and use. In his o
     },
     "bogota/1": {"type":"architecture","mins":2,"chapters":[{"t":"Stand outside","s":"Pause along Calle 11 one block from Plaza de Bolívar and see how this cultural centre gives open ground straight back to the pavement. There is no grand ceremonial door and no single front or back. Instead, circular brick courtyards cut cleanly into the tight colonial grid of La Candelaria and connect through gentle ramps, so you simply drift off the street into a quiet public square without needing a ticket."},{"t":"Who built it & why","s":"This corner plot has seen three centuries of buildings come and go. In 1770 it held the colonial Cloister and Church of La Enseñanza, New Granada's first girls' school and later the first National School of Fine Arts. Both came down around 1920 for the Palace of Justice, which burned on 9 April 1948 during the Bogotazo riots and left an open car park for decades. In 2003 Mexico's state publisher, Fondo de Cultura Económica, bought it and commissioned Rogelio Salmona and María Elvira Madriñán in 2004."},{"t":"Structure, materials & light","s":"Assisted by Fernando Amado Zárate and built by De Valdenebro from 2005 to 2008, the five-level centre fits roughly 9,500 square metres onto a 3,239-square-metre plot. Salmona died in October 2007 before the opening on 30 January 2008, attended by Mexican and Colombian ministers and Mexican architect Teodoro González de León. Gabriel García Márquez stayed away too, though a written message from him was read aloud. It won Colombia's Excellence in Concrete prize later that year and became national heritage in 2017."},{"t":"Details to notice","s":"Stand in the main circular courtyard and turn slowly as the brick ramps coil upward and cut the sky into a ring. Next, seek out the smaller second courtyard, where a thin sheet of water rests over green stone, and browse the round Librería México bookshop with roughly 130,000 titles across more than 1,200 square metres. Finish on the roof terrace, where Salmona lines up the cathedral dome and twin towers with Monserrate and Guadalupe."}]},
     "bogota/2": {"type":"architecture","mins":2,"chapters":[{"t":"Stand outside","s":"Take your time on the walk in from the west-side park, because the approach is half the design. You head gently downhill behind grassy earth banks until Bogotá's traffic noise drops away before you even reach the door. Narrow water channels run beside the footpaths to draw you forward, and the whole library sits so low in the 14-hectare park that it feels grown out of the ground rather than dropped onto it."},{"t":"Who built it & why","s":"Before a single brick went down, this site was a rubble tip piled with broken stone and spoil from major city works, among them the digging of Simón Bolívar Park. Under Mayor Enrique Peñalosa, Bogotá launched four flagship public libraries, and Rogelio Salmona took this commission with María Elvira Madriñán. Opened on 21 December 2001, it was first called the Simón Bolívar Park library and later renamed for former president Virgilio Barco, who donated the land and died before building began."},{"t":"Structure, materials & light","s":"Conconcreto and Cuzesar built the 13,000-square-metre complex between 1999 and 2001 in reinforced concrete and custom bricks made to Salmona's specification. Inside, the plan centres on a wide curved reading room where daylight drops straight down from above. Around 4,000 readers and visitors pass through on an average day, more than a million in a year. National heritage protection arrived in 2007, and in 2022 Colombia placed this library and its park among seven Salmona sites on its World Heritage tentative list."},{"t":"Details to notice","s":"Follow one narrow water channel beside a path as it slips from bright sun into cool brick shade, then step inside the main reading room and look straight up at the daylight overhead. Afterwards, take the shallow outdoor ramps from the gardens onto the tiled roof. Notice how the brick parapets and openings keep framing Monserrate and Guadalupe on the eastern ridge, and find the open-air amphitheatre whose curved stone tiers echo ancient Greek theatres."}]},
-    "bogota/3": {"type":"architecture","mins":2,"chapters":[{"t":"Stand outside","s":"Pause on the pavement along Carrera 6, a few streets south of Plaza de Bolívar, and study the two halves of this square brick complex side by side. Drop-in visitors only see the exterior from the street, though temporary exhibitions open the ground floor and free 90-minute weekday tours run if you email ahead. Even from the kerb you can see the split between the fortress-like vault block for documents and the lighter block built for people."},{"t":"Who built it & why","s":"From 1941 onward, Colombia's national archives were squeezed onto the top floor of the National Library. Rogelio Salmona began designing a proper home for them in 1988, and a December 1989 law established the General Archive of the Nation as an independent institution. Construction finished in 1992 and won a prize at the 1994 Colombian Architecture Biennial. More than sixty million documents live inside, from Spanish colonial records to maps over 350 years old, and an October 2007 court ruling listed the building as national heritage."},{"t":"Structure, materials & light","s":"An archive demands darkness, dry air, and tight control, yet a national institution should still feel open to the public. Salmona resolved that clash across 22,500 square metres by giving each job its own block joined by a shared concourse. The sealed southern block guards the document vaults, while the open northern block holds reading rooms, offices, an auditorium, and a wide circular courtyard. Double brick walls pierced with small vents circulate air naturally, so the vaults stay dry with very little machinery."},{"t":"Details to notice","s":"Look through the entrance on Carrera 6 towards the round courtyard. Thin perforated brick screens shade it from harsh high-altitude midday sun and turn glare into soft bands of light while letting air move through the outer walls. If you catch a clear view of the courtyard floor, spot the circular pattern laid in brick of two colours. Then step back down Carrera 6 to watch the eastern hills rise above the roofline, the line Salmona aligned the whole complex with."}]},
+    "bogota/3": {"type":"architecture","mins":2,"chapters":[{"t":"Stand outside","s":"Pause on the pavement along Carrera 6, a few streets south of Plaza de Bolívar, and study the two halves of this square brick complex side by side. Look from the street for the gap between the two blocks. It separates the public rooms from the vaults. Check directly with the Archive before planning an interior visit. Even from the kerb you can see the split between the fortress-like vault block for documents and the lighter block built for people."},{"t":"Who built it & why","s":"From 1941 onward, Colombia's national archives were squeezed onto the top floor of the National Library. Rogelio Salmona began designing a proper home for them in 1988, and a December 1989 law established the General Archive of the Nation as an independent institution. Construction finished in 1992 and won a prize at the 1994 Colombian Architecture Biennial. More than sixty million documents live inside, from Spanish colonial records to maps over 350 years old, and an October 2007 court ruling listed the building as national heritage."},{"t":"Structure, materials & light","s":"An archive demands darkness, dry air, and tight control, yet a national institution should still feel open to the public. Salmona resolved that clash across 22,500 square metres by giving each job its own block joined by a shared concourse. The sealed southern block guards the document vaults, while the open northern block holds reading rooms, offices, an auditorium, and a wide circular courtyard. Double brick walls pierced with small vents circulate air naturally, so the vaults stay dry with very little machinery."},{"t":"Details to notice","s":"Look through the entrance on Carrera 6 towards the round courtyard. Thin perforated brick screens shade it from harsh high-altitude midday sun and turn glare into soft bands of light while letting air move through the outer walls. If you catch a clear view of the courtyard floor, spot the circular pattern laid in brick of two colours. Then step back down Carrera 6 to watch the eastern hills rise above the roofline, the line Salmona aligned the whole complex with."}]},
     "bogota/4": {"type":"architecture","mins":2,"chapters":[{"t":"Stand outside","s":"Step off the main paths of the National University campus and let the irregular entrance courtyard pull you gently inside. Unlike a museum, this red-brick complex for the Faculty of Human Sciences stays lively with postgraduate students, corridor debates, and small exhibitions around its shallow pools. Notice right away how the plan turns deliberately away from the alignment of neighbouring campus buildings, so you leave the ordinary grid behind within a few steps."},{"t":"Who built it & why","s":"The National University campus dates back to 1936, and Rogelio Salmona studied architecture here as a young man. In the early 1990s the university called him back for this postgraduate building of classrooms, offices, a library, and lecture halls. Designed from 1995, Obreval Ltda built roughly 9,142 to 11,000 square metres with parking between February 1997 and 2000, and the faculty opened it in December 2000. Protected as National Cultural Heritage under Resolution 1773 of 2007, it now carries Salmona's name."},{"t":"Structure, materials & light","s":"Salmona worked on this complex alongside the Virgilio Barco Library and used the same palette of red brick, pierced ochre clay screens, walkable roofs, and pathside water channels. He laid out three linked courtyards that shift the mood one step at a time and never send you into a dead end. First comes the irregular arrival court, then a rectangular galleried court with the quiet calm of a cloister, and finally a circular central court ringed with water outside the library."},{"t":"Details to notice","s":"In the entrance court, follow the two thin water channels across the door thresholds. One tracks the diagonal path while the other curves around the rounded hall. Ahead, the circular library court gives you no straight shortcut across and guides your steps around the water where passing clouds mirror the brickwork. Spot the warm ochre fired-clay pieces set into the screens, a tone Salmona first tried at the General Archive, then climb onto the roof to find amphitheatre steps facing the Andes."}]},
     "bogota/5": {"type":"museum","mins":2,"chapters":[{"t":"The house & the mission","s":"Pause on Parque Santander before you cross the street to the Gold Museum. When architect Germán Samper, of Esguerra Sáenz Urdaneta Suárez, began designing this home for Colombia's central bank in 1961, he had to lock away priceless gold while keeping the street frontage open. He raised a windowless white stone cube over a glazed ground floor so the heavy box seems to hover. Stand under the entrance overhang and notice how its clean edge runs flush with the building next door."},{"t":"History of the collection","s":"Banco de la República began rescuing pre-Hispanic artefacts in 1934 and formally founded this collection in 1939 with a Quimbaya gold lime flask called a poporo. Early pieces lived quietly in a bank boardroom before moving in 1959 to the basement of the bank's new headquarters, which filled almost at once. This dedicated museum opened on 24 April 1968 and reopened in October 2008 after an expansion and full gallery reorganisation. Today roughly 6,000 pieces are on display out of around 55,000."},{"t":"Reading the objects","s":"Track down the miniature cast-gold Muisca raft on the upper floor. A farmer named Cruz María Dimaté found it in a cave near Pasca in 1969, and the bank bought it straight away. Lean in close and count the ten smaller attendants gathered round a tall chief, a scene from the investiture ritual behind the El Dorado legend. As you walk the hushed galleries, compare tiny lost-wax castings with broad hammered chest plates from separate regions."},{"t":"Pacing your visit","s":"Just a short walk from La Candelaria, this museum gives you the best introduction to pre-Hispanic Colombia. Start on the top floors while the galleries are still quiet, then work your way down to the Muisca raft and the darkened offering room. Plain walls stay out of the way so tiny hammered ornaments hold all your attention. Rotating maintenance has closed individual rooms since October, so check the museum website the day before you go."}]},
     "bogota/6": {"type":"plaza","mins":2,"chapters":[{"t":"Reading the space","s":"Walk to the middle of Plaza de Bolívar beside Pietro Tenerani's 1846 bronze Simón Bolívar, Bogotá's first public monument, and turn slowly all the way round. Feel the stone paving tilt gently downward from the cathedral towards city hall across about 13,900 square metres. By the 1950s fountains, flowerbeds, and parked cars had cluttered the square, until Fernando Martínez Sanabria and Guillermo Avendaño won a 1959 competition and cleared it in 1960. That deliberate emptiness ties four mismatched facades together and makes room for marches and protest."},{"t":"History underfoot","s":"Work on this square began in April 1539, months after Bogotá was founded, and it became a national monument in 1995. Colonial centuries brought markets, bullfights, and executions, and Spanish troops shot statesman Camilo Torres here in 1816. The northern edge holds the grimmest history. The first Palace of Justice burned in the April 1948 riots, and its replacement fell in November 1985 after M-19 guerrillas seized it and the army stormed the building. Supreme Court president Alfonso Reyes Echandía was among the dead."},{"t":"Facades & edges","s":"Four centuries of Colombian public building face straight back at you. To the east stand the small Capilla del Sagrario from the late 1600s and the much larger, plain stone cathedral drawn by Spanish friar Domingo de Petrés and built between 1807 and 1823. To the south rises the neoclassical Capitol, designed by Danish architect Thomas Reed after Congress authorised it in March 1846. President Tomás Cipriano de Mosquera laid the cornerstone on 20 July 1847, and political turmoil stretched construction to 1926."},{"t":"Light & street life","s":"Turn west to City Hall, where ground broke on 20 July 1902, French architect Gastón Lelarge built the Edificio Liévano sections by 1905, and the complete complex opened on 20 July 1910. Then face north at the third Palace of Justice, finished in the late 1990s. Before you leave, walk to the south edge and peer between the tall columns of the Capitol portico, built as a see-through screen so you catch the bright inner courtyard behind them."}]},
@@ -1899,7 +2181,7 @@ From above, the avenue gives you the old river in plan. Standing here, the edges
     "riosucio/1": {"type":"plaza","mins":2,"chapters":[{"t":"Reading the space","s":"Pause in this upper square and feel the steady drop of the hillside underfoot. San Sebastián is the higher of Riosucio's twin plazas, and that slope was no accident. Walk the single block down Calle del Comercio towards La Candelaria and notice how little ground separated two communities that agreed to share the foot of Cerro Ingrumá yet refused to share one main square."},{"t":"History underfoot","s":"This upper ground belonged to Quiebralomo, a mining camp of Spanish owners with mixed-race and Afro-Colombian workers locked for generations in land disputes with the indigenous village of La Montaña. From around 1814 priests José Bonifacio Bonafont and José Ramón Bueno negotiated a joint move here, traditionally dated to 7 August 1819. Around 1820 the miners even put a wooden fence right across Calle del Comercio, and two separate local governments ran side by side for more than twenty years."},{"t":"Facades & edges","s":"Look across at the bare red-brick Church of San Sebastián, built by the miners for their patron saint on what was once called the square of the whites. Its doors are closed after the August 2026 earthquake, yet the quiet brick facade still anchors the uphill edge. An 1846 decree finally merged the parishes and removed the street fence, though local folklore prefers a warmer tale of young lovers from opposite sides climbing the barrier after dark."},{"t":"Light & street life","s":"Today the old split lives on as carnival balance, with twin stages belonging equally to both halves of town. On 6 January crowds gather here at 11 in the morning for the ceremonial consecration of the guarapo, then return at 4 in the afternoon for a staged cultural programme. Walk straight across after the Calabash parade if you want a clear view near the front of the stage."}]},
     "riosucio/3": {"type":"plaza","mins":2,"chapters":[{"t":"Reading the space","s":"Stand by the central fountain and measure the sheer bulk of the church against the modest two-storey town around it. La Candelaria is the lower of Riosucio's twin squares, just one block downhill from San Sebastián, yet it carries a different pace and scale. Compare the slope and proportions of both squares side by side to judge which still feels closer to a mountain village."},{"t":"History underfoot","s":"The indigenous people of La Montaña had already been uprooted once in 1721, a century before arriving on this hillside by local tradition on 7 August 1819. Formerly known as the square of the Indians, this plaza proves they co-founded Riosucio as equals rather than outsiders. They laid out their own square for the Virgin of Candelaria, patron of their reserve, and ran a separate parish on their side of the fence until 1846."},{"t":"Facades & edges","s":"Look around at the balconied houses lining the edges of the plaza. Some may still be cordoned off or shored up after the August 2026 earthquake, when a house close to the square collapsed. Behind the fountain, the oversized painted church dominates the lower block. Neither founding half would surrender its patron saint, its council, or its main square, so both built complete town centres one block apart."},{"t":"Light & street life","s":"La Montaña's reserve is still active, and on 4 January its troupes march down with rural farmers to claim this plaza for the day. On 6 January the miners' square uphill blesses the drink, yet this square has the last word. The bullring crew performs its farewell at 1 in the afternoon, songs begin at 7, the calabash burial follows at 11, the Devil's will is read at 11.30, and the burning comes at midnight. On 1 February, eve of the Virgin's feast, guarapo drinkers gather right at the church doors."}]},
     "riosucio/5": {"type":"sacred","mins":2,"chapters":[{"t":"Approach & facade","s":"Stand across San Sebastián square and trace the curved gables along the top of this bare red-brick facade. Unlike its painted neighbour one block downhill, San Sebastián leaves its fired clay unplastered and fits comfortably into the scale of its plaza. Renaissance forms blend here with Spanish colonial details. Because the August 2026 earthquake led to a precautionary closure, treat this as an exterior sight unless the doors are clearly open."},{"t":"Faith, power & builders","s":"Legal union in 1846 never cooled the rivalry between Riosucio's two halves. Parish records credit priest José Joaquín Hoyos Vélez with beginning fundraising and work here for the Quiebralomo miners on 27 March 1862, before the 1876 civil war forced a pause. Historian Álvaro Gärtner highlights 27 May 1867, when both rival parishes fired gunpowder at the exact same hour to launch competing builds. The upper parish won the race around 1890, decades ahead of La Candelaria."},{"t":"Inside the space","s":"Behind the closed doors sit three columned naves, a timber interior frame built by miners and local craftsmen, and a domed sanctuary holding images of Saint Sebastian, the Virgin of Sorrows, and the Sacred Heart. While La Candelaria below lost a dome and towers, San Sebastián kept its original lines for over a century. Then on 10 August 2026 a severe quake cracked brick arches, dropped wall sections, damaged the organ, and opened roof leaks, with early repair estimates at 450 million pesos."},{"t":"Close-up details","s":"From behind the safety barriers, scan the brick arches and coloured windows for earthquake cracks and missing panes of glass. Notice how restrained the front stays. There is no bright plaster hiding the brickwork, only clean curves and crisp clay edges forming a quiet backdrop behind carnival stages and masks. Walk one block downhill to La Candelaria next, because San Sebastián is only half of the architectural conversation."}]},
-    "riosucio/6": {"type":"sacred","mins":2,"chapters":[{"t":"Approach & facade","s":"Pause in the lower square and weigh this tall cream-and-yellow Romanesque front against the modest houses beside it. Modelled on Pisa Cathedral after a 1961 earthquake, La Candelaria looks deliberately oversized for a small mountain town, a clear claim by the former indigenous side that it stood equal to the wealthier square uphill. Check the front dome for the cross bent in the August 2026 quake, and plan on viewing the church from outside while repairs continue."},{"t":"Faith, power & builders","s":"This parish is older than Riosucio itself. Priest Bernardo Cataño Ponce de León spent fifteen years building La Montaña's original thatched chapel, consecrated on 2 February 1744 by Popayán Bishop Francisco José de Figueredo y Victoria. The current church broke ground on 27 May 1867 beside its rival uphill, yet bad luck dogged the site. In 1924 priest Gonzalo Uribe insisted on concrete for a dome planned in timber against his assistant's warnings, and four months later it crashed onto the house next door on Christmas Day."},{"t":"Inside the space","s":"Built largely in timber at first, the church survived repeated blows. Earthquakes in 1938, December 1961, and July 1962 tore down the towers and split the facade, and a rebuild lasted until 1958. Inside hangs a Via Crucis painted by Riosucio artist Gonzalo Díaz Ladino, alongside saint statues cracked when masonry debris shook onto the floor on 10 August 2026. Mass has since moved into a nearby classroom while the square outside still hosts carnival week and the late-January patronal feast."},{"t":"Close-up details","s":"Look up at the three towers framing a statue of Christ. They are styled to look historic, yet this facade stood towerless for more than fifty years after 1962. Parishioners sold charity lunches and raffle tickets to raise 330 million pesos, and the bishop blessed the three new towers on 29 June 2017. Nine years later the earth shook again. Walk halfway up Calle del Comercio afterwards, where a two-minute stroll puts you on the doorstep of either rival parish."}]},
+    "riosucio/6": {"type":"sacred","mins":2,"chapters":[{"t":"Approach & facade","s":"Pause in the lower square and weigh this tall cream-and-yellow Romanesque front against the modest houses beside it. With its paired towers and arcaded front, La Candelaria looks deliberately oversized for a small mountain town, a clear claim by the former indigenous side that it stood equal to the wealthier square uphill. Check the front dome for the cross bent in the August 2026 quake, and plan on viewing the church from outside while repairs continue."},{"t":"Faith, power & builders","s":"This parish is older than Riosucio itself. Priest Bernardo Cataño Ponce de León spent fifteen years building La Montaña's original thatched chapel, consecrated on 2 February 1744 by Popayán Bishop Francisco José de Figueredo y Victoria. The current church broke ground on 27 May 1867 beside its rival uphill, yet bad luck dogged the site. In 1924 priest Gonzalo Uribe insisted on concrete for a dome planned in timber against his assistant's warnings, and four months later it crashed onto the house next door on Christmas Day."},{"t":"Inside the space","s":"Built largely in timber at first, the church survived repeated blows. The church had already been rebuilt after the 1938 earthquake when further shocks struck in 1961 and 1962. The July 1962 earthquake brought down the towers. Inside hangs a Via Crucis painted by Riosucio artist Gonzalo Díaz Ladino, alongside saint statues cracked when masonry debris shook onto the floor on 10 August 2026. Mass has since moved into a nearby classroom while the square outside still hosts carnival week and the late-January patronal feast."},{"t":"Close-up details","s":"Look up at the three towers framing a statue of Christ. They are styled to look historic, yet this facade stood towerless for more than fifty years after 1962. Parishioners sold charity lunches and raffle tickets to raise 330 million pesos, and the bishop blessed the three new towers on 29 June 2017. Nine years later the earth shook again. Walk halfway up Calle del Comercio afterwards, where a two-minute stroll puts you on the doorstep of either rival parish."}]},
     "medellin/0": {"type":"plaza","mins":2,"chapters":[{"t":"Reading the space","s":"Change from Metro Line A at Acevedo and notice how train and cable share a single station so the drive motor draws steady electrical power right from the railway. Your cabin then climbs roughly 280 metres across 2.07 kilometres and four stations. Nine minutes in the air tell you more about Medellín's steep geography than any map, as clay-tile roofs, brick staircases, and hillside football pitches glide below the glass."},{"t":"History underfoot","s":"In the 1990s a worker commuting from Santo Domingo to the valley floor could lose over two hours each way. The hillsides were too steep for quick buses, while the metro stayed down by the river. In 1999 metro engineers began adapting ski-resort cable hardware above Calle 107 for heavy daily crowds. Mayor Luis Pérez's city hall and the metro agreed to share costs in 2001, and a consortium of Poma, Conconcreto, and Termotécnica built the line between 2003 and 2004."},{"t":"Facades & edges","s":"After a July 2004 preview ride briefly stalled when a kite string snagged the wire, regular service opened on 7 August 2004 as one of the world's first urban commuter cableways. Look straight down around each concrete pylon. Self-built brick homes crowd right up to the bases, because an aerial line touched the earth only at its pylons and stations instead of bulldozing whole blocks. Architects Alejandro Echeverri, C. M. Rodríguez, and C. A. Montoya then carved roughly 9,000 square metres of plazas, stairs, and walkways around the three hillside stations."},{"t":"Light & street life","s":"Step out at Santo Domingo to follow the paving, steps, and pocket plazas branching from the station exit, then look back down the slope where the river, metro tracks, and flat valley grid line up below the hillside brickwork. Remember that this runs on a standard metro fare as everyday commuter transport rather than a sightseeing ride, so go after the morning rush and always let local residents board first."}]},
     "medellin/1": {"type":"architecture","mins":2,"chapters":[{"t":"Stand outside","s":"Walk across the viewing deck linking these three dark, boulder-shaped blocks on their shared concrete plinth. Giancarlo Mazzanti wanted a silhouette you could pick out from across the entire valley, three dark rock outcrops rather than stacked office storeys. Try counting floors from outside using the small scattered slit windows. You will struggle, because those irregular openings hide the interior levels on purpose and shut out street noise."},{"t":"Who built it & why","s":"Santo Domingo was once Medellín's most violent district, and the city picked it for one of ten library parks bringing bold public buildings into neglected hillsides. Barranquilla architect Giancarlo Mazzanti designed three blocks for books, classrooms, and a theatre, funded by the city with Spain. King Juan Carlos and Queen Sofía opened it in March 2007, and it won Best Work at the 2008 Ibero-American Architecture Biennial in Lisbon. Local children packed the computer rooms daily until 2015, when facade failure forced an eleven-year closure."},{"t":"Structure, materials & light","s":"The original black stone tiles hung on thin cement board pulled loose early, and a 2013 National University study confirmed the skin had failed while the concrete core stayed sound. After eleven years of audits, lawsuits, and an abandoned contract, a 2021 to 2026 rebuild rescued the site for roughly 56,000 million pesos. Workers clad the steel frame in 777 fibreglass-reinforced concrete panels for thermal and acoustic insulation and expanded indoor space to 5,208 square metres in a 10,235-square-metre park."},{"t":"Details to notice","s":"In December 2024 the city council dropped Spain's name and renamed the complex Parque Biblioteca Santo Domingo Savio. Two blocks reopened on 18 June 2026 with books, study spaces, and early-childhood rooms, followed by the third block's 130-seat auditorium in October 2026. Compare the crisp new cladding with 2007 photos, step inside to watch daylight slip down between the outer shell and concrete core, and spot the Metrocable wire from the terrace where readers still arrive by air."}]},
     "medellin/2": {"type":"architecture","mins":2,"chapters":[{"t":"Stand outside","s":"Walk beneath this modular canopy of tall steel stems and flaring timber hexagons and notice a rare civic trick. This is a major public building with no walls and no formal front door. Set beside the Botanical Garden's open boundary fence, the Orquideorama drops you into deep shade while the valley breeze and rain pass straight through. Pause along the stepped outer edge, where the hexagons stop cleanly as if waiting for another module tomorrow."},{"t":"Who built it & why","s":"In the late nineteenth century families came here to El Edén, a bathhouse and pleasure garden. The grounds became a public woodland in 1913 for Antioquia's independence centenary, and the Botanical Garden opened on 19 April 1972 during an international orchid congress. In 2005 the garden needed a new orchid shelter, invited ten practices, and asked them to pair up. Plan B, F. Mesa and A. Bernal, teamed with JPRCR, C. and J. P. Restrepo, and won by skipping a single giant hall."},{"t":"Structure, materials & light","s":"Between January and August 2006 contractor Ménsula built ten independent flower-trees across 4,200 square metres on a 2.2 million US dollar budget. Each canopy joins seven 52-square-metre hexagons, roughly 364 to 380 square metres apiece, clad overhead in treated Patula pine slats. The permitted roof height is 15.2 metres, though architectural press cites up to 20 metres. Because each unit stands like a separate tree, the garden can add cover piece by piece without disturbing surrounding plants."},{"t":"Details to notice","s":"Step dead centre inside one hollow stem and look straight up through the timber funnel to the sky. That trunk works like a tiny patio and channels rainwater directly down to the planting beds at its base to cool the air underneath. Count the six slender steel columns holding up each module, each only six metres tall, then look down at the paving. The exact same hexagonal honeycomb pattern runs underfoot and overhead, above August's flower show, concerts, and quiet weekday shade."}]},
@@ -1907,7 +2189,7 @@ From above, the avenue gives you the old river in plan. Standing here, the edges
     "medellin/4": {"type":"plaza","mins":2,"chapters":[{"t":"Reading the space","s":"Stand in the middle of Plaza Botero and look between two sharply different ideas of a city. Around you at hand height sit 23 bronze sculptures donated by Fernando Botero, placed free outdoors so anyone can walk straight up to them. Directly behind rises the black-and-white striped Gothic Revival bulk of the Palacio de la Cultura. Because the August 2026 earthquake damaged the palace, expect to see it from the street unless it has officially reopened."},{"t":"History underfoot","s":"Governor Pedro Nel Ospina had spent years in exile in Brussels, and in 1920 he recruited Belgian architect Agustín Goovaerts to design Antioquia's departmental palace. Work began in 1925 even as politicians grumbled that Flemish neo-Gothic looked wrong for a civic hall. After the 1929 crash cut off funds and Goovaerts returned to Europe, local builders resumed in 1932 and finished a smaller palace in 1937, though its outer walls were only closed in 1970. It became a national monument in 1982."},{"t":"Facades & edges","s":"Study the palace's chequered light-and-dark facade from mid-square, a rendered plaster pattern added later at the building committee's request. Behind the towers sits the dome, framed in Belgian steel delivered in 1928, hot-riveted without welds like New York skyscrapers, and lit through German stained glass. Walk around all four sides to spot the plain, unfinished flank where masonry stopped short of Goovaerts's full plan. After the government left around 1987, restoration beat demolition and turned the palace into a cultural centre."},{"t":"Light & street life","s":"Commercial blocks once crowded right against the palace front until 1997, when Fernando Botero offered artworks and one million dollars towards a larger museum, backed by 150,000 citizens' signatures. He raised his outdoor gift from 10 bronzes to 23. The city cleared the blocks in front, even demolishing a three-month-old metro structure, and opened Plaza Botero in stages from 14 October 2000 through 2001. Check the bronze surfaces up close for bright patches polished smooth by thousands of passing hands."}]},
     "medellin/5": {"type":"museum","mins":2,"chapters":[{"t":"The house & the mission","s":"Before you step inside, stand out in Plaza Botero and compare this calm horizontal building with Goovaerts's Flemish Gothic spires across the square. Set in Medellín's former Art Deco city hall, the Museo de Antioquia occupies a candid, orderly structure of brick, reinforced concrete, iron, and glass. Built to welcome every citizen walking in on municipal errands, it keeps that open civic spirit alive as a public museum."},{"t":"History of the collection","s":"Medellín began debating a new town hall around 1917 and awarded the design to Columbia-trained architect Martín Rodríguez of family firm H. M. Rodríguez e Hijos. After his father Horacio died in 1930 and the 1929 crash slowed funding, Martín and his brother Nel built the three-storey, five-courtyard hall from 1932 to 1937, opened on 12 October 1937. When the mayor's offices moved south to La Alpujarra in 1987 and 1988, utility EPM took over, national monument status followed in 1995, and the museum opened here in October 2000."},{"t":"Reading the objects","s":"Pause on the main staircase before you enter the galleries to study Pedro Nel Gómez's vast murals of labour, oil, energy, and republican history, and pick out the workers and machinery that once greeted residents on town business. Inside the rooms, Fernando Botero's generous gift to his home town sits alongside Débora Arango's biting, satirical paintings and regional art. Also glance out from an upper gallery window, where Botero's bronze figures line up cleanly with Goovaerts's striped palace across the plaza."},{"t":"Pacing your visit","s":"If you only have one full day in Medellín, keep this museum as your wet-weather plan and save the city's other galleries for another trip. Before you leave the block, look closely at the exterior facade, where projecting courses of plain brick supply almost all the decoration. Then walk around to the back of the former town hall to spot a 1953 marble plaque listing ten rules for municipal employees."}]},
     "medellin/6": {"type":"architecture","mins":2,"chapters":[{"t":"Stand outside","s":"Step off the metro at Universidad station and look across the avenue at two bold civic projects facing each other. On one side, Alejandro Echeverri lifted four red science galleries at Parque Explora clean off the ground so the street keeps running underneath. Across the road lies Felipe Uribe de Bedout's sloping paved square at Parque de los Deseos. Walk right under Explora's raised red boxes first, because that shaded open space matters just as much to the neighbourhood as the galleries upstairs."},{"t":"Who built it & why","s":"Northern Medellín was long the poorer side of town, short on parks and packed with workshops, warehouses, and a vacant plot beside the planetarium. Municipal utility EPM bought that land and hired Felipe Uribe de Bedout to design the 12,611-square-metre Parque de los Deseos, finished in 2004 with the Casa de la Música school along one flank. In 2005 mathematician-mayor Sergio Fajardo claimed the lot opposite for the 17,889-square-metre Parque Explora, opened in March 2008 and linked by promenade to the renewed Botanical Garden."},{"t":"Structure, materials & light","s":"Both architects started with the ground itself. Echeverri framed Explora in concrete, slender steel columns, and red metal panels, and lifted the four darkened exhibition boxes above a ground-level aquarium so the shaded space beneath stayed open to everyone. Across the avenue, Uribe tilted his stone floor by less than a metre so the plaza doubles as an open-air cinema facing the planetarium wall. Putting first-rate science and music beside Medellín's poorest districts right off a metro stop made a clear political statement."},{"t":"Details to notice","s":"Under Explora's red boxes, inspect the tight cluster of thin columns. Roughly one in five is non-structural and was added purely to make the underside feel like a forest. Look down from Avenida Carabobo into Explora's open courtyard sunk below street level. Then cross to Parque de los Deseos, try one of the swivel benches built for free film nights, or lie back on the stone paving at dusk to feel the gentle tilt aim your gaze towards the planetarium screen as youth orchestras play."}]},
-    "medellin/7": {"type":"architecture","mins":2,"chapters":[{"t":"Stand outside","s":"Pause on the brick forecourt beside La Bermejala creek and let the wide ramps and narrow water channels guide you inside. Both are signature Rogelio Salmona touches meant to slow your pace as you step off the street into a sunken central patio. Built for local residents rather than outside visitors, this 1,628-square-metre bare brick and concrete cultural centre fits onto a tight plot yet stays busy with neighbourhood classes from morning until evening."},{"t":"Who built it & why","s":"Families fleeing rural violence settled Moravia in the 1960s right beside Medellín's municipal rubbish tip, where thousands lived until the landfill closed in 1984 and later became a garden hill. In the 2000s the city joined an anonymous charity that tied its grant to hiring Rogelio Salmona after roughly 150 families were rehoused here. Salmona designed the centre in 2006 and died on 3 October 2007. His wife and partner María Elvira Madriñán finished it with site director Marco Aurelio Montes for its 24 May 2008 opening."},{"t":"Structure, materials & light","s":"Salmona adapted the traditional Colombian patio house into a shared civic room built in brick worked in varied bonds and curves. Classrooms, music studios, workshops, and a 300-seat auditorium wrap around the open square courtyard. A gentle ramp replaces stairs so everyone climbs at the same unhurried pace. Look closely at the curved brick wall wrapping the small theatre, because Salmona shaped that curve specifically for acoustics."},{"t":"Details to notice","s":"Stand in the middle of the square patio and turn full circle, with the auditorium ahead, workshops on both sides, and the street behind you. Follow the ramp up to the balcony overlooking the creek and surrounding homes. Back on the forecourt, check where new brick meets old along the edge. In 2024 a cycle lane cut across the plaza and added a wall, so neighbours protested and hired their own architect until the city altered the scheme and restored the forecourt in March 2026. This is the only Salmona building in Medellín."}]},
+    "medellin/7": {"type":"architecture","mins":2,"chapters":[{"t":"Stand outside","s":"Pause on the brick forecourt beside La Bermejala creek and let the wide ramps and narrow water channels guide you inside. Both are signature Rogelio Salmona touches meant to slow your pace as you step off the street into a sunken central patio. Built for local residents rather than outside visitors, this 1,628-square-metre bare brick and concrete cultural centre fits onto a tight plot yet stays busy with neighbourhood classes from morning until evening."},{"t":"Who built it & why","s":"Families displaced by rural violence settled in Moravia in the nineteen sixties. In 1977 the city designated part of their neighbourhood as a rubbish dump. By the time it closed in 1984, a new settlement had grown on the mound itself. In the 2000s the city joined an anonymous charity that tied its grant to hiring Rogelio Salmona after roughly 150 families were rehoused here. Salmona designed the centre in 2006 and died on 3 October 2007. His wife and partner María Elvira Madriñán finished it with site director Marco Aurelio Montes for its 24 May 2008 opening."},{"t":"Structure, materials & light","s":"Salmona adapted the traditional Colombian patio house into a shared civic room built in brick worked in varied bonds and curves. Classrooms, music studios, workshops, and a 300-seat auditorium wrap around the open square courtyard. A gentle ramp replaces stairs so everyone climbs at the same unhurried pace. Look closely at the curved brick wall wrapping the small theatre, because Salmona shaped that curve specifically for acoustics."},{"t":"Details to notice","s":"Stand in the middle of the square patio and turn full circle, with the auditorium ahead, workshops on both sides, and the street behind you. Follow the ramp up to the balcony overlooking the creek and surrounding homes. Back on the forecourt, check where new brick meets old along the edge. In 2024 a cycle lane cut across the plaza and added a wall, so neighbours protested and hired their own architect until the city altered the scheme and restored the forecourt in March 2026. This is the only Salmona building in Medellín."}]},
     "medellin/8": {"type":"sacred","mins":2,"chapters":[{"t":"Approach & facade","s":"Stand back in the park to take in one of the largest solid-brick churches in the world. Medellín's Neo-Romanesque Metropolitan Cathedral covers a 4,608-square-metre footprint and raises twin 53-metre towers built from roughly 1.12 million baked bricks laid in lime mortar. Before you cross the doorway, scan the unplastered outer walls for neat rows of plugged holes where wooden scaffolding once sat."},{"t":"Faith, power & builders","s":"Bishop Valerio Antonio Jiménez ordered a new cathedral in 1871 on land donated by English engineer Tyrrel Moore and blessed the foundation stone on 9 February 1875. The first architect, Italian Felipe Crosti, lost his contract after one year over costly, flawed plans, and civil war and empty coffers halted work. French architect Charles Émile Carré arrived in 1889, won approval in January 1890, and stayed until 1894. Local master builders Heliodoro Ochoa and Salvador Ortiz carried on with bricks fired in Belén and stone quarried in El Poblado."},{"t":"Inside the space","s":"Give your eyes a minute to adjust as you enter the Latin-cross nave, where the first Mass took place in 1917 inside bare unfinished walls. Stand directly beneath the crossing to see how arches, piers, and corners all spring from a single kind of brick with almost no added ornament. Salesian priest Giovanni Buscaglione then designed the altar, pulpit, paving, and glazing with Italian marble and Spanish stained glass before the cathedral opened on 12 August 1931, 56 years after its foundation stone."},{"t":"Close-up details","s":"Step right next to a pier to feel the sheer mass of raw clay holding up the vaults, the very look that shaped Antioquia's long love of bare red brick across Medellín. Compare that rough local clay behind the sanctuary with the smooth Italian marble of Buscaglione's high altar and canopy. Before you leave, turn back towards the main entrance to take in the huge 1933 German organ."}]},
     "guatape/0": {"type":"landmark","mins":2,"chapters":[{"t":"Scale & first view","s":"Stop in the car park and tilt your head right back to take in this sheer granite dome that rises roughly 200 to 220 metres above the shoreline. Trace the concrete staircase from bottom to top and notice how it never leaves the rock's single large vertical crack. Then scan the western cliff face for a huge white G and the first downstroke of a U, where a town's name was halted mid-word."},{"t":"How the landscape formed","s":"Roughly 65 to 90 million years ago, molten rock cooled very slowly deep beneath Antioquia into a vast granite body wider than the Medellín valley. Rain and rivers eventually stripped away the softer rock overhead. Because this monolith had almost no cracks to let water break it apart, it stayed behind as a smooth, stubborn dome. As you climb inside the fissure, run a hand along the wall to feel the coarse crystals that glint in the light."},{"t":"People and the landscape","s":"El Peñol's local museum traces worship here back roughly 2,500 years, and the Tahamí people revered the rock as a sacred site. In July 1954 parish priest Alfonso Montoya joked in a sermon that toads do not climb stones. Local landowner Luis Villegas took the dig as a dare. With Pedro Nel Ramírez and Ramón Díaz, he wedged wooden planks up the lone fissure from 12 to 16 July 1954, built timber stairs for paying visitors, and poured concrete steps in 1970 just before the reservoir drowned the valleys."},{"t":"Experiencing it","s":"Even the name stays contested between neighbours. Guatapé decreed it Peñón de Guatapé in 1979, and in 1988 men from Guatapé began painting their town's name across the cliff until rival El Peñol residents and the governor stopped them. A rockfall injured visitors in November 2023 and shut the stairs for a week. At a steady pace the climb takes 15 to 30 minutes to terraces around 2,135 metres above sea level, where every green island in the reservoir below is a hilltop farm stranded by the dam."}]},
     "guatape/1": {"type":"plaza","mins":2,"chapters":[{"t":"Reading the space","s":"Slow your pace as you turn onto this short cobbled lane, because Calle del Recuerdo is a memorial disguised as a festival street. Painted cement reliefs called zócalos line the lower third of every house wall with muleteers, birds, flowers, boats, and bold geometric patterns. Follow the stone paving gently downhill towards the lake, where the drowned residential street this one remembers still lies underwater."},{"t":"History underfoot","s":"It began with a lamb in 1919. Isidora de Jesús Urrea took the motif from her Corpus Christi altar and asked her husband, mason José María Parra Jiménez, known as Chepe Parra, to model three sheep in cement along their entrance passage. Neighbours immediately asked for street-front panels, and Chepe Parra crafted most of Guatapé's zócalos by hand for roughly sixty years. When the late 1970s reservoir drowned lanes in La Aldea, townspeople gathered photographs and rebuilt this replica street in 1983."},{"t":"Facades & edges","s":"Crouch down and inspect one relief edge-on to see how just a few centimetres of moulded cement carry the whole image and shield the foot of an earthen wall from rain splash and mud. A municipal bylaw passed on 1 March 1981 and reaffirmed in March 1991 requires a painted cement zócalo at least 80 centimetres high on every building in town and bars removing them. Hunt along the walls for cement sheep nodding back to that original 1919 lamb."},{"t":"Light & street life","s":"Pause at the small fountain dedicated to the arrieros, the muleteers who carried cargo over these ridges long before roads or dams existed, and compare their loads with your own. Local schools now teach children to draw and sculpt panels of family trades, animals, and faith. Crowded with visitors today, this bright lane began as an act of collective mourning to declare that Guatapé had not died under the water."}]},
@@ -1928,7 +2210,7 @@ From above, the avenue gives you the old river in plan. Standing here, the edges
     "cartagena/3": {"type":"architecture","mins":2,"chapters":[{"t":"Stand outside","s":"Cross to the shady side of Plaza de Bolívar and study the front of the Palacio de la Inquisición before you step inside. At first sight it reads like Cartagena's grandest private mansion rather than a courthouse and prison. Almost all the stone ornament gathers around that tall carved coral-limestone Baroque doorway, while the rest of the whitewashed front stays plain beneath long projecting wooden balconies."},{"t":"Who built it & why","s":"King Philip the Third established Cartagena's Holy Office by royal decree on 25 February 1610, the third tribunal in Spanish America after Lima and Mexico City, to police religious orthodoxy in a restless port full of ships and foreign traders. At first judges worked from two rented houses here, knocked down in 1630 after fortifications master Lucas Báez drew new plans. Over two centuries the court heard roughly eight hundred cases, mostly Portuguese merchants suspected of secret Judaism and residents accused of witchcraft. Between three and five people were executed; most were flogged. Independence closed the tribunal in 1821."},{"t":"Structure, materials & light","s":"Although the tribunal worked here for two centuries, the palace you see went up late, between 1770 and 1776, by an unrecorded builder. Built of stone, brick, lime plaster, and timber, it gives you the full late-colonial grand-house sequence: shaded entry hall, leafy courtyard, wide stone staircase, and breezy upstairs galleries. Step into the patio and feel how high ceilings and deep shade drop the Caribbean heat naturally. Cartagena's history museum has occupied the rooms since 1953, restored between 1997 and 2004 by Alberto Samudio Trallero and Fidias Álvarez Marín."},{"t":"Details to notice","s":"Before going in, look up at the scallop shell near the top of the carved limestone portal to spot the date 1770. Then walk along the outer wall to find the small denunciations slot, where informers could slip anonymous names inside unseen to trigger an arrest along Calle de la Inquisición. Upstairs in the tribunal rooms, read the exhibit labels with care, because many of the torture devices on display are modern reproductions."}]},
     "cartagena/4": {"type":"sacred","mins":2,"chapters":[{"t":"Approach & facade","s":"Pause on the plaza outside San Pedro Claver, just metres from the harbour wharves where slave ships once unloaded captives. Around the square, Edgardo Carmona's scrap-iron sculptures show street vendors, musicians, and everyday neighbours. Now step well back and look up at the church front. Its twin towers of bare coral stone skip decoration in favour of plain discipline, while the big dome rising behind them arrived nearly two centuries later, added from 1921 by French architect Gastón Lelarge."},{"t":"Faith, power & builders","s":"Jesuits reached Cartagena in 1604, opened a college from 1615, and moved onto this harbourside plot around 1618. When their growing wing crossed the line of the city walls and the king ordered it torn down in 1638, they settled the dispute by paying for a fresh stretch of rampart and two bastions. Pedro Claver lived inside this college and cared for enslaved Africans coming off the ships until his death in 1654. He never saw the current church, begun in 1695 and finished between 1716 and 1735."},{"t":"Inside the space","s":"After Spain expelled the Jesuits in 1767, the complex served as a hospital and army barracks where soldiers stabled horses inside the nave. Bishop Eugenio Biffi reclaimed it between 1884 and 1886, Claver was canonised on 15 January 1888, and Biffi returned the sanctuary to Jesuits from Panama in April 1896. Walk through from the church into the tree-shaded cloister behind it. Three storeys of coral-stone arcades and timber floors make these corridors noticeably cooler than the glare outside, conserved from 2000 under architect Germán Téllez."},{"t":"Close-up details","s":"Inside the sanctuary, walk up to the main altar to find the glass reliquary holding Pedro Claver's remains. Look up through the cloister trees to see how the stacked galleries turn a tight urban plot into a calm refuge. When you step back outside, stroll a few paces to the nearby San Ignacio bastion, the very piece of city fortification the Jesuits funded to end their seventeenth-century quarrel with the Crown."}]},
     "cartagena/5": {"type":"museum","mins":2,"chapters":[{"t":"The house & the mission","s":"Step off Plaza de Bolívar into the Zenú Gold Museum, compact, free, and comfortably cool. Long before gold arrived here, a 1630 colonial plan already showed this plot holding a two-storey masonry home belonging to town councillor Captain Diego de Matute. Banco de la República opened the museum on 27 March 1982 with seventeen hundred pre-Columbian pieces. After humidity and insects weakened the woodwork, around fifty specialists spent twenty-seven months restoring roughly a thousand square metres before reopening on 18 February 2023."},{"t":"History of the collection","s":"These small rooms trace six thousand years of people living between land and water on the flooded plains south of Cartagena. At the centre stands the Zenú civilisation. Rather than fighting seasonal floods, Zenú engineers dug vast networks of drainage canals and raised earthen mounds between them for homes and crops. That climate intelligence matches the restored colonial house itself, where courtyard shade and cross-breezes were brought back alongside discreet modern climate control."},{"t":"Reading the objects","s":"In the main Zenú gallery, pause over the canal map to see how drainage ditches fan out like fish bones from the river across the plain. Then lean in closely to the filigree gold ear ornaments. They look like delicate woven wire, yet Zenú goldsmiths copied basketry patterns straight into lost-wax moulds and cast them whole, alongside gold birds and wetland animals. Do not miss the ground-floor rainwater cistern built by Diego de Matute, where 2020 garden digs uncovered pre-Hispanic, colonial, and nineteenth-century household wares."},{"t":"Pacing your visit","s":"Save this museum for the bright hours before lunch, when the stone streets outside start to shimmer. You can see every case comfortably in forty-five minutes. Before you leave, glance up at the roof framing to spot pale new timbers spliced cleanly beside dark original beams beneath the relaid historic clay tiles. Then step back across Plaza de Bolívar to pair this visit with the Palacio de la Inquisición."}]},
-    "cartagena/6": {"type":"museum","mins":2,"chapters":[{"t":"The house & the mission","s":"Pause right in the entrance doorway of Cartagena's Modern Art Museum and gauge the sheer thickness of the brick-and-mortar walls. These rooms were never built to hang canvases. This was the Almacén de Galeras, a colonial royal naval depot from the second half of the seventeenth century where masts, sails, and ship stores sat beneath barrel vaults more than twelve metres high. Its current director even argues it predates the walls and that Francis Drake's men landed at its pier."},{"t":"History of the collection","s":"Artists created this museum to push back against a city treated purely as a colonial postcard. Drawing on a late-1950s Latin American collection assembled by OAS arts director José Gómez Sicre, Cartagena painter Enrique Grau revived the institution in 1972 with Alejandro Obregón, with Miguel Sebastián Guerrero as its first director. Architects Gastón Lemaitre and Manuel Delgado adapted the vaulted storehouse with a light hand, and the museum opened here in December 1979. In the 1980s it annexed the late-nineteenth-century warehouse next door, once used by Banco de la República to store salt sacks."},{"t":"Reading the objects","s":"The collection holds about four hundred and forty works, anchored by twentieth-century Caribbean painters. Put a canvas by Obregón beside one by Grau: stormy skies and restless brushwork on one side, calm rounded figures on the other. Look up at the massive brick arches and heavy timber beams that barely changed since harbour days. Gabriel García Márquez was a regular friend of the house, a connection the museum plans to mark in 2027 on the centenary of his birth."},{"t":"Pacing your visit","s":"Late afternoon opening hours make these cool stone vaults an ideal shelter when the sun beats hard on the cobbles outside. Give the architecture half your attention. Walk all the way to the rear rooms to see how close the San Ignacio bastion sits behind the building, where moored vessels and harbour water once came right up to these masonry walls."}]},
+    "cartagena/6": {"type":"museum","mins":2,"chapters":[{"t":"The house & the mission","s":"Pause right in the entrance doorway of Cartagena's Modern Art Museum and gauge the sheer thickness of the brick-and-mortar walls. These rooms were never built to hang canvases. The museum spans two buildings. The older one housed the port customs office in the seventeenth century. An extension followed in the nineteenth. Watch the depth of the doorways as you pass between the two. The walls frame the next painting long before you enter the room."},{"t":"History of the collection","s":"Artists created this museum to push back against a city treated purely as a colonial postcard. Drawing on a late-1950s Latin American collection assembled by OAS arts director José Gómez Sicre, Cartagena painter Enrique Grau revived the institution in 1972 with Alejandro Obregón, with Miguel Sebastián Guerrero as its first director. Architects Gastón Lemaitre and Manuel Delgado adapted the vaulted storehouse with a light hand, and the museum opened here in December 1979. In the 1980s it annexed the late-nineteenth-century warehouse next door, once used by Banco de la República to store salt sacks."},{"t":"Reading the objects","s":"The collection holds about four hundred and forty works, anchored by twentieth-century Caribbean painters. Put a canvas by Obregón beside one by Grau: stormy skies and restless brushwork on one side, calm rounded figures on the other. Look up at the massive brick arches and heavy timber beams that barely changed since harbour days. Gabriel García Márquez was a regular friend of the house, a connection the museum plans to mark in 2027 on the centenary of his birth."},{"t":"Pacing your visit","s":"Late afternoon opening hours make these cool stone vaults an ideal shelter when the sun beats hard on the cobbles outside. Give the architecture half your attention. Walk all the way to the rear rooms to see how close the San Ignacio bastion sits behind the building, where moored vessels and harbour water once came right up to these masonry walls."}]},
     "cartagena/8": {"type":"sacred","mins":3,"chapters":[{"t":"Approach & facade","s":"Look out from the terrace of Convento de La Popa and the whole geography of Cartagena finally clicks into place. You are standing on the city's lone hilltop, roughly a hundred and thirty-nine metres above sea level, though local accounts often put it near a hundred and fifty. Sailors called this ridge La Popa, the stern, because its silhouette looked like the back of a ship from offshore. From here, the walled centre, Castillo de San Felipe below, mangrove lagoons, inner bay, and tower-packed sandbar of Bocagrande open like a map."},{"t":"Faith, power & builders","s":"Augustinian tradition says friar Alonso de la Cruz Paredes saw a vision of the Virgin in Ráquira asking for a hilltop church beside the sea. When he climbed here, he found enslaved Africans and indigenous residents worshipping a goat spirit. He hurled the goat off the cliff, and their leader, Luis Andrea, died inside an Inquisition cell. A wooden-and-palm chapel stood by 1607 after friar Vicente Mallol preached on the ridge, and wealthy Neapolitan Fabricio Sánchez funded the stone convent built roughly between 1608 and 1612 for a reported fifteen thousand ducats."},{"t":"Inside the space","s":"Step off the breezy terrace into the convent and the mood turns inward at once. Everything gathers around a small flower-filled courtyard ringed by two storeys of arcades built for quiet retreat. Pirates once raided this hilltop because it looked like a fortress from the bay, and armies later billeted troops here; Simón Bolívar stayed inside, and local lore claims a cannonball fired from San Felipe grazed past his head. Left vacant after the friars departed in 1822, the ruins were returned by the departmental government in March 1961 and restored by 1963."},{"t":"Close-up details","s":"Inside the cloister, compare the stout, wide stone arches on the ground floor with the lighter timbered galleries upstairs, and spot the central stone well that caught precious hilltop rain. Step into the chapel to see Cartagena's patron saint, the Virgin of La Candelaria, set on the gilded altar; Pope John Paul the Second canonically crowned her on 6 July 1986. Back on the terrace, find the cliff drop called Salto del Cabrón, the goat's leap, and remember the older sacred site the friars displaced."}]},
     "cartagena/9": {"type":"plaza","mins":2,"chapters":[{"t":"Reading the space","s":"Claim a patch on the wide church steps of Plaza de la Trinidad and watch how Getsemaní works. Nothing here was designed to impress royal officials. While the walled centre across the old drawbridge belonged to grand two-storey merchant mansions, this quarter was built for working neighbours. Small single-storey homes open straight onto the flagstones, so the plaza acts as the shared sitting room those houses lack indoors."},{"t":"History underfoot","s":"Named after the biblical Garden of Gethsemane, this neighbourhood began as an outlying island of blacksmiths, carpenters, sailors, free Black families, and enslaved people. It gained its own defensive ramparts by 1635 and its parish church, La Trinidad, was authorised in 1642 or 1643. On the night of 10 November 1811 residents rallied right here and marched armed into the old town the next morning to force full independence from Spain. Mixed-race master blacksmith Pedro Romero led the crowd, though his name never made the declaration; when Spanish troops returned in 1815, he fled to Haiti and died of hunger."},{"t":"Facades & edges","s":"Look behind you at the yellow facade of La Trinidad church: one plain single tower, thick masonry, and almost zero ornament. Along the edge of the square, pick out the bronze sculptures of Pedro Romero raising a fist beside fellow artisans; his face had to be invented because the only surviving portrait is too stained to decipher. Wander onto Calle de la Sierpe or Callejón Angosto afterwards and compare the narrow doors with the oversized street windows cut to pull in sea breezes and let neighbours talk across the sill."},{"t":"Light & street life","s":"Between 1883 and the 1920s the city tore down most of Getsemaní's walls to open a road to the mainland and build a market. Today boutique hotels and rising rents are squeezing older families out, though faded workshop signs and open family doorways still hold their ground between hostels. As dusk settles, children, food carts, chess boards, and street musicians spill across the paving, and two competing Cartagenas share the same warm stones."}]},
     "rosario/3": {"type":"fort","mins":2,"chapters":[{"t":"Strategic position","s":"Hold onto the rail as your launch threads the tight slot of Bocachica, literally small mouth, at the southern entrance of Cartagena Bay. Even from a bouncing bow, the naval logic jumps straight out at you. The bay once had two entrances, which stretched defenders too thin. In the eighteenth century Spanish engineers blocked the wider Bocagrande channel with a submerged stone wall and forced every deep-draught ship through this single narrow strait."},{"t":"Sieges, empire & labour","s":"British Admiral Vernon forced this passage in 1741 and wrecked the earlier forts, so the Spanish Crown ordered stronger replacements. Two engineers argued fiercely over the design. Ignacio Sala wanted a fort on the hill, while Juan Bautista Mac Evan insisted on heavy cannon right at the waterline. Mac Evan won the debate, then died before construction began, so Antonio de Arévalo started Fuerte de San Fernando on Tierra Bomba on 12 March 1753 from plans by Mac Evan and Lorenzo de Solís, and finished it in 1759."},{"t":"How the defences worked","s":"Look at both banks together to see the artillery trap. On the right as you leave the bay, San Fernando curves like a horseshoe so its steady row of gun openings could track passing warships all the way through the narrows. Opposite sits San José, first built by Juan de Herrera between 1714 and 1725 and rebuilt by Arévalo between 1759 and 1779. Almost flush with the sea, San José fired flat across the waves to smash wooden hulls right at the waterline. No major hostile fleet ever tested them again."},{"t":"Walk the ramparts","s":"From the water, trace San Fernando's curved stone parapet on your right and low-slung San José on your left. Picture wooden warships caught in crossfire with no sheltered side. Around 1810 San Fernando held independence leaders as prisoners, before both forts fell into ruin until Cartagena's civic preservation society restored them. If your boat lands at San Fernando, walk round to the landward side to inspect its defensive ditch and two heavy bastions known as the King and the Queen."}]},
@@ -1967,9 +2249,9 @@ From above, the avenue gives you the old river in plan. Standing here, the edges
     "quito/1": {"type":"sacred","mins":3,"chapters":[{"t":"Approach & facade","s":"Walk to the far side of the plaza to read the full width of San Francisco. Its raised stone terrace levels the sloping square and doubles as old Quito's favourite spot to sit and watch the city. Compare the long white stretch of the convent wall with the stubby twin facade towers. The 1868 earthquake sheared off their upper storeys, once nearly double today's height, and neither was rebuilt to full size. Follow the facade upward from plain Doric columns below to Ionic above."},{"t":"Faith, power & builders","s":"Before the Spanish came, a palace of Inca emperor Huayna Cápac stood here until Inca general Rumiñahui burned it in 1534 to keep it from Spanish hands. Flemish friar Jodoco Ricke arrived the next year, took title to the plot, and raised a modest church of earth, timber, and thatch. Setting the new faith straight on top of the Inca palace and higher than the square made a blunt political point. Next door, Pedro Gosseal's school of San Andrés taught local boys stonework, woodcarving, and painting and launched the Quito School."},{"t":"Inside the space","s":"The permanent andesite, brick, and timber church began around 1550 with local masters Jorge de la Cruz and his son Francisco. Consecrated in 1605, the wider complex grew across three and a half hectares, three churches, and thirteen cloisters under Quito-born friar Antonio Rodríguez before its 1705 inauguration. Early crowds gathered below the raised platform for open-air sermons. Inside, Mudéjar timber ceilings meet Baroque gilding after a 1755 tremor broke the nave ceiling and prompted a 1770 rebuild. Spain funded a major restoration finished in 2002."},{"t":"Close-up details","s":"Pause on the central staircase before you step off the terrace. Convex lower steps meet concave upper flights in a pattern taken from a Bramante design printed in Serlio's treatise. Inside the church, look straight up beneath the choir for the surviving star-patterned wooden ceiling, then compare it with the later Baroque vault over the nave. Next door in the cloister, the Museo Franciscano Fray Pedro Gocial holds Quito School sculpture and painting and opens up the choir, the belfry, and the friars' old brewery."}]},
     "quito/2": {"type":"sacred","mins":3,"chapters":[{"t":"Approach & facade","s":"Step back on this hilltop above old Quito and take in the Basílica del Voto Nacional. Its French neo-Gothic outline breaks cleanly with colonial Quito below: one hundred and forty metres long, thirty-five metres wide, with a thirty-metre nave and a seventy-three-metre crossing spire. Guidebooks often quote the twin front towers at one hundred and fifteen metres, though recent measurements put them at eighty-three metres. Look up along the eaves and skip European dragons: here Ecuadorian wildlife stands in as gargoyles."},{"t":"Faith, power & builders","s":"In 1874 President Gabriel García Moreno dedicated Ecuador to the Sacred Heart of Jesus, and a year later he was assassinated. In 1883 priest Julio Matovelle proposed a national church to seal that vow and answer the rising Liberal movement. Weak soil ruled out El Belén, so the project moved onto this hill. French architect Emilio Tarlier modelled his plans on Bourges Cathedral, and the foundation stone went down on 10 July 1892. State funds, a salt tax after 1895, and families who bought engraved blocks paid the bills."},{"t":"Inside the space","s":"The Liberal separation of church and state starved the fund and stretched construction across nearly a century. The brick Chapel of the Heart of Mary finished in 1909, and nave masses began in 1924. When money ran short, later builders switched from cut stone to reinforced concrete clad in masonry and precast cement pinnacles. Pope John Paul II blessed the basilica in January 1985 ahead of its 12 July 1988 opening. Minor details stayed unfinished, and several Ecuadorian presidents lie in the crypt."},{"t":"Close-up details","s":"Walk the outer flanks to spot condors, Galápagos tortoises, armadillos, iguanas, monkeys, pumas, and boobies as gargoyles, then check the lower walls for engraved donor blocks. Compare the grey stone and cement nave with the brick 1909 chapel on the north side. At the main doorway, look back through the heart-shaped opening at the Virgin on El Panecillo. You can climb the towers, cross a timber catwalk over the vaults, and tackle ladders up the spire, best saved for day three at two thousand eight hundred and fifty metres."}]},
     "quito/3": {"type":"architecture","mins":2,"chapters":[{"t":"Stand outside","s":"Start on the Bellavista ridge between the two buildings so you feel the contrast right away. Below sits painter Oswaldo Guayasamín's whitewashed 1970s home and studio, low, bright, and domestic. Above it, the Capilla del Hombre turns a sealed, fortress-like stone wall to the hill and keeps most of its bulk hidden inside. Step downhill outside to watch the massive square block rise straight out of the slope, crowned only by a copper cone."},{"t":"Who built it & why","s":"Born in 1919 to an indigenous father and a mestizo mother, Oswaldo Guayasamín spent his life painting the poor and the victims of war. In 1989 he brought UNESCO a proposal for a monument to the peoples of Latin America, a temple for human beings rather than gods. He planned the chapel with architect Handel Guayasamín and engineer Diego Robalino, and work started in 1995 backed by benefit concerts. After Oswaldo died in March 1999, construction paused for about three years before the opening on 29 November 2002."},{"t":"Structure, materials & light","s":"The chapel covers roughly four thousand square metres on two storeys, with a thirty-by-thirty-metre upper hall. Its plan borrows straight from pre-Hispanic Andean sanctuaries: a closed square block, a round opening to the sun overhead, and a dark lower chamber for the past. Windowless stone walls hold your gaze on the large murals of Latin American suffering. Look around the upper room for columns and you will find none, because the thick perimeter walls carry the entire roof beneath a single shaft of light."},{"t":"Details to notice","s":"Pause beside the eternal flame for peace and human rights at the centre, then look straight up into the unfinished dome mural of the silver miners of Potosí. Notice the floor change between storeys, from warm tropical timber upstairs to black volcanic stone below. Then visit Casa Museo Guayasamín downhill, designed by Gustavo and Diego Guayasamín around quiet hacienda courtyards. Opened in 2012, it holds his pre-Columbian and colonial art, and in the garden his ashes rest under the Tree of Life pine beside his close friend, writer Jorge Enrique Adoum."}]},
-    "quito/4": {"type":"architecture","mins":2,"chapters":[{"t":"Stand outside","s":"Stand on the corner of Avenida Diego de Almagro in La Pradera and take in CIESPAL in one glance. From the pavement it looks like a concrete tree trunk holding up a cantilevered crown. Now walk right up to the recessed base and look straight overhead. The upper office floors hang clean in the air with no outer columns touching the street. It is the clearest piece of structural engineering in Quito, and you can grasp the whole building from the pavement in a minute."},{"t":"Who built it & why","s":"CIESPAL trains journalists across Latin America, and Quito gave it this corner plot in the early 1970s. Milton Barragán and Ovidio Wappenstein paired sculptural instinct with disciplined planning. They drew plans in 1972, revised them through 1976, and built the block by 1979 with engineers Adrián Moreano and Guillermo Oleas. It reached Quito's first architecture biennial finals and appeared in the Museum of Modern Art's 2015 New York survey of Latin American modernism. Barragán died in 2024, and CIESPAL still works here."},{"t":"Structure, materials & light","s":"Wet, weak soil dictated the structure. Rather than sink foundations across the whole site, the team gathered every load onto one thick central core of exposed reinforced concrete that holds stairs, lifts, and services. From that trunk, floors cantilever eight metres out on all four sides. Lifting the upper block off the street gave the school real corner presence: a three-hundred-seat hall tucked beneath the entry, an open arrival plaza, and classrooms and offices suspended overhead."},{"t":"Details to notice","s":"Step back to the corner and trace the weight all the way down: floor slabs into perimeter beams, stout brackets into the central core, and core straight into the ground. Peer beneath the overhanging block to spot those thick concrete brackets carrying weight back inward. Look at the deep concrete band wrapped around each storey as both outer wall and structural beam, then walk close to see the grain of wooden shuttering pressed into the concrete."}]},
+    "quito/4": {"type":"architecture","mins":2,"chapters":[{"t":"Stand outside","s":"Stand on the corner of Avenida Diego de Almagro in La Pradera and take in CIESPAL in one glance. From the pavement it looks like a concrete tree trunk holding up a cantilevered crown. Now walk right up to the recessed base and look straight overhead. The upper office floors hang clean in the air with no outer columns touching the street. It is the clearest piece of structural engineering in Quito, and you can grasp the whole building from the pavement in a minute."},{"t":"Who built it & why","s":"CIESPAL trains journalists across Latin America, and Quito gave it this corner plot in the early 1970s. Milton Barragán and Ovidio Wappenstein paired sculptural instinct with disciplined planning. They drew plans in 1972, revised them through 1976, and built the block by 1979 with engineers Adrián Moreano and Guillermo Oleas. It reached Quito's first architecture biennial finals and appeared in the Museum of Modern Art's 2015 New York survey of Latin American modernism. Barragán died in 2024, and CIESPAL still works here."},{"t":"Structure, materials & light","s":"Look at the gap between the offices and the auditorium. The hall below has its own structure. Concentrating the weight of the office floors on a central core left the hall free of a regular grid of columns. Stairs, lifts and services occupy that same core. From that trunk, floors cantilever eight metres out on all four sides. Lifting the upper block off the street gave the school real corner presence: a three-hundred-seat hall tucked beneath the entry, an open arrival plaza, and classrooms and offices suspended overhead."},{"t":"Details to notice","s":"Step back to the corner and trace the weight all the way down: floor slabs into perimeter beams, stout brackets into the central core, and core straight into the ground. Peer beneath the overhanging block to spot those thick concrete brackets carrying weight back inward. Look at the deep concrete band wrapped around each storey as both outer wall and structural beam, then walk close to see the grain of wooden shuttering pressed into the concrete."}]},
     "quito/5": {"type":"sacred","mins":2,"chapters":[{"t":"Approach & facade","s":"Start across Avenida América before you cross to Templo Nacional La Dolorosa. Look past the raw folded concrete roofline to the jagged ridge of Pichincha volcano right behind it, because sculptor and architect Milton Barragán shaped the sanctuary to echo that mountain wall. Walk all the way round the outside once you cross. Every side rearranges the concrete planes into a completely different outline, best seen in morning light when low sun throws dark shadows across the creases."},{"t":"Faith, power & builders","s":"On 20 April 1906, about thirty-five boys dining at the Jesuit school San Gabriel reported that a print of the sorrowful Virgin opened and closed her eyes for roughly fifteen minutes. Church officials approved devotion, and in June 1965 the Jesuits launched a competition for a sanctuary beside the new campus. Barragán, around thirty-one, won in 1966 ahead of Ovidio Wappenstein and Agustín Patiño, with Oswaldo de la Torre on the jury. After the 1968 cornerstone, Barragán directed work from 1970 to 1976 before quitting over unauthorised changes."},{"t":"Inside the space","s":"Consecrated as a national sanctuary in December 1978, the church landed right as the Second Vatican Council called for simpler spaces gathered close around the altar. Step inside and you find one large room of exposed reinforced concrete under a metal roof structure, stripped of decoration and sized for roughly a thousand people. Beneath the floor sits a crypt of about sixteen hundred burial niches that helped pay for the church above, though tight budgets still forced Barragán to simplify his design."},{"t":"Close-up details","s":"Outside, spot the choir tower cantilevering clear of the main body, and check how the podium cuts straight into the hillside to support the church. Look closely at the board-formed concrete walls where wooden planks left their texture. Back inside, glance straight up to see how daylight drops onto the altar. One detail surprises many visitors: the church still does not hold the original 1906 print, which remains inside the school chapel next door."}]},
-    "quito/6": {"type":"architecture","mins":2,"chapters":[{"t":"Stand outside","s":"Approach Teatro Politécnico from the side rather than the front, because only in profile do both eighteen-metre cantilevers jump into focus. Walk along the side of the overhanging concrete hall on the Escuela Politécnica Nacional campus and trace its weight down to the pavement. Remarkably little concrete actually meets the ground. Architectural historians often compare this daring outline to Marcel Breuer's Begrisch Hall in New York, yet it predates Quito's better-known 1970s brutalist landmarks."},{"t":"Who built it & why","s":"In the 1960s Ecuador's state technical university built a new campus. Oswaldo de la Torre, born in Machachi in 1926 and among the first architects trained in Quito itself, designed three buildings here in 1965 with Alfredo Novillo and César Camacho: mechanical engineering, the hydraulics laboratory, and this complex combining offices, classrooms, and a theatre. Opened around 1972 and still in daily use, it now appears in surveys of Latin American concrete architecture despite weak legal protection for Quito's modern buildings."},{"t":"Structure, materials & light","s":"The eight-hundred-seat auditorium is a thirty-seven-metre block on a raised stone-and-concrete base. Two central walls carry the entire hall and balance both ends roughly eighteen metres outward like a pair of scales. Roughly textured exposed concrete was still new to Quito in 1965, and De la Torre worked it with a builder's feel for material. For an engineering university, the building doubles as an open-air structural lesson: anyone walking past sees how a heavy hall balances on almost nothing."},{"t":"Details to notice","s":"Duck beside the base to locate those twin concrete walls carrying the whole auditorium. Then step back and notice how the angled footprint of the theatre breaks deliberately away from the straight lines of neighbouring campus blocks. De la Torre kept the offices and classrooms plain so the auditorium could take centre stage, so finish by contrasting the rough sculptural hall with the regular grid of the classroom tower behind it."}]},
+    "quito/6": {"type":"architecture","mins":2,"chapters":[{"t":"Stand outside","s":"Approach Teatro Politécnico from the side rather than the front, because only in profile do both eighteen-metre cantilevers jump into focus. Walk along the side of the overhanging concrete hall on the Escuela Politécnica Nacional campus and trace its weight down to the pavement. Remarkably little concrete actually meets the ground. Architectural historians often compare this daring outline to Marcel Breuer's Begrisch Hall in New York, yet it predates Quito's better-known 1970s brutalist landmarks."},{"t":"Who built it & why","s":"In the 1960s Ecuador's state technical university built a new campus. Oswaldo de la Torre, born in Machachi in 1926 and among the first architects trained in Quito itself, designed three buildings here in 1965 with Alfredo Novillo and César Camacho: mechanical engineering, the hydraulics laboratory, and this complex combining offices, classrooms, and a theatre. Look again at the deep shadow under the hall. From here you can see why a theatre, among all the buildings on campus, gave the architect room to experiment with structure."},{"t":"Structure, materials & light","s":"The eight-hundred-seat auditorium is a thirty-seven-metre block on a raised stone-and-concrete base. Two central walls carry the entire hall and balance both ends roughly eighteen metres outward like a pair of scales. Roughly textured exposed concrete was still new to Quito in 1965, and De la Torre worked it with a builder's feel for material. For an engineering university, the building doubles as an open-air structural lesson: anyone walking past sees how a heavy hall balances on almost nothing."},{"t":"Details to notice","s":"Duck beside the base to locate those twin concrete walls carrying the whole auditorium. Then step back and notice how the angled footprint of the theatre breaks deliberately away from the straight lines of neighbouring campus blocks. De la Torre kept the offices and classrooms plain so the auditorium could take centre stage, so finish by contrasting the rough sculptural hall with the regular grid of the classroom tower behind it."}]},
     "quito/7": {"type":"museum","mins":2,"chapters":[{"t":"The house & the mission","s":"Stop on Calle Cuenca, one block from San Francisco, and read the carved stone lintel above the gateway before stepping inside. Dated 1 July 1671, it starts with the Spanish word Alabado, which means praised, in tribute to the Holy Sacrament. That line replaced an older nickname, the house of the fig tree, on one of old Quito's earliest surviving townhouses, thought to date from the late sixteenth century and rebuilt in 1671 for Captain Diego Miño de Paz y Paredes."},{"t":"History of the collection","s":"Once built around six courtyards, the house drifted from wealthy colonial families into twentieth-century tenements and storerooms. After Fundación La Tolita bought it, architect Luis López began restoring it in 2006 and spent months testing compatible earthen mortars to stabilise the adobe walls. Opened on 11 April 2010, Casa del Alabado owns roughly five thousand pre-Columbian pieces from 7000 BC to the Spanish conquest, with about five hundred on show at a time. Curators group them by Andean cosmology rather than dry chronology so you see them as art."},{"t":"Reading the objects","s":"Take your time among the ceramic figures, obsidian mirrors, and goldwork set in quiet, dimly lit galleries around planted stone courtyards. Upstairs, seek out the largest work on display, a figure of a shaman in trance. Watch the house itself as closely as the cases. Look, without touching, at the deep window reveals that show how thick an earthen wall really is, and notice how doorway proportions shift across centuries of domestic rebuilding."},{"t":"Pacing your visit","s":"Let the colonial house guide you naturally through the three Andean worlds: below, here, and above. Begin on the ground floor, where cool, dim stone-walled rooms suit ancestors and the dead. Pause in the central patio to trace how open galleries and staircases join rooms from different eras. Then climb up into the brighter upper rooms for the living and the shamans, and leave yourself an unhurried hour to absorb both the art and the old walls."}]},
     "quito/8": {"type":"architecture","mins":2,"chapters":[{"t":"Stand outside","s":"Step inside Parque La Carolina and look back at the park edge to take in IQON at full height. At roughly one hundred and thirty-one metres and thirty-three storeys, with two hundred and twenty flats, it passed the Basílica in December 2022 to become Quito's tallest building at the time. Follow the curving corner as stacked concrete boxes twist slightly on each floor to turn views toward the park and Pichincha. Neighbouring towers by international studios turn this park edge into an open-air display of high-altitude housing."},{"t":"Who built it & why","s":"Parque La Carolina began as a boggy cattle hacienda. Quito bought most of the land in 1939 and laid out the park from 1976, yet the old valley airport kept nearby towers capped at about fifteen storeys. Once the airport moved out in the 2010s, the limit jumped to forty storeys and the skyline shifted fast. Developer Uribe Schwarzkopf brought in Moshe Safdie, Jean Nouvel, Carlos Zapata, and Denmark's Bjarke Ingels Group, known as BIG. Unveiled in October 2018 and finished in late 2022, IQON was BIG's first South American project."},{"t":"Structure, materials & light","s":"BIG wanted every flat to have soil, trees, and outdoor space, as if La Carolina climbed straight up the tower. Rotating each concrete box opens up planted terraces and angled mountain views. Apartments face west toward the park and Pichincha, offices take the eastern side, and a ground-level passage connects the street directly into La Carolina. Even the trees have a future plan: once they outgrow their terrace planters, they are meant to move into Quito's public parks."},{"t":"Details to notice","s":"Scan the regular exterior grid to pick out the three-storey module that repeats up the facade. Look closely at the trees jutting out from those boxes, then look up beneath the overhanging terraces for angled concrete undersides. Those bulges are the deep concrete tree planters for the flat above, and they dip straight down into the ceiling of the home underneath. If the ground-floor passage is open, walk through from the street to see how the tower meets the park."}]},
     "quito/9": {"type":"landmark","mins":2,"chapters":[{"t":"Scale & first view","s":"Step out at Cruz Loma station, walk to the rail, and look straight down the valley. In eighteen minutes, this two-and-a-half-kilometre cableway of eighteen six-person cabins lifts you from three thousand one hundred and seventeen metres at Estación Motriz to three thousand nine hundred and forty-seven metres, with the swing ridge climbing past four thousand and fifty metres. Quito's layout clicks at once: a long ribbon of a city squeezed tight between two parallel mountain walls, with colonial Quito on small knolls and neighbourhoods climbing every slope."},{"t":"How the landscape formed","s":"You are standing on Cruz Loma, an eastern shoulder of Rucu Pichincha on the active Pichincha volcano. Its neighbouring vent, Guagua Pichincha, erupted on 5 and 7 October 1999. Follow the dark green lines winding between Quito's houses far below; those are the deep volcanic ravines slicing across the city. On a clear morning, look straight south down the valley for the white snow cone of Cotopaxi."},{"t":"People and the landscape","s":"Until 2005 this ridge took a stiff hike of several hours, so few Quiteños had seen their city from here. A municipal-backed consortium signed the contract in 2003 and opened the lift on 24 May 2005, with a thirty-million-dollar phase adding shops, cinemas, and an amusement park. Lawsuits piled up by 2008 and lower shops closed, yet the lift stayed popular. After a brake fault on 6 July 2023 stranded seventy-five riders, it reopened in September 2023 with backup power, cameras, cabin GPS, and a revised rescue plan."},{"t":"Experiencing it","s":"From the cabin window, watch eucalyptus woods give way to yellow high-altitude grass. Up on the ridge, pick out the rounded dome of El Panecillo with its Virgin, and see how the old town spreads directly north of it. Stick to the viewpoints, grassland paths, and swings near the upper station, where thin air already slows every step. Skip the push toward the four-thousand-six-hundred-and-ninety-eight-metre Rucu Pichincha summit, a serious mountain hike with a grim record of hypothermia deaths and armed robberies."}]},
@@ -2065,22 +2347,85 @@ function completeAudioGuides() {
   AUDIO.visits = {};
   const kinds = { museum: "museum", market: "plaza", square: "plaza", street: "town",
     village: "town", workshop: "landmark", farm: "landmark", festival: "landmark" };
+  const firstLook = { "salento/1": 3, "mindo/3": 2, "rosario/6": 2, "leticia/5": 1,
+    "cocora/1": 3, "filandia/5": 2, "cajas/1": 1, "barranquilla/7": 2 };
   for (const [city, place] of Object.entries(GUIDE)) {
     place.sights.forEach((sight, i) => {
       const id = city + "/" + i;
       if (AUDIO.sights[id]) return;
       const { story, intent, look, src } = SIGHT[id];
       const type = kinds[sight.kind] || "landscape";
+      // Start on site. Move a concrete observation ahead of the history
+      // and leave the other details for the later stop.
+      const details = [...look];
+      const [opening] = details.splice(firstLook[id] ?? 0, 1);
       AUDIO.sights[id] = guide(type, [
-        chapter("Setting", story[0]),
+        chapter("Setting", opening, story[0]),
         { ...chapter("How it changed", ...story.slice(1)), topic: "History" },
         { ...chapter(type === "landscape" ? "Reading the landscape" : "Design and use", intent),
           topic: type === "landscape" ? "Landscape" : "Context" },
-        chapter("Details to notice", ...look)
+        chapter("Details to notice", ...details)
       ], src);
     });
   }
 
+  // Wider subjects use a real, named reference in the audio map. Keep these
+  // separate from the sight's address and never route through an illustration.
+  // Coordinates from OpenStreetMap (via OpenFreeMap), the guide's own stops
+  // and geotagged Commons views. Radius is the latitude span on either side.
+  const references = {
+    "banos/1": ["Agoyán · waterfall road", [-1.39768, -78.38249], .005],
+    "barichara/1": ["Old town · street view", [6.63685, -73.22387], .002],
+    "barranquilla/3": ["Carrera 54 · Calle 59", [10.99378, -74.79278], .003],
+    "cajas/4": ["Toreadora visitor centre", [-2.78323, -79.22181], .009],
+    "chicamocha/4": ["Camino Real · Los Santos end", [6.75415, -73.10133], .006],
+    "chimborazo/2": ["Chimborazo reserve entrance", [-1.49796, -78.87474], .009],
+    "ciudad-perdida/2": ["Trek · suspension bridge", [11.08746, -73.89570], .005],
+    "ciudad-perdida/5": ["El Mamey · trailhead", AUDIO.features.mamey.ll, .009],
+    "ciudad-perdida/6": ["Teyuna · terraces", "ciudad-perdida/0", .002],
+    "cocora/6": ["Cocora · approach road", [4.63757, -75.48746], .006],
+    "cocuy/3": ["El Cocuy · main square", [6.40770, -72.44576], .003],
+    "cotopaxi/3": ["Limpiopungo · lake end", "cotopaxi/2", .009],
+    "cotopaxi/5": ["North road · Loreto Pedregal", [-.52370, -78.45333], .012],
+    "galapagos/3": ["El Chato · highland ranch", [-.66753, -90.43082], .006],
+    "guatape/4": ["Boat trips · Guatapé waterfront", "guatape/3", .009],
+    "guatape/6": ["Calle del Recuerdo", "guatape/1", .001],
+    "guatavita/2": ["Chingaza · Piedras Gordas", [4.73701, -73.84240], .008],
+    "ingapirca/2": ["Ingapirca · archaeological site", [-2.54079, -78.87364], .002],
+    "ingapirca/4": ["Ingapirca · archaeological site", [-2.54079, -78.87364], .002],
+    "medellin/9": ["Line L · Santo Domingo station", "medellin/0", .002],
+    "mindo/0": ["Birdwatching · San Tadeo", [-.02900, -78.75274], .007],
+    "mindo/1": ["Bellavista cloud forest reserve", [-.01598, -78.68089], .006],
+    "mindo/3": ["El Quetzal · chocolate workshop", [-.05102, -78.77412], .001],
+    "mompox/4": ["Riverfront · Parque San Francisco", [9.24298, -74.42420], .004],
+    "nuqui/1": ["Nuquí · tourist pier", [5.70708, -77.26678], .008],
+    "otavalo/2": ["Cuicocha · lakefront", [.29286, -78.35833], .01],
+    "quilotoa/5": ["Quilotoa · village lookout", "quilotoa/0", .012],
+    "riosucio/0": ["Carnival · San Sebastián square", "riosucio/1", .002],
+    "riosucio/2": ["Carnival · La Candelaria square", "riosucio/3", .002],
+    "rosario/0": ["Isla Grande · Playa Libre", "rosario/6", .006],
+    "san-andres/2": ["McBean Lagoon · Iron Wood Hill", [13.35861, -81.35195], .006],
+    "santa-rosa/1": ["San Vicente · thermal complex", "santa-rosa/0", .003],
+    "santa-rosa/4": ["Termales · Ecoparque", "santa-rosa/2", .003],
+    // Surface imagery cannot locate individual underground chambers.
+    ...Object.fromEntries([1, 2, 3, 4].map(i => ["zipaquira/" + i, ["Catedral de Sal · complex", "zipaquira/0", .002]]))
+  };
+  function reference(key) {
+    if (!references[key]) return;
+    const [mapLabel, target, radius] = references[key];
+    if (Array.isArray(target)) return { mapLabel, ll: target, radius };
+    const [city, index] = target.split("/");
+    return { mapLabel, ll: GUIDE[city].sights[index].ll, radius };
+  }
+
+  // Some guides cover a whole town or route. Name the actual stop on the pin.
+  const stopNames = {
+    "cajas/6": "Paredones de Molleturo",
+    "chicamocha/6": "Jordán · bridge",
+    "jardin/4": "Jericó Cathedral",
+    "manizales/0": "Brisas checkpoint",
+    "cotopaxi/4": "Cotopaxi visitor centre"
+  };
   // A chapter can also reference a local guide photo directly, e.g.
   // [scene:cocora/1] or [scene:cocora@1] for the second city photograph.
   function localScene(key) {
@@ -2093,7 +2438,7 @@ function completeAudioGuides() {
     const name = caption || sight?.n || PLACES.find(p => p.id === city).n;
     // A contextual photograph can have a different subject from the stop
     // (for example a basket detail for the weavers of Barrio San José).
-    AUDIO.scenes[key] = { photo, index, name, city, sightName: sight?.n };
+    AUDIO.scenes[key] = { photo, index, name, city, sightName: stopNames[photo] || sight?.n, ...reference(photo) };
   }
   for (const item of Object.values(AUDIO.places)) {
     for (const chapter of item.chapters) {
@@ -2161,9 +2506,9 @@ function completeAudioGuides() {
   function addVisit(id, city, title, type) {
     const { intro, steps, look, src } = ONE[id];
     const chapters = [
-      chapter("Introduction", ...intro),
-      ...steps.map(step => chapter(step.n, step.n + ". " + step.t)),
-      chapter("Look closer", ...look)
+      chapter("Introduction", look[0], ...intro),
+      ...steps.map(step => chapter(step.n, step.t)),
+      chapter("Look closer", ...look.slice(1))
     ];
     for (const [ch, ref] of Object.entries(stops[id] || {})) {
       const key = typeof ref === "number" ? city + "/" + ref : ref;
@@ -2210,6 +2555,303 @@ function completeAudioGuides() {
     if (extra) sources.push(["Comparison · " + extra[0], extra[1]]);
     parseAudioTags(item);
     Object.assign(item, guide(type, chapters, sources));
+  }
+  // A visit can open on a wide view rather than an individual sight.
+  // Reference the place being discussed without changing that photo's
+  // location in other guides or adding a fictitious leg to a walk.
+  const openings = {
+    "chicamocha-park": ["chicamocha/1", "Panachi · rim viewpoint"],
+    "ingapirca-trip": ["ingapirca/0", "Ingapirca · Temple of the Sun"],
+    "amazon-night": ["leticia/0", "Puerto Nariño · one possible base"]
+  };
+  for (const [id, [subject, mapLabel]] of Object.entries(openings)) {
+    const cue = AUDIO.visits[id].chapters[0].scenes[0];
+    const [city, i] = subject.split("/");
+    const key = "opening/" + id;
+    AUDIO.scenes[key] = { ...AUDIO.scenes[cue.key], subject, mapLabel, ll: GUIDE[city].sights[i].ll,
+      radius: id === "amazon-night" ? .012 : .003 };
+    cue.key = key;
+  }
+
+  // These paragraphs revisit the same location with a different subject.
+  // Change the photo without moving its pin or replacing the text cues.
+  for (const [city, ch, photo] of [
+    ["guatavita", 4, "guatavita-plaza"],
+    ["otavalo", 1, "obraje"],
+    ["otavalo", 2, "peguche-loom"]
+  ]) {
+    const cue = AUDIO.places[city].chapters[ch].scenes[0];
+    const key = "audio/" + photo;
+    AUDIO.scenes[key] = { ...AUDIO.scenes[cue.key], subject:cue.key, photo:key, name:GUIDE_PHOTOS[key][0][4] };
+    cue.key = key;
+  }
+  // Keys are chapter indices. A null value returns to the opening view.
+  // Use [paragraph, photo] for changes inside a chapter, timed to speech.
+  const viewpoints = {
+    "santa-rosa/5": { 1:[1,"santa-rosa-park"], 3:null },
+    "salento/5": { 3:"salento-ridge" },
+    "manizales/1": { 1:"city-slopes", 2:null },
+    "riosucio/1": { 3:"carnival-1949" },
+    "riosucio/3": { 3:"riosucio-masks" },
+    "guatape/1": { 2:"painted-reliefs", 3:null },
+    "guatape/3": { 1:"guatape-air", 2:null },
+    "barichara/5": { 3:"barichara-lanes" },
+    "chicamocha/5": { 2:"jordan-trail", 3:null },
+    "cartagena/7": { 1:"palenque-statue", 2:null },
+    "rosario/2": { 2:"rosario-aerial", 3:null },
+    "tayrona/6": { 3:"tayrona-forest" },
+    "leticia/0": { 2:"narino-lookout", 3:null },
+    "leticia/1": { 2:"amazon-canopy", 3:null },
+    "leticia/7": { 2:"forest-near-leticia", 3:null },
+    "otavalo/6": { 2:"cotacachi-reserve", 3:null },
+    "quilotoa/6": { 2:"chugchilan-road", 3:null },
+    "cuenca/9": { 1:"domes-cuenca", 2:null },
+    "ingapirca/3": { 2:"ingapirca-overview", 3:null },
+    "galapagos/0": { 1:"el-chato", 2:null },
+    "galapagos/1": { 2:"marine-iguana", 3:null },
+    "barichara/0": { 1:"camino-guane", 3:null },
+    "barichara/2": { 1:"barichara-door", 2:"barichara-nave", 3:"barichara-aisle" },
+    "barichara/6": { 1:"guane-church", 2:null, 3:"guane-museum" },
+    "barranquilla/4": { 1:"el-prado-villa", 3:"prado-pool" },
+    "bogota/5": { 2:"muisca-raft", 3:"raft-detail" },
+    "cartagena/6": { 1:"modern-cartagena", 2:null },
+    "cartagena/8": { 2:"popa-court" },
+    "chicamocha/3": { 2:"guane-pottery" },
+    "chimborazo/1": { 0:"carrel", 1:"whymper", 2:null },
+    "cocuy/0": { 1:"pulpito", 3:null },
+    "cocuy/1": { 1:[1,"pan-azucar"], 2:"sierra-lake" },
+    "cocuy/2": { 1:[1,"ritacuba-ice"], 2:"ritacuba-plants", 3:null },
+    "cuenca/3": { 1:"calderon", 2:null },
+    "cuenca/6": { 1:"sojos", 2:null, 3:"cordova" },
+    "cuenca/7": { 2:"crespo-facade", 3:null },
+    "filandia/2": { 2:"quindio-basket", 3:null },
+    "filandia/4": { 1:"filandia-belfry", 2:"filandia-ceiling", 3:null },
+    "filandia/5": { 2:"quindio-basket", 3:null },
+    "guatape/2": { 2:"guatape-roof", 3:"guatape-altar" },
+    "guatavita/0": { 1:"sacred-lake", 2:"raft-detail", 3:null },
+    "jardin/2": { 1:"garrucha", 3:[1,"rock-bird"] },
+    "leticia/4": { 2:"river-dolphin", 3:"narino-lookout" },
+    "leticia/5": { 1:"leticia-park", 3:null },
+    "manizales/4": { 1:"manizales-vault", 2:"manizales-tower", 3:null },
+    "medellin/4": { 2:"palace-flank", 3:null },
+    "medellin/5": { 2:"antioquia-gallery" },
+    "medellin/7": { 1:"moravia-brick", 2:null },
+    "medellin/8": { 2:"metropolitan-nave" },
+    "mompox/0": { 2:"mompox-calle" },
+    "mompox/1": { 1:"albarrada", 2:null },
+    "mompox/2": { 1:"barbara-1845", 2:null, 3:"barbara-night" },
+    "mompox/3": { 1:"mompox-chapel", 2:"mompox-graves" },
+    "nuqui/3": { 1:"utria-inlet", 2:null },
+    "nuqui/4": { 1:[1,"mutis-airport"], 2:null },
+    "otavalo/4": { 2:"cotacachi-church", 3:null },
+    "quilotoa/4": { 2:"chugchilan-road" },
+    "quito/3": { 1:"guayasamin", 2:"capilla-hall" },
+    "quito/5": { 1:"san-gabriel", 2:null },
+    "quito/8": { 1:"iqon" },
+    "quito/9": { 1:"teleferiqo", 3:"cruz-loma" },
+    "riosucio/5": { 1:"sebastian-square", 2:null },
+    "riosucio/6": { 2:"candelaria-square" },
+    "rosario/5": { 1:"rosario-aerial", 3:[1,"mangrove-roots"] },
+    "san-andres/4": { 3:"catalina-cannon" },
+    "santa-marta/3": { 2:"novios" },
+    "santa-marta/5": { 0:"santa-marta-bay", 1:"bastidas", 2:"camellon" },
+    "santa-marta/6": { 0:"minca-coffee", 2:"minca-river", 3:"minca-coffee" },
+    "tatacoa/4": { 2:"dry-cuzco", 3:"villavieja-sloth" },
+    "villa-de-leyva/6": { 2:"infiernito" },
+    "villa-de-leyva/7": { 1:"acuna-gallery", 2:"acuna-dinosaurs" },
+    "villa-de-leyva/8": { 2:"iguaque-forest" },
+    "zipaquira/5": { 2:"zipaquira-square" },
+    "zipaquira/6": { 2:"zipaquira-vault", 3:null },
+    "banos/0": { 2:"pailon" },
+    "banos/2": { 1:"banos-gallery", 3:"banos-patio" },
+    "banos/3": { 2:"swing" },
+    "barranquilla/6": { 1:"barrio-abajo", 2:"carnival-house", 3:"carnival-gallery" },
+    "cartagena/2": { 2:"clock", 3:null },
+    "cartagena/3": { 2:"inquisition", 3:null },
+    "cartagena/5": { 2:"zenu", 3:null },
+    "cartagena/9": { 2:"trinidad" },
+    "chimborazo/0": { 1:"chimborazo-road", 2:"carrel", 3:null },
+    "cuenca/0": { 1:"cathedral-1890", 2:null, 3:"domes-cuenca" },
+    "cuenca/5": { 1:"cathedral-1890", 2:"old-cathedral" },
+    "cuenca/8": { 2:"cuenca-market" },
+    "filandia/1": { 1:"cruz-sign", 2:null },
+    "filandia/6": { 1:"filandia-fields", 2:null },
+    "filandia/3": { 1:"filandia-fields", 2:null },
+    "leticia/6": { 1:"leticia-museum", 2:null },
+    "nuqui/0": { 2:"nuqui-shore" },
+    "nuqui/1": { 2:"nuqui-shore", 3:null },
+    "rosario/3": { 2:"bocachica" },
+    "rosario/4": { 2:"playa-blanca" },
+    "salento/0": { 2:"calle-real" },
+    "salento/1": { 1:"coffee-veranda", 2:"cherries", 3:"parchment" },
+    "salento/2": { 2:"carmen" },
+    "salento/4": { 2:"carmen" },
+    "san-agustin/0": { 2:"mesita-a" },
+    "san-agustin/1": { 2:"lavapatas" },
+    "san-agustin/2": { 2:"alto-idolos" },
+    "san-andres/1": { 2:"crab-cay" },
+    "san-andres/6": { 2:"baptist" },
+    "santa-marta/0": { 2:"aduana-balcony" },
+    "santa-marta/1": { 2:"quinta-altar" },
+    "santa-marta/2": { 2:"marta-cathedral" },
+    "santa-marta/4": { 2:"taganga" },
+    "tayrona/0": { 1:"tayrona-forest", 2:null },
+    "tayrona/1": { 2:"cabo" },
+    "tayrona/4": { 2:"tayrona-forest", 3:null },
+    "villa-de-leyva/2": { 1:"raquira-walls", 2:"raquira-crafts" },
+    "villa-de-leyva/5": { 2:"fossil" },
+    "coffee-farm": { 1:"coffee-veranda", 2:"cherries", 3:"coffee-shade", 4:"pulper", 5:"parchment" },
+    "taganga-walk": { 3:"taganga", 5:null },
+    "banos/1": { 0:"agoyan", 3:null },
+    "barichara/1": { 1:"barichara-eight", 2:"barichara-balcony", 3:"barichara-wall" },
+    "barichara/3": { 1:"binding", 2:"barichara-balcony", 3:null },
+    "bogota/6": { 2:"bolivar-plaza" },
+    "bogota/7": { 1:"monserrate-forest", 3:null },
+    "bogota/8": { 2:"botero-court" },
+    "bogota/9": { 2:"eje-ninth", 3:"eje-bridge" },
+    "cajas/0": { 2:"cajas-lake" },
+    "cajas/1": { 2:"polylepis" },
+    "cajas/3": { 1:"cajas-lake", 2:null },
+    "cajas/4": { 2:"cajas-entry", 3:null },
+    "cajas/6": { 2:"cajas-lake", 3:null },
+    "cartagena/0": { 2:"felipe-cannon", 3:null },
+    "cartagena/1": { 1:"bovedas-arches", 3:"bovedas-arcade" },
+    "cartagena/4": { 1:"claver-card", 3:null },
+    "chicamocha/0": { 1:"canyon-car", 2:"river-canyon", 3:null },
+    "chicamocha/4": { 2:"canyon-road", 3:null },
+    "chicamocha/6": { 1:"river-canyon", 2:null },
+    "chimborazo/2": { 2:"vicunas" },
+    "ciudad-perdida/0": { 1:"teyuna-air", 3:null },
+    "ciudad-perdida/1": { 2:"teyuna-steps" },
+    "ciudad-perdida/2": { 2:"trek-forest", 3:null },
+    "ciudad-perdida/5": { 1:"first-hill", 2:"trek-forest", 3:null },
+    "ciudad-perdida/6": { 1:"teyuna-air", 3:null },
+    "cocora/0": { 1:"cocora-fields", 2:"wax-ridge", 3:"wax-trunks" },
+    "cocora/4": { 2:"wax-trunks", 3:"cocora-fields" },
+    "cocora/6": { 1:"cocora-fields", 2:null },
+    "cocuy/3": { 1:"cocuy-plaza", 3:"cocuy-street" },
+    "cotopaxi/0": { 2:"limpio-plain", 3:null },
+    "cotopaxi/1": { 2:"ribas" },
+    "cotopaxi/3": { 1:"limpio-path", 2:"limpio-plain", 3:"limpio-path" },
+    "cotopaxi/4": { 0:"chuquiragua", 1:null },
+    "cuenca/2": { 1:"pumapungo-baths", 3:"pumapungo-canal" },
+    "galapagos/3": { 2:"el-chato" },
+    "guatape/0": { 2:"guatape-air", 3:null },
+    "guatape/4": { 1:"penol-replica", 2:null, 3:"guatape-water" },
+    "guatavita/2": { 0:"frailejon", 1:"chuza", 3:null },
+    "ingapirca/0": { 1:"ingapirca-overview", 2:"ingapirca-gate", 3:null },
+    "ingapirca/1": { 2:"ingapirca-south", 3:null },
+    "ingapirca/2": { 1:"ingapirca-houses", 2:"ingapirca-gate", 3:"ingapirca-stores" },
+    "ingapirca/4": { 2:"ingapirca-overview", 3:null },
+    "jardin/0": { 1:"jardin-night", 2:"jardin-niche", 3:null },
+    "jardin/4": { 0:"jerico-inside", 1:"jerico-square", 2:null },
+    "manizales/0": { 1:"ruiz-ash", 2:"ruiz-ice", 3:null },
+    "medellin/0": { 1:"santo-domingo", 2:null },
+    "medellin/1": { 1:"santo-domingo", 2:"library-cladding", 3:"library-damage" },
+    "medellin/6": { 2:"deseos", 3:null },
+    "medellin/9": { 1:"arvi", 2:"santo-domingo", 3:"line-l" },
+    "mindo/0": { 1:"mindo-valley", 2:"mindo-garden", 3:null },
+    "mindo/1": { 1:"mindo-garden", 2:null },
+    "mompox/4": { 1:"magdalena-bank", 3:null },
+    "otavalo/0": { 2:"cuicocha-islands", 3:null },
+    "otavalo/2": { 1:"cuicocha-islands", 3:null },
+    "otavalo/7": { 2:"animal-market" },
+    "quilotoa/0": { 2:"quilotoa-caldera" },
+    "quilotoa/1": { 2:"quilotoa-descent" },
+    "quilotoa/5": { 2:"shalala", 3:"quilotoa-caldera" },
+    "quito/0": { 1:"compania-nave", 2:"compania-altar", 3:null },
+    "quito/1": { 2:"francisco-interior", 3:null },
+    "quito/2": { 1:"voto-tower", 3:"voto-caiman" },
+    "riosucio/0": { 1:"carnival-1949", 2:null },
+    "riosucio/2": { 1:"carnival-1949", 2:"riosucio-masks", 3:null },
+    "san-andres/2": { 2:"mcbean", 3:null },
+    "tatacoa/0": { 2:"tatacoa-gullies" },
+    "tatacoa/1": { 2:"tatacoa-hoyos" },
+    "tatacoa/2": { 2:"tatacoa-stars" },
+    "villa-de-leyva/0": { 2:"villa-plaza" },
+    "villa-de-leyva/1": { 1:"terracota-room", 2:"terracota-roof", 3:"terracota-bath" },
+    "villa-de-leyva/3": { 1:"candelaria-altar", 2:"candelaria-patio", 3:"candelaria-altar" },
+    "villa-de-leyva/4": { 2:"ecce-cloister", 3:"ecce-floor" },
+    "zipaquira/0": { 2:"salt-altar", 3:null },
+    "zipaquira/1": { 0:"salt-entry", 1:null },
+    "zipaquira/2": { 2:"salt-dome", 3:null },
+    "amazon-night": { 0:"amazon-canopy", 2:"amazon-trail", 3:"amazon-frog", 4:"amazon-canopy", 7:"amazon-frog" },
+    "casa-terracota": { 2:"terracota-room", 3:"terracota-bath", 5:"terracota-roof" },
+    "casa-de-la-memoria": { 0:"memoria", 1:"bicentenario", 3:"memoria", 6:"bicentenario" },
+    "barranquilla/1": { 1:"parade", 2:"diablos", 3:null },
+    "barranquilla/2": { 2:"parade", 3:null },
+    "battle-of-flowers": { 2:"parade", 4:"carroza", 5:"diablos" },
+    "guatavita/1": { 2:"guatavita-plaza" },
+    "otavalo/1": { 1:"peguche-loom", 2:null },
+    "otavalo/3": { 1:"obraje", 2:"peguche-loom", 3:null },
+    "hat-workshop": { 1:"unfinished-hat", 2:"hat-weave", 4:"hat-press", 5:null },
+    "comuna-13": { 3:"medellin-slope", 5:null },
+    "fragmentos": { 0:"fragmentos-door", 2:"fragmentos-steel", 4:"fragmentos-court" },
+    "mambo": { 0:"mambo-exterior", 1:"mambo-brick", 3:"mambo-air" },
+    "mamm": { 0:"mamm", 2:"mamm-wall", 3:"mamm" },
+    "museo-nacional": { 0:"muna-entrance", 2:"muna", 3:"muna-vessel", 6:"muna-entrance" },
+    "bogota/1": { 1:"bogota-ramp", 3:"bogota-court" },
+    "bogota/2": { 2:"barco-brick", 3:"barco-pools" },
+    "bogota/3": { 1:"archive", 3:"archive-paving" },
+    "bogota/4": { 1:"unal-steps", 2:"unal-brick" },
+    "filandia/0": { 2:"filandia-corner" },
+    "santa-rosa/0": { 1:"san-vicente-river" },
+    "salento/3": { 2:"salento-steps", 3:"salento-street" },
+    "manizales/2": { 1:"herveo-station", 2:"herveo-joints" },
+    "medellin/2": { 1:"medellin-canopy", 2:"medellin-column" },
+    "medellin/3": { 2:"medellin-slope" },
+    "barranquilla/5": { 2:"cathedral-interior" },
+    "cuenca/1": { 2:"cuenca-vado" },
+    "quito/4": { 1:"ciespal-hall", 2:null },
+    "quito/6": { 1:"quito-campus", 2:null },
+    "guatape/6": { 1:"guatape-street", 2:null },
+    "chicamocha/2": { 2:"chicamocha-sculpture" },
+    "chimborazo/3": { 1:"humboldt", 2:null },
+    "quito/7": { 1:"alabado-patio", 3:"quito-door" },
+    "galapagos/2": { 2:"galapagos-george" },
+    palenque: { 2:"palenque-statue", 3:"palenque-dance" },
+    "gran-parada": { 5:"birds" }
+  };
+  // Keep the outlines of documents and individual objects visible in the player.
+  const fullFrame = new Set(["humboldt", "claver-card", "muna-vessel", "fossil",
+    "quindio-basket", "whymper", "guayasamin", "barbara-1845", "muisca-raft", "antioquia-gallery"]);
+  // These illustrate a subject mentioned at the stop. Reuse the credited
+  // photograph, without moving the listener to another guide's map point.
+  const relatedPhotos = {
+    "santa-rosa-park": ["santa-rosa", "Parque de las Araucarias, Santa Rosa de Cabal"],
+    "salento-ridge": ["salento/3", "Salento from above"],
+    "city-slopes": ["audio/manizales-panorama", "Manizales from Cerro Gualí"],
+    "painted-reliefs": ["guatape/6", "Painted reliefs in Guatapé"],
+    "barichara-lanes": ["barichara/1", "The streets of Barichara"],
+    "jordan-trail": ["chicamocha/4", "The trail between Los Santos and Jordán"],
+    "forest-near-leticia": ["leticia/2", "Forest near Leticia"],
+    "cotacachi-reserve": ["otavalo/2", "Across the valley · Cotacachi Cayapas Reserve"],
+    "marine-iguana": ["galapagos", "Galápagos marine iguana"],
+    "rock-bird": ["jardin/1", "Andean cock-of-the-rock"],
+    "river-dolphin": ["leticia/1", "Amazon river dolphin"],
+    "sebastian-square": ["riosucio/1", "San Sebastián square, Riosucio"],
+    "candelaria-square": ["riosucio/3", "La Candelaria facing the lower square"],
+    "mangrove-roots": ["rosario/1", "Mangrove roots near Cartagena"]
+  };
+  for (const [id, views] of Object.entries(viewpoints)) {
+    const item = AUDIO.sights[id] || AUDIO.visits[id];
+    const opening = item.chapters[0].scenes[0].key;
+    const base = AUDIO.scenes[opening];
+    for (const [ch, view] of Object.entries(views)) {
+      const [index, slug] = Array.isArray(view) ? view : [0, view];
+      // The same photo can illustrate more than one guide. Give each
+      // occurrence its own location, including the visit's own SPOT.
+      const key = slug ? id + ":" + slug : opening;
+      if (slug) {
+        const [photo, caption] = relatedPhotos[slug] || ["audio/" + slug];
+        AUDIO.scenes[key] = {
+          ...base, photo, index:0, subject:base.subject || base.photo,
+          visit:item.city ? id : undefined, name:caption || GUIDE_PHOTOS[photo][0][4],
+          contain:fullFrame.has(slug)
+        };
+      }
+      item.chapters[ch].scenes = [{ index, key }];
+    }
   }
 }
 
@@ -2270,7 +2912,7 @@ const AUDIO_COMPARISONS = {
   "filandia/0": ["A coffee town’s front room", "filandia/1", "The corner shop’s second address",
     "On Calle del Tiempo Detenido, most shops have a single stream of passersby. A corner shop on the square can open a second door to the side street. Two doors turn one small room into a shortcut between two parts of town."],
   "filandia/1": ["The rhythm of timber balconies", "filandia/3", "Where the street becomes a balcony",
-    "At the western end of Calle Seven, the lookout puts the whole town in the position of a householder on a balcony. The street still has a floor and a rail. The opposite wall has dropped away to reveal the folds of the coffee country."],
+    "At the far end of Calle Seven, the lookout puts the whole town in the position of a householder on a balcony. The street still has a floor and a rail. The opposite wall has dropped away to reveal the folds of the coffee country."],
   "filandia/2": ["From forest fibre to a working basket", "filandia/5", "Where a basket begins to turn",
     "At the weaving centre, a finished basket hides one of the hardest decisions in the workshop. Turning the ribs upwards too soon makes a narrow base. Leave them flat for another round and the same length of vine will make a shallower vessel."],
   "filandia/3": ["The ridge seen from above", "filandia/0", "A ridge measured in blocks",
@@ -2641,7 +3283,7 @@ const AUDIO_COMPARISONS = {
   "quito/5": ["A sanctuary in reinforced concrete", "quito/4", "Barragán and the line of support",
     "At CIESPAL, Barragán and Wappenstein concentrated the support in a central core. At La Dolorosa the folded perimeter dominates the room. One design draws weight inwards. The other gives the congregation a clear space in the middle."],
   "quito/6": ["A theatre on campus", "quito/5", "Before the great folds of the seventies",
-    "The theatre was finished in 1965. A year later came the competition for La Dolorosa. Both commissions posed a problem that encouraged experimentation in concrete. How could a large audience share one unobstructed view while the roof spanned the entire gathering?"],
+    "The theatre was designed in 1965. A year later came the competition for La Dolorosa. Both commissions posed a problem that encouraged experimentation in concrete. How could a large audience share one unobstructed view while the roof spanned the entire gathering?"],
   "quito/7": ["An old house for ancient objects", "quito/1", "A private collection near a public square",
     "A short distance from San Francisco, the house turns its attention inwards. The street gives little indication of the sequence of courts and galleries behind the door. That delay makes a small object in a quiet room feel like a discovery."],
   "quito/8": ["A vertical garden by the park", "quito/4", "The economics of a projecting floor",
@@ -2850,7 +3492,7 @@ const AUDIO_COMPARISONS = {
   "basilica-towers": [{ 2: "Nave", 5: "Spire" }, "quito/8", "Two prices for a view",
     "On a residential tower beside La Carolina, the height of a balcony can enter the asking price of a flat. At the basilica, a climb through the structure turns a citywide landmark into a temporary public lookout. The same horizon belongs to very different economies."],
   "brutalist-quito": [{ 2: "CIESPAL", 3: "Theatre" }, "quito/6", "A chronology in three sections",
-    "Begin with the sloping auditorium of the Teatro Politécnico, completed in 1965. Add the folded enclosure of La Dolorosa and the projecting offices at CIESPAL. Three small drawings in section would tell a richer history of concrete in Quito than a page of photographs of its texture."],
+    "Begin with the sloping auditorium of the Teatro Politécnico, designed in 1965. Add the folded enclosure of La Dolorosa and the projecting offices at CIESPAL. Three small drawings in section would tell a richer history of concrete in Quito than a page of photographs of its texture."],
   "teleferiqo": [{ 3: "Viewpoint", 4: "Páramo" }, "quito/4", "A tower seen from the cable",
     "CIESPAL seems to balance a block of offices on a single stem. A cable pylon also gathers forces from far beyond the width of its base. In both structures the small patch of ground occupied by the support disguises the reach of the engineering above it."],
   "otavalo-market": [{ 1: "Livestock", 3: "Textiles" }, "otavalo/3", "A conversation to take to Peguche",

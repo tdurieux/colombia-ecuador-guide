@@ -1,0 +1,17 @@
+<!-- Eje Ambiental water channel in the pixel coordinates of bogota-9-hd.jpg.
+     Leave gaps behind the brick tower and the buildings below it.
+     Photo by Darina (presumed), CC BY-SA 3.0. See photos/catalog.js. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1280" viewBox="0 0 960 1280">
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#f8d990" stop-opacity="0"/>
+      <stop offset=".18" stop-color="#f8d990"/>
+      <stop offset=".8" stop-color="#f8d990"/>
+      <stop offset="1" stop-color="#f8d990" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M383 539 C354 560 314 595 315 631 C316 673 372 716 432 751
+           M565 800 C598 808 640 819 681 844 S746 879 750 921
+           C755 969 765 1040 780 1094"
+        fill="none" stroke="url(#gold)" stroke-width="5" stroke-linecap="round"/>
+</svg>

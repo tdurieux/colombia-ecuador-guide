@@ -229,7 +229,7 @@ const PLACES = [
  {at:"10:00",min:180,k:"tour",t:"Visit Finca La Victoria with transport arranged both ways. Ask to see the mill and drying process.",q:"Finca La Victoria, Minca, Colombia"},
  {at:"13:30",min:90,k:"eat",t:"Have lunch in town, then return to the lodge with daylight to spare."}],
  src:[["Santa Marta Travel · Minca and Marinka","https://santamarta.travel/en/guia/minca-que-hacer-como-llegar-y-cascadas-cerca-de-santa-marta"],["Baquianos · La Victoria and the waterfalls","https://baquianos.com/es/tour/experiencia-en-minca-finca-la-victoria-y-cascadas-de-marinka"]]}},
-{id:"rincon-del-mar",n:"Rincón del Mar",c:"Colombia",lat:9.769,lon:-75.633,k:["sea","nature","food"],trip:"later",when:"Alternative to Isla Grande · 2 nights",
+{id:"rincon-del-mar",n:"Rincón del Mar",c:"Colombia",lat:9.7668,lon:-75.6411,k:["sea","nature","food"],trip:"later",when:"Alternative to Isla Grande · 2 nights",
  one:"A fishing village with mangrove channels behind the beach, accessible by road from Cartagena.",
  guide:["On one side of the village, wooden canoes slip into the shade under the mangroves. On the other, fishing boats sit just above the waterline. A full day here leaves time for both shores and a long lunch.","Stay in the village for a beach break without an open-sea crossing. An island excursion is a separate choice and brings the boat ride back into the plan."],
  todo:["Paddle the mangroves with a community guide","Ask what came in with the morning catch before ordering lunch","Leave the afternoon free for the village beach"],

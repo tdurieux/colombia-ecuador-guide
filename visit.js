@@ -45,7 +45,7 @@ const Shots = (() => {
         d.classList.add("wait");
         caption.innerHTML = p[2] ? `<a href="${esc(p[2])}" target="_blank" rel="noopener">Photo: ${esc(p[1].replace(/^Photo: /, ""))}</a>` : esc(p[1]);
         img.onload = () => { if (frame.isConnected) d.classList.remove("wait"); };
-        const preview = !s.box.matches(".cph") || p === Photos.list(s.box.dataset.ph)[0] ? s.box.querySelector("img:not(.ar)")?.currentSrc : "";
+        const preview = !s.box.matches(".cph") || p === Photos.list(s.box.dataset.ph)[0] ? s.box.querySelector(":scope > img:not(.ar)")?.currentSrc : "";
         Photos.loadImage(img, p, innerWidth * (devicePixelRatio || 1), drawing, preview);
       } else drawing();
       [1, -1].forEach(k => { const n = L[(i + k + L.length) % L.length]; if (n.p) new Image().src = Photos.size(n.p, Math.min(1920, innerWidth * (devicePixelRatio || 1))); }); };

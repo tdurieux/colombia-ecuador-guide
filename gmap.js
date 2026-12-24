@@ -234,7 +234,23 @@ const GMap = (() => {
   const path = (L, shut) => { const p = new Path2D; L.forEach(a => { run(a).forEach(([x, y], i) => i ? p.lineTo(x, y) : p.moveTo(x, y)); if (shut) p.closePath(); }); return p; };
   let shapes; const geo = () => { if (shapes) return shapes; const land = path(BASE.land, 1), focus = path(BASE.focus, 1), rest = new Path2D(land); rest.addPath(focus);
     return shapes = { land, focus, rest, lake: path(BASE.lake, 1), urban: path(BASE.urban, 1), border: path(BASE.border), adm: path(BASE.adm), river: BASE.river.map(r => path(r[1])), road: BASE.road.map(r => path(r[1])) }; };
-  const pics = {}, waiting = new Set, img = n => { if (!pics[n]) { const i = pics[n] = new Image; i.onload = () => { i.ok = 1; clearTimeout(img.t); img.t = setTimeout(() => waiting.forEach(f => f()), Object.values(pics).every(p => p.ok) ? 0 : 400); }; i.src = `map/${n}.webp`; } return pics[n]; };
+  const pics = {}, waiting = new Set();
+  function img(name) {
+    if (pics[name]) return pics[name];
+    const entry = pics[name] = {};
+    const image = new Image();
+    image.onload = async () => {
+      // Decode the relief once at native size. Otherwise the first city zoom
+      // can synchronously decode the whole atlas at a higher resolution.
+      try { entry.source = await createImageBitmap(image); }
+      catch { entry.source = image; }
+      clearTimeout(img.t);
+      const ready = Object.values(pics).every(p => p.source);
+      img.t = setTimeout(() => waiting.forEach(f => f()), ready ? 0 : 400);
+    };
+    image.src = `map/${name}.webp`;
+    return entry;
+  }
   // Plan the line from that day's stops, including the return to the hotel.
   // Reuse traced roads where available. New links are schematic, not directions.
   const legs = {}, journeys = {};
@@ -407,12 +423,12 @@ const GMap = (() => {
   function paint(c, W, H, s, tx, ty, o = {}) {
     const G = geo(), px = 1 / s, land = img("land"), sea = img("sea"), outer = img("wide"), at = (x, y) => [x * s + tx, y * s + ty], z = Math.log2(s);
     c.save(); c.fillStyle = "#a8ccca"; c.fillRect(0, 0, W, H); c.imageSmoothingQuality = "high"; c.translate(tx, ty); c.scale(s, s); c.lineJoin = c.lineCap = "round";
-    if (sea.ok) c.drawImage(sea, O.x0, O.y0, O.x1 - O.x0, O.y1 - O.y0);
+    if (sea.source) c.drawImage(sea.source, O.x0, O.y0, O.x1 - O.x0, O.y1 - O.y0);
     // A restrained sea wash retains the underlying bathymetry.
     c.fillStyle = "rgba(120,187,172,.39)";
     c.fillRect(-tx / s, -ty / s, W / s, H / s);
     c.strokeStyle = "rgba(255,249,230,.75)"; c.lineWidth = 7 * px; c.stroke(G.land);
-    c.save(); c.clip(G.land, "evenodd"); c.fillStyle = "#c6d4c4"; c.fillRect(O.x0, O.y0, O.x1 - O.x0, O.y1 - O.y0); if (outer.ok) c.drawImage(outer, O.x0, O.y0, O.x1 - O.x0, O.y1 - O.y0); if (land.ok) c.drawImage(land, U.x0, U.y0, U.x1 - U.x0, U.y1 - U.y0); c.restore();
+    c.save(); c.clip(G.land, "evenodd"); c.fillStyle = "#c6d4c4"; c.fillRect(O.x0, O.y0, O.x1 - O.x0, O.y1 - O.y0); if (outer.source) c.drawImage(outer.source, O.x0, O.y0, O.x1 - O.x0, O.y1 - O.y0); if (land.source) c.drawImage(land.source, U.x0, U.y0, U.x1 - U.x0, U.y1 - U.y0); c.restore();
     if (z > 2.2) { c.fillStyle = `rgba(243,243,235,${Math.min(.5, (z - 2.2) * .3)})`; c.fill(G.land, "evenodd"); }
     c.fillStyle = "rgba(255,248,221,.23)"; c.fill(G.land, "evenodd");
     c.fillStyle = "rgba(252,249,235,.69)"; c.fill(G.rest, "evenodd");
@@ -556,9 +572,9 @@ const GMap = (() => {
     let s = 1, tx = 0, ty = 0, r = null, boxes = [], late, raf = 0; const D = m.opt.dpr || Math.min(2, window.devicePixelRatio || 1);
     const size = () => [el.clientWidth || 1, el.clientHeight || 1], low = () => !m.opt.page && !split.matches, slack = () => low() ? 150 : 0, side = () => low() ? Math.max(0, el.clientWidth - 420) * .7 : !m.opt.page && m.sel && el.clientWidth >= 440 && m.pad.right > 300 ? m.pad.right - 60 : 0, least = () => { const [W, H] = size(); return Math.max((W - side()) / (B.x1 - B.x0), (H - slack()) / (B.y1 - B.y0)) * 1.002; };
     const hold = v => { const [W, H] = size(); v.s = Math.min(MAX, Math.max(least(), v.s)); v.tx = Math.min(-B.x0 * v.s, Math.max(W - side() - B.x1 * v.s, v.tx)); v.ty = Math.min(-B.y0 * v.s + slack(), Math.max(H - B.y1 * v.s, v.ty)); return v; };
-    const place = () => { if (r) { const k = s / r.s; cv.style.transform = `translate(${tx - (r.m + r.tx) * k}px,${ty - (r.m + r.ty) * k}px) scale(${k})`; } P.box.style.transform = `translate(${tx}px,${ty}px)`; layer.setAttribute("transform", `translate(${tx} ${ty}) scale(${s})`); };
+    const place = () => { if (r) { const k = s / r.s; cv.style.transform = `translate(${tx - (r.m + r.tx) * k}px,${ty - (r.m + r.ty) * k}px) scale(${k})`; } P.box.style.transform = `translate(${tx}px,${ty}px)`; layer.setAttribute("transform", `translate(${tx} ${ty}) scale(${s})`); m.opt.onTransform?.(); };
     const pinsAt = () => { boxes = P.layout((lat, lon) => [X(lon) * s, Y(lat) * s], tx, tileZoom(s), ty); };
-    let up1 = false; const first = () => { up1 = true; Object.keys(wide).forEach(k => delete wide[k]); if (m.eng) { pinsAt(); draw(); } }; ["land", "sea", "wide"].forEach(img); const loaded = () => ["land", "sea", "wide"].every(n => pics[n].ok); up1 = loaded(); setTimeout(() => up1 || first(), 1200);
+    let up1 = false; const first = () => { up1 = true; Object.keys(wide).forEach(k => delete wide[k]); if (m.eng) { pinsAt(); draw(); } }; ["land", "sea", "wide"].forEach(img); const loaded = () => ["land", "sea", "wide"].every(n => pics[n].source); up1 = loaded(); setTimeout(() => up1 || first(), 1200);
     const draw = () => { clearTimeout(late); if (!up1) { r = { s, tx, ty, m: 0 }; place(); return; } const [W, H] = size(), tiles = source(), M = Math.round(Math.min(W, H) * (tiles ? .16 : .3)), w = W + 2 * M, h = H + 2 * M; if (cv.width != Math.round(w * D) || cv.height != Math.round(h * D)) { cv.width = Math.round(w * D); cv.height = Math.round(h * D); cv.style.width = w + "px"; cv.style.height = h + "px"; }
       r = { s, tx, ty, m: M }; c.setTransform(D, 0, 0, D, 0, 0); paint(c, w, h, s, tx + M, ty + M, { streets: tiles, ask: !flying, D, boxes: boxes.map(b => [b[0] + tx + M, b[1] + ty + M, b[2] + tx + M, b[3] + ty + M]), skip: m.rows.map(q => q.t) }); place();
       const km = 111.3 / MAP.k / s, step = [.02, .05, .1, .2, .5, 1, 2, 5, 10, 20, 50, 100, 200, 500].filter(v => v / km < 110).at(-1) || 1; bar.firstChild.style.width = step / km + "px"; bar.lastChild.textContent = step < 1 ? step * 1000 + " m" : step + " km"; const no = m.el.querySelector(".nost"); osm.hidden = !tiles; if (no) no.hidden = !!tiles; bar.classList.toggle("up", !!tiles || !!no); if (!flying) m.opt.onMove?.(); };
@@ -599,7 +615,6 @@ const GMap = (() => {
     const down = e => { if (e.target.closest("button")) return; flying = false; cancelAnimationFrame(raf); on.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; el.setPointerCapture(e.pointerId); };
     const move = e => { const o = on.get(e.pointerId); if (!o) return; const n = [e.clientX, e.clientY];
       if (on.size == 2) { const q = [...on].find(([i]) => i != e.pointerId)[1], b = el.getBoundingClientRect(), d = Math.hypot(o[0] - q[0], o[1] - q[1]); if (d > 5) zoom(Math.hypot(n[0] - q[0], n[1] - q[1]) / d, (n[0] + q[0]) / 2 - b.left, (n[1] + q[1]) / 2 - b.top); moved = 99; }
-      else if (e.pointerType === "touch" && !m.full && m.opt.swipePanels?.()) moved = 99;
       else { moved += Math.abs(n[0] - o[0]) + Math.abs(n[1] - o[1]); shift(n[0] - o[0], n[1] - o[1]); } on.set(e.pointerId, n); };
     const up = e => { if (!on.delete(e.pointerId)) return; if (moved > 6 || e.type != "pointerup") return soonDraw(60); const b = el.getBoundingClientRect(); m.opt.onClick?.(MAP.latT - (e.clientY - b.top - ty) / s / MAP.k, MAP.lon0 + (e.clientX - b.left - tx) / s / MAP.k); };
     el.addEventListener("pointerdown", down); el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
@@ -645,7 +660,20 @@ const GMap = (() => {
         d.onclose = () => { if (m.dlg != d) return; m.dlg = null; m.full = 0; hold.isConnected ? hold.replaceWith(el) : el.remove(); m.eng?.touch?.("pan-y"); d.remove(); }; },
       tellOf(r) { m.select(r.k); const b = m.dlg.querySelector(".fmi"); b.hidden = false; b.innerHTML = `<b>${esc(r.t)}</b>${r.sub ? `<p>${esc(r.sub)}</p>` : ""}<div class="row">${opt.onPick ? `<button type="button" class="btn" data-read="${esc(r.k)}">Read more</button>` : ""}${r.q ? `<a class="btn b" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=${enc(r.q)}">Directions</a>` : ""}</div>`; },
       box: () => m.eng?.box?.(),
-      set(rows, o = {}) { m.rows = rows; m.details = o.details || []; m.sel = o.sel || ""; m.route = o.line || []; m.pad = o.pad || m.pad; m.core = o.core; if (!m.eng) return; m.eng.line(m.lines()); m.eng.layout(); if (o.fit !== false) m.fit(o.instant); },
+      set(rows, o = {}) { m.at = null; m.rows = rows; m.details = o.details || []; m.sel = o.sel || ""; m.route = o.line || []; m.pad = o.pad || m.pad; m.core = o.core;
+        if ("here" in o) m.here = o.here;
+        if (!m.eng) return;
+        m.eng.line(m.lines());
+        // A synchronous canvas fit already projects all pins at the final scale.
+        if (o.instant && o.fit !== false && !m.eng.google && (m.core || rows).some(r => r.lat != null)) {
+          width = el.clientWidth;
+          height = el.clientHeight;
+          m.fit(true);
+        } else {
+          m.eng.layout();
+          if (o.fit !== false) m.fit(o.instant);
+        }
+      },
       highlight(k) { if (!m.audio) m.eng?.highlight(k); },
       lookup(k) { return m.rows.find(r => r.k === k) || m.details.find(r => r.k === k); },
       select(k) { m.sel = k; if (m.audio) return; const r = m.lookup(k); if (!m.eng) return; m.eng.layout(); if (r && r.lat != null) m.eng.pan(r.lat, r.lon); },
@@ -664,8 +692,9 @@ const GMap = (() => {
         const points = m.audio?.rows.map(r => [r.lat, r.lon]);
         if (points?.length > 1) m.eng?.fit(points, m.pad, false, false, true);
       },
-      fit(now) { const p = (m.core || m.rows).filter(r => r.lat != null).map(r => [r.lat, r.lon]); if (p.length && m.eng && el.clientWidth) m.eng.fit(p, m.pad, now); },
-      focus(pts) { if (m.eng) { m.eng.layout(); m.eng.fit(pts, m.pad, false, 1); } },
+      // A resize or a late start keeps the stops in focus, not the whole route.
+      fit(now) { if (m.at && m.eng && el.clientWidth) return m.eng.fit(m.at, m.pad, now, 1); const p = (m.core || m.rows).filter(r => r.lat != null).map(r => [r.lat, r.lon]); if (p.length && m.eng && el.clientWidth) m.eng.fit(p, m.pad, now); },
+      focus(pts) { m.at = pts; if (m.eng) { m.eng.layout(); m.eng.fit(pts, m.pad, false, 1); } },
       me(p, go) { m.here = p; if (!m.eng) return; m.eng.layout(); if (go) m.eng.fit([p], m.pad); },
       start(e) { m.eng = e; e.line(m.lines()); m.fit(1); opt.onEngine?.(!!e.google); },
       draw() { if (m.eng && !m.eng.google) return; m.eng?.stop(); el.replaceChildren(); m.start(Drawn(m)); },

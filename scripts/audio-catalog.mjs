@@ -7,8 +7,7 @@ const files = ["data", "trips", "photos/catalog", "guides", "visits", "sights", 
 const source = files.map(file => readFileSync(new URL("../" + file + ".js", import.meta.url), "utf8")).join("\n");
 export const { audio, guide, places, museums, activities } = runInNewContext(source + `
   completeAudioGuides();
-  // Only the long guides have narrated chapters.
-  ({ audio: AUDIO, guide: GUIDE, places: PLACES.filter(p => GUIDE[p.id]), museums: MUSEUMS, activities: DO })
+  ({ audio: AUDIO, guide: GUIDE, places: PLACES, museums: MUSEUMS, activities: DO })
 `);
 
 // Project onto spoken fields only. Changing a visual cue or citation should
@@ -21,7 +20,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   }
   for (const { id, n } of places) {
     add("places/" + id, n, audio.places[id]);
-    guide[id].sights.forEach((s, i) => add("sights/" + id + "/" + i, s.n, audio.sights[id + "/" + i]));
+    guide[id]?.sights.forEach((s, i) => add("sights/" + id + "/" + i, s.n, audio.sights[id + "/" + i]));
   }
   for (const [id, item] of Object.entries(audio.visits)) add("visits/" + id, item.title, item);
   console.log(JSON.stringify(all));

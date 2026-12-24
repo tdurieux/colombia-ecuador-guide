@@ -337,17 +337,64 @@ ${t?.near && T.here ? `<div class="row ps">${["restaurants", "supermarket", "pha
 
   // open the map with one place chosen
   const show = id => { cat = ""; if (stops("all").some(r => r.k == id)) { st.trip = "all"; st.q = ""; sel = id; } else st.q = by[id].n; location.hash = "home"; };
-  const view = (rows, body = "") => {
-    guideRows = rows;
-    cards = !!body;
-    return `<div class="ex"><div id="exlist">${cards ? `<div class="guide-results">${body}</div>` : ""}</div><div class="exmap" id="exmap"></div><div id="exprof"></div><div id="excard" hidden aria-live="polite"></div></div>`;
-  };
-  // Move one live map between the results and the article. Its tile cache,
-  // position control and satellite/street preference survive navigation.
+  // The host and map canvas stay connected when opening a guide or
+  // changing filters. Only the content around them belongs to the page.
+  const shell = document.createElement("div");
+  const host = document.createElement("div");
+  shell.append(host);
+  // Keep just the last unexpanded place index, including its loaded photos.
+  // Compare rendered markup so filters, new guide data and edits invalidate it.
+  let index;
+  function results(page) {
+    if (page.cacheIndex && page.body === index?.html) {
+      const list = index.list;
+      list.querySelector(".preview")?.classList.remove("preview");
+      list.querySelectorAll("[data-s]").forEach(b => b.setAttribute("aria-pressed", saved.has(b.dataset.s)));
+      list.querySelectorAll(".listen").forEach(b => delete b.dataset.action);
+      return list;
+    }
+    const list = document.createElement("div");
+    list.id = "exlist";
+    if (page.body) list.innerHTML = `<div class="guide-results">${page.body}</div>`;
+    if (page.cacheIndex) index = { html: page.body, list };
+    return list;
+  }
+  function clearContent() {
+    for (const child of [...shell.children]) if (child !== host) child.remove();
+  }
+  function render(page, reading) {
+    if (shell.parentNode !== main) main.replaceChildren(shell);
+    else while (shell.previousSibling) shell.previousSibling.remove();
+    clearContent();
+    shell.className = reading ? "reading-shell" : "ex";
+    host.id = reading ? "reading-map" : "exmap";
+    host.className = reading ? "" : "exmap";
+    host.setAttribute("role", "region");
+    host.setAttribute("aria-label", "Guide map");
+    if (reading) {
+      const article = document.createElement("div");
+      article.className = "reading-body";
+      article.innerHTML = page;
+      shell.append(article);
+    } else {
+      guideRows = page.rows;
+      cards = !!page.body;
+      if (page.head) shell.insertAdjacentHTML("beforebegin", page.head);
+      host.before(results(page));
+      host.insertAdjacentHTML("afterend", '<div id="exprof"></div><div id="excard" hidden aria-live="polite"></div>');
+    }
+  }
   function mount() {
     const reading = $("reading-map");
     const at = reading || $("exmap");
-    if (!at) { prof?.stop(); prof = null; profileLayout.disconnect(); return; }
+    if (!at) {
+      // Release article DOM when leaving the map for a different section.
+      clearContent();
+      prof?.stop();
+      prof = null;
+      profileLayout.disconnect();
+      return;
+    }
     scrubbing = false;
     profileLayout.disconnect();
     if (!reading) {
@@ -389,7 +436,8 @@ ${t?.near && T.here ? `<div class="row ps">${["restaurants", "supermarket", "pha
         },
         onClick: (lat, lon) => !$("reading-map") && adding && name(+lat.toFixed(5), +lon.toFixed(5))
       });
-    } else at.append(box);
+    }
+    if (!box.isConnected && !map.full) at.append(box);
     map.opt.page = map.opt.street = !!reading;
     map.opt.compactLabels = !!reading || !!guideRows;
     if (reading) {
@@ -397,7 +445,7 @@ ${t?.near && T.here ? `<div class="row ps">${["restaurants", "supermarket", "pha
       map.cat = "";
       map.numbered = false;
       map.eng?.touch?.("pan-y");
-      map.me(T.here);
+      map.here = T.here;
       return map;
     }
     map.eng?.touch?.(guideRows && !wide() ? "pan-y" : "none");
@@ -418,8 +466,7 @@ ${t?.near && T.here ? `<div class="row ps">${["restaurants", "supermarket", "pha
     } else $("exlist").innerHTML = list();
     showCard();
     strip();
-    map.me(T.here);
-    map.set(guideRows, { details: localPins(guideRows), sel, line: route(), pad: pad() });
+    map.set(guideRows, { here: T.here, instant: true, details: localPins(guideRows), sel, line: route(), pad: pad() });
     return map;
   }
   function name(lat, lon) { const d = document.createElement("dialog"); d.className = "nm"; d.innerHTML = `<form method="dialog"><label for="pinname">Name this pin</label><input id="pinname" required maxlength="60" autocomplete="off"><div class="row"><button class="btn" value="ok">Add pin</button><button class="btn b" value="" formnovalidate>Cancel</button></div></form>`;
@@ -457,11 +504,7 @@ ${t?.near && T.here ? `<div class="row ps">${["restaurants", "supermarket", "pha
       preview(enter ? target.dataset.stop || res.rows[target.dataset.pin ?? target.dataset.r]?.k : "");
     } else {
       const { i: day, stop: key } = target.dataset;
-      const side = P2.find(p => p.kind === "side");
-      const stop = day == null ? side?.stops.find(s => s.id === key)
-        : side?.stops.findLast(s => s.i === +day && s.id === dayPlace(+day));
-      tm?.highlight(enter ? stop?.id : "");
-      side?.preview(enter ? stop?.k : null);
+      tm?.highlight(enter ? day == null ? key : dayPlace(+day) : "");
     }
   };
   for (const event of ["pointerover", "pointerout", "focusin", "focusout"]) main.addEventListener(event, track);
@@ -491,9 +534,9 @@ ${t?.near && T.here ? `<div class="row ps">${["restaurants", "supermarket", "pha
   main.addEventListener("change", e => { const f = e.target.dataset.f; if (f) { F[f] = e.target.value; if (f == "w" && F.t != "all" && !res.all.some(pass)) F.t = "all"; refilter(); return; } if (e.target.id == "which") { st.trip = e.target.value; store.set("trip2", st.trip); ask(); $("which")?.focus(); } });
 
   /* a trip page: the map and the profile follow the day you are reading */
-  let tm, seen, dayPlace, P2 = [];
+  let tm, seen, dayPlace, tripChapter = () => {}, P2 = [];
   const tripMap = r => {
-    tm?.stop(); seen?.disconnect(); tm = null;
+    tm?.stop(); seen?.disconnect(); tm = null; tripChapter = () => {};
     const el = document.querySelector("[data-tmap]");
     if (!el) return;
     const rows = stops(r);
@@ -523,10 +566,30 @@ ${t?.near && T.here ? `<div class="row ps">${["restaurants", "supermarket", "pha
       tm.sel = k;
       tm.line(line);
       tm.focus(stops.map(id => [by[id].lat, by[id].lon]));
-      P2.forEach(p => p.kind === "side" && p.set(p.stops.findLastIndex(s => s.i === i && s.id === k)));
+    };
+    // A chapter opens with all its stops in view. Reading on moves the map to each day.
+    tripChapter = (from, to) => {
+      const legs = [], ids = new Set;
+      for (let i = from; i <= to; i++) {
+        const { stops, line } = GMap.dayRoute(r, i);
+        legs.push(...line);
+        (i === from ? [dayPlace(i)] : stops).forEach(id => ids.add(id));
+      }
+      now = -1;
+      days.forEach(d => d.classList.remove("on"));
+      tm.sel = "";
+      tm.line(legs);
+      tm.focus([...ids].map(id => [by[id].lat, by[id].lon]));
+      P2.forEach(p => p.kind === "hero" && p.set(-1));
     };
     seen = new IntersectionObserver(l => { const e = l.filter(e => e.isIntersecting).at(-1); if (e) show(+e.target.dataset.i); }, { rootMargin: wide() ? "-30% 0px -65% 0px" : "-44% 0px -50% 0px" }); days.forEach(d => seen.observe(d)); };
-  const profiles = r => { P2.forEach(p => p.stop()); P2 = [...document.querySelectorAll("[data-prof]")].map(el => { const k = el.dataset.prof, t = el.dataset.r || r, S = Profile.stops(t), jump = s => { const d = document.getElementById("d-" + s.i); d?.scrollIntoView({ block: "start" }); };
-    const o = { hero: { names: true, pick: jump }, side: { pick: jump, hover: s => tm?.highlight(s?.id) }, place: { at: S.findIndex(s => s.id == el.dataset.id), pick: s => location.hash = s.id }, today: { at: S.findIndex(s => iso(s.date) == el.dataset.day), pick: s => T.showDay(iso(s.date)) } }[k]; return Object.assign(Profile.mount(el, t, o), { kind: k }); }); };
-  return { view, mount, localPins, ask, show, guidesReady, tripMap, profiles, rowOf: row, TOPICS };
+  const profiles = r => { P2.forEach(p => p.stop()); P2 = [...document.querySelectorAll("[data-prof]")].map(el => { const k = el.dataset.prof, t = el.dataset.r || r, S = Profile.stops(t); let picked;
+    const o = { hero: { names: true, pick: s => { picked = s; } }, place: { at: S.findIndex(s => s.id == el.dataset.id), pick: s => location.hash = s.id }, today: { at: S.findIndex(s => iso(s.date) == el.dataset.day), pick: s => T.showDay(iso(s.date)) } }[k];
+    // Drag along the trip, then let go to open that day. A click never follows a scroll that began on the chart.
+    if (k === "hero") {
+      el.onclick = () => picked && x.toDay(picked.i);
+      el.onkeydown = e => { if (e.key === "Enter" && picked) x.toDay(picked.i); };
+    }
+    return Object.assign(Profile.mount(el, t, o), { kind: k }); }); };
+  return { render, mount, localPins, ask, show, guidesReady, tripMap, tripChapter: (...d) => tripChapter(...d), profiles, rowOf: row, TOPICS };
 };

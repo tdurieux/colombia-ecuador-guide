@@ -238,10 +238,18 @@ const Photos = (() => {
     img.src = urls.shift();
   }
   function fill(root = document) {
-    root.querySelectorAll("[data-ph]:not([data-done])").forEach(box => {
+    // Measure the slots together. Appending each image before measuring the
+    // next one forces a layout pass for every card on the page.
+    const boxes = root.querySelectorAll("[data-ph]:not([data-done])");
+    const slots = Array.from(boxes, box => {
       const photos = choices(box);
-      if (!photos.length) return;
-      const p = photos[(+box.dataset.i || 0) % photos.length];
+      const p = photos.length ? photos[(+box.dataset.i || 0) % photos.length] : null;
+      // Only remote Wikimedia thumbnails have selectable sizes.
+      const width = p && p[0].includes("/thumb/") ? box.clientWidth || 480 : 480;
+      return { box, p, width };
+    });
+    slots.forEach(({ box, p, width }) => {
+      if (!p) return;
       box.dataset.done = 1;
       const img = new Image;
       img.alt = box.dataset.alt || "";
@@ -257,7 +265,7 @@ const Photos = (() => {
         if (p[2]) credit.href = p[2];
         box.append(credit);
       };
-      loadImage(img, p, (box.clientWidth || 480) * Math.min(2, window.devicePixelRatio || 1) * .9, () => {
+      loadImage(img, p, width * Math.min(2, window.devicePixelRatio || 1) * .9, () => {
         img.remove();
         // Cards keep their local artwork. Extra gallery tiles have no drawing.
         const gallery = box.closest(".mos,.vgal");

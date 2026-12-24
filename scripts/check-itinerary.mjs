@@ -11,8 +11,8 @@ for (const name of ["data", "trips", "food", "days", "alt", "map", "basemap", "p
   const script = readFileSync(new URL("../" + name + ".js", import.meta.url), "utf8");
   runInContext(script, context, { filename: name + ".js" });
 }
-const { DAY, ROUTES, Plan, GMap, GUIDE, PLACES, ALT, DO, EAT, FACTS, tasksFor } = runInContext(
-  "({DAY, ROUTES, Plan, GMap, GUIDE, PLACES, ALT, DO, EAT, FACTS, tasksFor})", context);
+const { DAY, ROUTES, Plan, GMap, GUIDE, PLACES, ALT, DO, EAT, FACTS, tasksFor, CHAPTERS, TREK_CHAPTERS, DAY_LINES, HIGHLIGHTS } = runInContext(
+  "({DAY, ROUTES, Plan, GMap, GUIDE, PLACES, ALT, DO, EAT, FACTS, tasksFor, CHAPTERS, TREK_CHAPTERS, DAY_LINES, HIGHLIGHTS})", context);
 const places = new Map(PLACES.map(p => [p.id, p]));
 const visits = key => ROUTES[key].days.map(d => d[2][0]);
 const nights = key => DAY[key].map(d => d[2]).filter(Boolean);
@@ -111,4 +111,16 @@ assert(stopsOn("bogota", "2027-02-20").some(step => step.i === 5));
 assert(stopsOn("guatape", "2027-01-08").filter(step => step.k === "bus").length === 2);
 assert(stopsOn("cartagena", "2027-01-12").some(step => step.at === "10:00" && step.k === "walk"));
 assert(stopsOn("villa-de-leyva", "2027-02-20").some(step => step.k === "bus"));
+// The Trip page shows a sentence for every day and one or two highlights in every chapter.
+const keys = new Set(["all", "trek"].flatMap(r => DAY[r].map(d => d[6])));
+for (const key of keys) assert(DAY_LINES[key], "No sentence for " + key);
+for (const key of [...Object.keys(DAY_LINES), ...HIGHLIGHTS]) assert(keys.has(key), "Unknown day " + key);
+for (const [route, chapters] of [["all", CHAPTERS], ["trek", TREK_CHAPTERS]]) {
+  assert.equal(chapters[0][1], 0);
+  chapters.forEach(([name, from], k) => {
+    const days = DAY[route].slice(from, chapters[k + 1]?.[1]), best = days.filter(d => HIGHLIGHTS.has(d[6])).length;
+    assert(from >= 0 && days.length && best >= 1 && best <= 2, name + " has " + best + " highlights");
+  });
+}
+
 console.log("Verified all 56 dates, both group itineraries, the optional trek, mapped flights and five optional destinations.");
