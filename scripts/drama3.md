@@ -71,7 +71,7 @@ The progress log lists suspect chapter and paragraph numbers for each new track.
 
 ### French and Italian recordings
 
-The player’s language button shows **EN**, **FR** or **IT**. Open it to choose a recording. All 359 guides have both translations. The last language you choose becomes the default in this browser across tabs and visits. English-only guides keep your preference for the next translated guide. Switching language during playback resumes at the start of the corresponding paragraph. Each recording has its own word timings and playback position. The rest of the site remains in English.
+Open the gear menu in the player to choose **English**, **Français** or **Italiano**. All 407 guides have both translations. The last language you choose becomes the default in this browser across tabs and visits. English-only guides keep your preference for the next translated guide. Switching language during playback resumes at the start of the corresponding paragraph. Each recording has its own word timings and playback position. The rest of the site remains in English.
 
 The editable inputs are `audio/fr/catalog.json` and `audio/it/catalog.json`. Both use the same guide IDs, chapter order and paragraph breaks as the English catalogue. Each entry has a translated `name`, a `chapters` array with `t` and `s` strings, and a `source` matching the English recording’s `script` hash. Review the translation when the original changes before updating that hash. Spell out dates, amounts and times in the target language where appropriate. Keep the two catalogues in sync.
 

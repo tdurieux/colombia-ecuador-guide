@@ -409,7 +409,6 @@ function ensureChapter(r, k) {
   Art.fill(chapter);
   Shots.arm(chapter);
   PP.relatedPhotos(chapter);
-  AudioGuide.updateLinks(chapter);
 }
 function showChapter(r, k) {
   const C = chaptersOf(r), from = C[k][1], to = (C[k + 1]?.[1] ?? DAY[r].length) - 1;
@@ -427,7 +426,10 @@ function openDay(r, i, y) {
   i = Math.min(Math.max(0, i), DAY[r].length - 1);
   const k = chapterAt(r, i), turned = k !== chapterAt(r, dayAt), first = chaptersOf(r)[k][1] === i;
   dayAt = i;
-  if (turned) showChapter(r, k);
+  if (turned) {
+    showChapter(r, k);
+    AudioGuide.updateLinks();
+  }
   if (y != null) return scrollTo({ top: y, behavior: "instant" });
   const target = $(first ? "chapter-" + k : "d-" + i);
   target.scrollIntoView({ behavior: "instant", block: "start" });

@@ -47,8 +47,17 @@ for (const [id, item] of Object.entries(places)) {
   }
 }
 for (const [id, item] of Object.entries(sights)) {
-  const {reading, story} = sightCopy[id];
-  if (reading) {
+  const {reading, story, intent} = sightCopy[id];
+  if (!intent) {
+    const [city, i] = id.split("/");
+    const {lead, t, look} = guide[city].sights[i];
+    assert(lead && t && look, "Missing short guide text for " + id);
+    assert.equal(item.chapters[0].s, lead, id);
+    assert.equal(item.chapters[1].topic, "Background", id);
+    assert.equal(item.chapters[2].s, look, id);
+    assert.equal(item.chapters[3]?.topic, "Compare", id);
+    openings.add(lead);
+  } else if (reading) {
     for (const part of reading) assert(item.chapters[part.chapter], id);
     openings.add(story[0]);
   } else {
@@ -424,7 +433,7 @@ function check(key, title, item) {
 for (const [id] of names) assert(places[id], "Missing place script for " + id);
 for (const [id, item] of Object.entries(places)) check("places/" + id, names.get(id), item);
 for (const [id, place] of Object.entries(guide)) {
-  place.sights.forEach((s, i) => assert(sights[id + "/" + i] || !sightCopy[id + "/" + i].intent, "Missing script for " + s.n));
+  place.sights.forEach((s, i) => assert(sights[id + "/" + i], "Missing script for " + s.n));
   for (const walk of place.walks || []) {
     if (walk.audio) assert(walk.audio.startsWith(id + "/") && sights[walk.audio], "Unknown walk audio for " + walk.n);
   }

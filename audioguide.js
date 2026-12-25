@@ -208,7 +208,8 @@ const AudioGuide = (() => {
   }
 
   function pictureFor(button) {
-    const owner = button.closest(".cover, .guide-summary, .card, .sg");
+    if (button.closest("[hidden], details:not([open])")) return null;
+    const owner = button.closest(".cover, .guide-summary, .card, .sg, .dy");
     return owner?.querySelector(":scope > .pic, :scope > .cph");
   }
 
@@ -260,6 +261,7 @@ const AudioGuide = (() => {
   }
 
   function updateLinks(root = document) {
+    const previousPicture = active?.picture;
     if (active && root === document) active.picture = null;
     markReading(root, active?.time || 0);
     root.querySelectorAll(".listen").forEach(button => {
@@ -267,7 +269,10 @@ const AudioGuide = (() => {
       // Only a newly mounted link or the last active guide needs a storage read.
       const wasCurrent = button.classList.contains("current");
       if (!current && !wasCurrent && button.dataset.action) return;
-      if (current) active.picture ??= pictureFor(button);
+      // The same recording can appear on several days and in Planning notes.
+      if (current && (!active.picture || button === opener)) {
+        active.picture = pictureFor(button) || active.picture;
+      }
       const track = !current && recording(button.dataset.kind, button.dataset.agOpen);
       const saved = !current && savedTime(button.dataset.kind, button.dataset.agOpen, track);
       const action = current ? active.paused ? "Resume" : "Pause" : saved ? "Resume" : "Listen to";
@@ -281,7 +286,10 @@ const AudioGuide = (() => {
       button.classList.toggle("current", !!current);
       if (wasCurrent && action !== "Pause") button.closest(".guide-summary")?.querySelector(".pic")?.style.removeProperty("--listened");
     });
-    if (active) pictureProgress(active);
+    if (active) {
+      pictureProgress(active);
+      if (active.picture !== previousPicture) active.scenes.placeFrame();
+    }
   }
 
   function closePlayer() {

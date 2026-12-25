@@ -2316,6 +2316,7 @@ for (const item of [...Object.values(AUDIO.places), ...Object.values(AUDIO.sight
 // Run once after the lazy guide files load, and before generating audio.
 function completeAudioGuides() {
   const spoken = text => text.trim()
+    .replaceAll("4×4", "four-wheel drive")
     .replace(/(\d)[–−](?=\$?\d)/g, "$1 to ")
     .replace(/\b(\d{1,2}):(\d{2})\b/g, (_, h, m) => {
       const hour = Number(h);
@@ -2346,6 +2347,14 @@ function completeAudioGuides() {
   AUDIO.visits = {};
   const kinds = { museum: "museum", market: "plaza", square: "plaza", street: "town",
     village: "town", workshop: "landmark", farm: "landmark", festival: "landmark" };
+  // Short sights use the same three passages and source links as their guide cards.
+  function sightSources(id) {
+    if (SIGHT[id]?.src?.length) return SIGHT[id].src;
+    const [city, i] = id.split("/");
+    const place = GUIDE[city];
+    return place.sights[i].s.map(index => place.src[index]);
+  }
+  const shortKinds = { church: "sacred", building: "architecture", monument: "landmark", ruin: "ancient" };
   const firstLook = { "salento/1": 3, "mindo/3": 2, "rosario/6": 2, "leticia/5": 1,
     "cocora/1": 3, "filandia/5": 2, "cajas/1": 1, "barranquilla/7": 2 };
   // Reserve shared stories for the stop where they are most useful. Keep
@@ -2364,10 +2373,17 @@ function completeAudioGuides() {
   for (const [city, place] of Object.entries(GUIDE)) {
     place.sights.forEach((sight, i) => {
       const id = city + "/" + i;
-      // A short entry has facts and sources, but no history to narrate yet.
-      if (AUDIO.sights[id] || !SIGHT[id]?.intent) return;
-      const { story, intent, look, src } = SIGHT[id];
+      if (AUDIO.sights[id]) return;
       const type = kinds[sight.kind] || "landscape";
+      if (!SIGHT[id]?.intent) {
+        AUDIO.sights[id] = guide(shortKinds[sight.kind] || type, [
+          chapter(sight.n, sight.lead),
+          { ...chapter("Background", sight.t), topic: "Background" },
+          { ...chapter("Look closer", sight.look), topic: "Look closer" }
+        ], sightSources(id));
+        return;
+      }
+      const { story, intent, look, src } = SIGHT[id];
       // Start on site. Move a concrete observation ahead of the history
       // and leave the other details for the later stop.
       const cut = sightCuts[id];
@@ -2630,8 +2646,8 @@ function completeAudioGuides() {
     localScene(related);
     chapters.push({ t, s, topic: "Compare", scenes: [{ index: 0, key: related }] });
 
-    const sources = [...(item.sources || SIGHT[id].src)];
-    const extra = SIGHT[related].src.find(([, url]) => !sources.some(source => source[1] === url));
+    const sources = [...(item.sources || sightSources(id))];
+    const extra = sightSources(related).find(([, url]) => !sources.some(source => source[1] === url));
     if (extra) sources.push(["Comparison · " + extra[0], extra[1]]);
     parseAudioTags(item);
     Object.assign(item, guide(type, chapters, sources));
@@ -3012,6 +3028,102 @@ function completeAudioGuides() {
 // Sight or activity ID → opening title or numbered visit shortcuts,
 // related sight/photo ID, comparison title, spoken paragraph.
 const AUDIO_COMPARISONS = {
+  "latacunga/0": ["Stone above the square", "latacunga/1", "Stone above the river",
+    "At the Monserrat mills, find the curve of the stone vaults. Here the arches shelter people crossing the square. At the mills they covered a channel of moving water."],
+  "latacunga/1": ["Water under the mill", "latacunga/3", "Water through a stone",
+    "At Hacienda Tilipulo, look for a filter cut from pumice. The millers needed a powerful current. The household at Tilipulo wanted water to pass slowly through the stone."],
+  "latacunga/2": ["Behind the carved door", "latacunga/3", "Two homes of the marquises",
+    "The same family owned Hacienda Tilipulo outside town. Compare the scale of its working courtyard with the more intimate spaces behind this doorway."],
+  "latacunga/3": ["A workshop in the fields", "latacunga/0", "Pumice on the square",
+    "In Latacunga, the Town Hall puts the same porous stone on public display. Think of that little water filter when you see the size of the columns on the square."],
+  "latacunga/4": ["Two towers after the earthquakes", "latacunga/0", "A church across town",
+    "On the south side of Parque Vicente León, the cathedral had to be rebuilt after an earthquake. Look at the two churches and imagine the weight their walls carry overhead."],
+  "latacunga/5": ["A market spread across town", "latacunga/1", "Where the grain went",
+    "Picture a sack of grain leaving this square for Latacunga. At the Monserrat mills you can still trace the channel that brought water to turn the stones that ground it into flour."],
+  "tababela/0": ["A line across the plain", "tababela/2", "Another measured line",
+    "On El Chaquiñán, a train once followed a carefully graded route. At Oyambaro, the surveyors needed a straight line. The engineers needed a gentle climb."],
+  "tababela/1": ["An hour in Puembo", "tababela/3", "Two kinds of church square",
+    "Compare this quiet square with El Quinche in November, when pilgrims arrive on foot from Quito. Imagine the space a crowd of walkers needs as it gathers outside a church."],
+  "tababela/2": ["Along the old railway", "tababela/1", "The village at the end",
+    "Back in Puembo, take a seat on the square by the church. Notice how the straight run of the railway gives way to short walks between doorways."],
+  "tababela/3": ["A sanctuary above the square", "tababela/1", "A smaller church",
+    "Puembo keeps its history in small objects too. Look for its stone font and silver candlesticks, then think of the personal stories recorded on the walls here."],
+  "tababela/4": ["A refuge in a warm valley", "tababela/2", "Birds beside the trail",
+    "On the Puembo stretch of El Chaquiñán, look for hummingbirds where the trees are in flower. Even a narrow strip of vegetation can be a feeding place."],
+  "bucaramanga/0": ["The theatre that almost disappeared", "bucaramanga/1", "Next door to the stage",
+    "The arcades of the old Jesuit school set a different rhythm beside the theatre. Count how often the same arch repeats as you look down one side of the courtyard."],
+  "bucaramanga/1": ["Around the school courtyards", "bucaramanga/0", "A neighbour with a different rhythm",
+    "At Teatro Santander next door, the eye goes straight to the front of the building. In the school, the arches keep drawing you around the courtyard."],
+  "bucaramanga/2": ["A house of packed earth", "bucaramanga/3", "Another house open to visitors",
+    "At the modern art museum, artists have taken sculpture out into a garden. Compare the way each house uses open space to bring light into its rooms."],
+  "bucaramanga/3": ["Art in a house and garden", "bucaramanga/2", "A courtyard in shade",
+    "At the Casa de Bolívar, notice how the thickness of the walls changes the light reaching the interior. Picture a work from this garden framed by one of those deep openings."],
+  "bucaramanga/4": ["Bridges on the edge of town", "bucaramanga/2", "Earth and stone",
+    "At the Casa de Bolívar in Bucaramanga, the thick walls are made of compacted earth. Look back at the stones of a Girón bridge and ask where water would reach each material."],
+  "bucaramanga/5": ["From river plants to canyon plants", "bucaramanga/4", "A name from Girón",
+    "The botanist whose name the garden bears came from Girón. By the old bridges there, look for plants that have found a foothold between the stones and the stream."],
+  "minca/0": ["A mill powered by the mountain", "minca/3", "The same water at rest",
+    "On the road back to Minca, the pools of Pozo Azul show what happens when the current slows. Think of the speed the mill needs to keep its belts moving."],
+  "minca/1": ["Birds above the cloud line", "minca/5", "The mountain from a distance",
+    "From the viewpoints below Cerro Kennedy, you can see how abruptly the mountains rise above the coast. Imagine the changes in temperature a bird would encounter going from sea level to this forest."],
+  "minca/2": ["Two falls in the forest", "minca/3", "A different rhythm",
+    "At Pozo Azul, several pools interrupt the stream in quick succession. Compare the sound of the little cascade there with the longer drop at Marinka."],
+  "minca/3": ["Pools in the shade", "minca/0", "Water put to work",
+    "Farther along this road, the mill at La Victoria uses flowing water to move coffee and turn machinery. Listen to the current here and picture what it could set in motion."],
+  "minca/4": ["From forest to sea", "minca/2", "Back under the canopy",
+    "On the way down to Marinka, notice how quickly the trees close off the distant view. The sound of falling water gives you a different way to judge the distance ahead."],
+  "minca/5": ["First light on the snow", "minca/4", "A second view of the coast",
+    "From Los Pinos, lower down the mountain, look for the pale strip of lagoons beyond Santa Marta. The coast you saw at dawn begins to resolve into separate stretches of water."],
+  "palomino/0": ["Floating down from the foothills", "palomino/1", "Where the water changes",
+    "At Palomino beach, pause on dry sand and watch the Caribbean swell. The sheltered river gives very little warning of the strength of the currents along the open shore."],
+  "palomino/1": ["Snow above the beach", "palomino/0", "A view upriver",
+    "From the Río Palomino, the mountains appear framed by trees on both banks. Try finding the same outline above the palms from the open beach."],
+  "palomino/2": ["A staircase cut by water", "palomino/3", "Water on the terraces",
+    "At Taironaka, the builders made channels to lead water away from their terraces. Here the stream itself has shaped a succession of steps in the rock."],
+  "palomino/3": ["Stones beside the river", "palomino/2", "Steps without builders",
+    "At Quebrada Valencia, water has carved a staircase of its own. Compare those smooth ledges with the rounded stones fitted together along the edges of these terraces."],
+  "la-guajira/0": ["Weaving on the seafront", "la-guajira/2", "Patterns in salt",
+    "At Manaure, look for tiny squares of salt in the water. Compare their regular edges with the shapes a weaver builds up, stitch by stitch, along this promenade."],
+  "la-guajira/1": ["A quiet approach to the birds", "la-guajira/2", "Two shallow waters",
+    "At the salt flats of Manaure, workers guide seawater into shallow ponds. Here in the sanctuary, a change in the depth or saltiness of a lagoon can shift a whole flock."],
+  "la-guajira/2": ["Crystals in the ponds", "la-guajira/1", "A lagoon full of birds",
+    "At Los Flamencos, the amount of salt in the lagoon helps determine where the flamingos feed. Think of the different stages of evaporation you can see in the ponds here."],
+  "la-guajira/3": ["Eight streets from one square", "la-guajira/0", "A town facing the water",
+    "In Riohacha, the promenade draws people along a single line beside the sea. Here in Uribia, eight streets bring travellers to the same point from different directions."],
+  "la-guajira/4": ["A hill above the bay", "la-guajira/5", "Two colours of sand",
+    "At Taroa, wind carries the crest of a dune down towards the waves. Here, try tracing the harder outline of the rock beneath the orange sand."],
+  "la-guajira/5": ["A dune above the Caribbean", "la-guajira/6", "A fixed point on the coast",
+    "At Punta Gallinas, the lighthouse stands on bare rock. Picture how different the coast would look to a sailor if the only landmark were a ridge of shifting sand."],
+  "la-guajira/6": ["The northern tip", "la-guajira/5", "A coastline in motion",
+    "At the Taroa dunes, the wind keeps redrawing the ridge above the waves. Here the lighthouse gives a fixed position to an otherwise bare stretch of coast."],
+  "la-guajira/7": ["A forest fed by mist", "la-guajira/2", "What the wind leaves behind",
+    "Down at Manaure, the wind helps dry the salt ponds. Up here, damp air arriving from the sea brings the water that keeps a forest alive."],
+  "rincon-del-mar/0": ["Boats on the morning sand", "rincon-del-mar/1", "Behind the houses",
+    "Just behind the village, the mangrove channels are narrow enough for a canoe. Compare the short strokes of a paddle there with the space a fishing boat has on the open gulf."],
+  "rincon-del-mar/1": ["Through the roots by canoe", "rincon-del-mar/4", "A place to spend the night",
+    "Near sunset, watch the birds gather on the small mangrove island offshore. The branches that hide a single sloth here can shelter hundreds of birds there."],
+  "rincon-del-mar/2": ["Two islands in the gulf", "rincon-del-mar/3", "Another use for a small island",
+    "On Santa Cruz del Islote, houses come right to the water. Compare the edge of that village with the strips of sand and mangroves you saw from the boat."],
+  "rincon-del-mar/3": ["A village to the water’s edge", "rincon-del-mar/2", "Space between the houses",
+    "On the approach to Tintipán, look for the mangroves inside the island. Imagine how the paths through this village would change if a channel of water took the place of a lane."],
+  "rincon-del-mar/4": ["Two sights after sunset", "rincon-del-mar/1", "A daytime journey through the roots",
+    "In the mangroves behind Rincón del Mar, guides paddle through the channels by day. Try picking out the forks of the branches where a bird could settle for the night."],
+  "cali/0": ["A chapel on the hill", "cali/1", "A spire by the river",
+    "Down by the river, La Ermita draws the eye up a slender spire. Here in San Antonio, see how the bells fit into the flat outline of a single wall."],
+  "cali/1": ["A spire beside the river", "cali/0", "The hilltop chapel",
+    "On San Antonio hill the bells hang in openings in a brick wall. Compare that broad silhouette with the narrow line of La Ermita above the river."],
+  "cali/2": ["A walk above a road", "cali/7", "Faces behind the music",
+    "At the Museo de la Salsa in Barrio Obrero, the Molina family’s photographs put faces to the music. Look for the gestures a photographer can catch in the space of a single beat."],
+  "cali/3": ["Two corners of the square", "cali/2", "A new public space",
+    "On the Bulevar del Río, the space for a walk came from moving traffic underground. Notice how people gather along a riverbank compared with the four sides of a square."],
+  "cali/4": ["A screen in front of a wall", "cali/6", "Another way to filter sunlight",
+    "At the botanical garden, watch the shadows move under the trees by the river. Compare that shifting pattern with the regular intervals in the museum’s concrete screen."],
+  "cali/5": ["Lunch at the market", "cali/6", "From the fruit to the palm",
+    "Look for the palms on the botanical garden paths. Picture a bunch of chontaduro high above the ground, long before the fruit arrives in a bowl at the market."],
+  "cali/6": ["The forest beside the river", "cali/4", "Shade in concrete",
+    "At La Tertulia, a second skin of concrete shields the galleries from direct sunlight. Think of the layers of leaves between you and the sky on the forest path."],
+  "cali/7": ["A family album of salsa", "cali/2", "A name in brass",
+    "At Plaza Jairo Varela, take a few steps back from the giant trumpet. The curves spell the name of Grupo Niche. Here in Barrio Obrero, photographs tell the story one musician at a time."],
   "bogota/0": ["A circle and a spiral", "bogota/2", "Two ways to give back the ground",
     "Across Bogotá, at the Virgilio Barco Library, Salmona put the public walk on the roof. Here he put it between private homes. Both designs give a passerby something rather rare in a capital city. A reason to enter a building plot without asking permission at a door."],
   "bogota/1": ["A curved court on the grid", "bogota/6", "A courtyard beside a civic square",

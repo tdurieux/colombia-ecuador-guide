@@ -10384,5 +10384,1061 @@
         "s": "Alla Casa del Alabado, una sequenza di stanze domestiche crea incontri intimi con oggetti precoloniali. Un museo nazionale chiede a un singolo oggetto di prendere il suo posto in una cronologia molto più lunga. I vicini scelti per esso in una vetrina possono cambiare la storia che racconta."
       }
     ]
+  },
+  "sights/latacunga/0": {
+    "name": "Parque Vicente León e municipio",
+    "source": "12d60380dda1",
+    "chapters": [
+      {
+        "t": "La pietra dei portici",
+        "s": "A Latacunga si costruisce con la pietra pomice. Guardate i portici intorno alla piazza. Questa pietra vulcanica chiara e leggera sostiene gli edifici di un intero centro cittadino."
+      },
+      {
+        "t": "Contesto",
+        "s": "Il monumento in marmo al benefattore Vicente León fu inaugurato in piazza nel millenovecentoventicinque. Il municipio sul bordo della piazza, progettato dall’architetto portoghese Raúl María Pereira, fu costruito fra il millenovecentodieci e il millenovecentotrentasei. I muri e le colonne sono di pomice tagliata e lasciata a vista. La cattedrale sul lato sud fu ricostruita dopo il terremoto del millesettecentonovantasette."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Sul lato del municipio che dà su Calle General Maldonado, cercate il punto in cui cambia il colore della pietra. Qui si incontrano le due fasi del cantiere."
+      },
+      {
+        "t": "La pietra sopra il fiume",
+        "s": "Ai mulini di Monserrat, seguite con gli occhi la curva delle volte di pietra. Qui gli archi riparano chi attraversa la piazza. Ai mulini coprivano un canale d’acqua corrente."
+      }
+    ]
+  },
+  "sights/latacunga/1": {
+    "name": "Mulini di Monserrat",
+    "source": "a58bfca15558",
+    "chapters": [
+      {
+        "t": "L’acqua sotto il mulino",
+        "s": "Alla confluenza di due fiumi sorgono i mulini da farina dei gesuiti, risalenti al millesettecentotrentasei. Sotto le volte di pietra oggi trovano posto un piccolo museo e il centro culturale della città."
+      },
+      {
+        "t": "Contesto",
+        "s": "I canali portavano l’acqua del fiume alle macine che lavoravano i cereali degli altopiani. Parte degli edifici ha resistito alle colate di fango vulcanico e ai terremoti. Nel millenovecentocinquantanove il complesso passò alla Casa de la Cultura, che vi aggiunse un teatro, una biblioteca e alcune sale per le ceramiche preincaiche e gli oggetti delle feste popolari."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Dalla riva del fiume, seguite il tracciato del vecchio canale fin sotto le volte."
+      },
+      {
+        "t": "L’acqua attraverso la pietra",
+        "s": "All’hacienda Tilipulo cercate un filtro ricavato dalla pietra pomice. Ai mugnai serviva una corrente impetuosa. A Tilipulo si voleva che l’acqua passasse lentamente attraverso la pietra."
+      }
+    ]
+  },
+  "sights/latacunga/2": {
+    "name": "Casa de los Marqueses de Miraflores",
+    "source": "ae1f14bd15a7",
+    "chapters": [
+      {
+        "t": "Dietro il portale scolpito",
+        "s": "Una casa barocca con pietre scolpite e cortili silenziosi. Ha riaperto nel febbraio del duemilaventicinque come museo cittadino."
+      },
+      {
+        "t": "Contesto",
+        "s": "I marchesi di Miraflores fecero costruire la casa in mattoni di terra cruda e pietra vulcanica nella prima metà del Settecento. Qui si riunivano gli organizzatori della rivolta del milleottocentonove. Nelle sale sono esposti circa trecento reperti archeologici, opere di arte sacra e i pesanti costumi della festa della Mama Negra."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Confrontate il portale scolpito con la semplicità dei muri di terra cruda ai lati. Poi cercate i ricami sui costumi della Mama Negra."
+      },
+      {
+        "t": "Due dimore dei marchesi",
+        "s": "La stessa famiglia possedeva l’hacienda Tilipulo fuori città. Confrontate le dimensioni del cortile dove si lavorava con gli spazi più raccolti dietro questo portale."
+      }
+    ]
+  },
+  "sights/latacunga/3": {
+    "name": "Hacienda Tilipulo",
+    "source": "ffe1c3e7d42c",
+    "chapters": [
+      {
+        "t": "Un laboratorio fra i campi",
+        "s": "Fra i campi a nordovest della città, questa tenuta in pietra pomice ospitava un laboratorio tessile dei gesuiti. Oggi la dimora storica apre al pubblico nel fine settimana."
+      },
+      {
+        "t": "Contesto",
+        "s": "Il complesso risale al millesettecentoventi circa. Qui si tesseva la lana con il lavoro forzato. Nel millesettecentosessantatré la tenuta passò ai marchesi di Miraflores. In seguito i patrioti della zona vi si riunirono in segreto. La città la acquistò nel millenovecentosettantanove. Gallerie ad archi circondano un ampio cortile e una cappella."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Nel cortile, cercate la meridiana di pietra e il filtro per l’acqua scavato nella pomice."
+      },
+      {
+        "t": "La pomice in piazza",
+        "s": "A Latacunga, il municipio mette in mostra la stessa pietra porosa. Ripensate a quel piccolo filtro per l’acqua quando vedrete le dimensioni delle colonne sulla piazza."
+      }
+    ]
+  },
+  "sights/latacunga/4": {
+    "name": "Chiesa di Santo Domingo",
+    "source": "dc33be430659",
+    "chapters": [
+      {
+        "t": "Due torri contro i terremoti",
+        "s": "Dopo una serie di terremoti, alla chiesa furono aggiunte due torri per consolidarla. La piazza di fronte ricorda la lotta per l’indipendenza."
+      },
+      {
+        "t": "Contesto",
+        "s": "I domenicani iniziarono a costruire la chiesa nel Seicento. I dipinti di frate Enrique Mideros ricoprono buona parte dell’interno. Il convento accanto era una caserma delle truppe fedeli alla Corona. I patrioti locali la attaccarono l’undici novembre milleottocentoventi."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Prima di entrare, fermatevi alla fontana di pietra scolpita nella piazzetta."
+      },
+      {
+        "t": "Un’altra chiesa in città",
+        "s": "Sul lato sud del Parque Vicente León, la cattedrale dovette essere ricostruita dopo un terremoto. Osservate le due chiese e immaginate quanto peso devono sostenere i loro muri."
+      }
+    ]
+  },
+  "sights/latacunga/5": {
+    "name": "Mercato di Saquisilí",
+    "source": "0d79227827a5",
+    "chapters": [
+      {
+        "t": "Un mercato in tutta la città",
+        "s": "Il giovedì questa cittadina si trasforma in un mercato. Ogni piazza vende qualcosa di diverso, dalle patate alle pecore."
+      },
+      {
+        "t": "Contesto",
+        "s": "Gli agricoltori arrivano dai villaggi di tutta la provincia per commerciare. È soprattutto un mercato agricolo, distribuito su sette o otto piazze. Giovedì ventotto gennaio viaggerete verso nord in direzione dell’aeroporto. Potete fermarvi qui lungo il tragitto."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Camminate dal mercato degli animali alla piazza dei cereali e contate quante varietà di patate e di mais incontrate."
+      },
+      {
+        "t": "Il viaggio del grano",
+        "s": "Immaginate un sacco di grano che parte da questa piazza per Latacunga. Ai mulini di Monserrat potete ancora seguire il canale che portava l’acqua per far girare le macine e trasformare il grano in farina."
+      }
+    ]
+  },
+  "sights/tababela/0": {
+    "name": "Piramide di Oyambaro",
+    "source": "26894809ff4b",
+    "chapters": [
+      {
+        "t": "Una linea nella pianura",
+        "s": "Una piccola piramide fra i campi segna un’estremità di una linea che contribuì a misurare la forma della Terra."
+      },
+      {
+        "t": "Contesto",
+        "s": "Nel millesettecentotrentasei una spedizione francese misurò una linea di circa dodici chilometri attraverso questa pianura. Servì da base per il rilievo di un arco di meridiano vicino all’equatore. I primi segnali vennero demoliti per una disputa sulle iscrizioni e ricostruiti nell’Ottocento. L’altro estremo della linea, Caraburo, oggi si trova all’interno dell’aeroporto."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Leggete la targa del comitato France-Amérique e poi guardate a nord, verso l’aeroporto, dove terminava la linea."
+      },
+      {
+        "t": "Un altro tracciato",
+        "s": "Sul sentiero di El Chaquiñán un tempo passava un treno lungo un tracciato dalla pendenza studiata con cura. A Oyambaro ai topografi serviva una linea retta. Agli ingegneri della ferrovia serviva una salita dolce."
+      }
+    ]
+  },
+  "sights/tababela/1": {
+    "name": "Piazza e chiesa di Puembo",
+    "source": "1b8426be3fa4",
+    "chapters": [
+      {
+        "t": "Un’ora a Puembo",
+        "s": "Una piazza di paese, una chiesa del milleseicentootto e un posto dove mangiare. È la gita più semplice prima di un volo."
+      },
+      {
+        "t": "Contesto",
+        "s": "La chiesa di Santiago el Mayor conserva sculture del Seicento, candelieri d’argento e un antico fonte battesimale di pietra. Nel tardo pomeriggio la piazza è tranquilla, con i suoi caffè e i piccoli ristoranti."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Se la chiesa è aperta, cercate il fonte di pietra. Poi sedetevi in piazza con una pallina di gelato tradizionale, il cosiddetto helado de paila."
+      },
+      {
+        "t": "Due piazze davanti alla chiesa",
+        "s": "Confrontate questa piazza tranquilla con El Quinche in novembre, quando i pellegrini arrivano a piedi da Quito. Immaginate quanto spazio serve a tutta quella gente per raccogliersi davanti alla chiesa."
+      }
+    ]
+  },
+  "sights/tababela/2": {
+    "name": "Sentiero ferroviario di El Chaquiñán",
+    "source": "71e555155ad9",
+    "chapters": [
+      {
+        "t": "Lungo la vecchia ferrovia",
+        "s": "La ferrovia ha chiuso e il sentiero è rimasto. Percorrete il tratto tranquillo dalla parte di Puembo, fra la vegetazione della valle arida e le vecchie trincee ferroviarie."
+      },
+      {
+        "t": "Contesto",
+        "s": "Il sentiero segue il vecchio tracciato ferroviario per una ventina di chilometri fra Cumbayá e Puembo. La pendenza è dolce perché qui passavano i treni. Dall’ingresso di Puembo, un pomeriggio basta per una breve passeggiata di andata e ritorno."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Cercate i colibrì fra gli alberi in fiore e le pietre tagliate che restano della ferrovia."
+      },
+      {
+        "t": "Il paese alla fine del sentiero",
+        "s": "Di ritorno a Puembo, sedetevi in piazza accanto alla chiesa. Dopo il lungo rettilineo della ferrovia, notate quanti pochi passi separano qui un ingresso dall’altro."
+      }
+    ]
+  },
+  "sights/tababela/3": {
+    "name": "Santuario di El Quinche",
+    "source": "d2ed84b3b606",
+    "chapters": [
+      {
+        "t": "Sopra la piazza",
+        "s": "A venti minuti dal vostro albergo, uno dei grandi santuari di pellegrinaggio dell’Ecuador domina una piazza animata dell’altopiano."
+      },
+      {
+        "t": "Contesto",
+        "s": "I terremoti avevano distrutto la vecchia chiesa. Quella attuale fu costruita fra il millenovecentocinque e il millenovecentoventotto. Custodisce una piccola Madonna di cedro scolpita da Diego de Robles nel Cinquecento e portata qui nel milleseicentoquattro. Ogni novembre i pellegrini arrivano a piedi da Quito."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Guardate le pareti laterali. Le targhe dipinte ringraziano la Vergine per guarigioni, viaggi ed esami superati."
+      },
+      {
+        "t": "Una chiesa più piccola",
+        "s": "Anche a Puembo i piccoli oggetti raccontano la storia della chiesa. Cercate il fonte di pietra e i candelieri d’argento. Poi ripensate alle storie personali che avete letto su queste pareti."
+      }
+    ]
+  },
+  "sights/tababela/4": {
+    "name": "Rifugio per animali Wiwa Quito",
+    "source": "13c746b5a295",
+    "chapters": [
+      {
+        "t": "Un rifugio nella valle calda",
+        "s": "L’ex zoo di Quito oggi si prende cura degli animali selvatici della regione che sono stati tratti in salvo, fra cui orsi dagli occhiali e condor."
+      },
+      {
+        "t": "Contesto",
+        "s": "Qui nella calda valle di Guayllabamba, il centro ha cambiato nome e missione nel giugno del duemilaventisei. Molti animali sono stati sequestrati ai trafficanti. Per la visita occorre una buona mezza giornata. Sceglietela solo se arrivate in albergo prima di pranzo."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Prendete il sentiero del burrone per raggiungere l’habitat dell’orso dagli occhiali."
+      },
+      {
+        "t": "Gli uccelli del sentiero",
+        "s": "Sul tratto di El Chaquiñán vicino a Puembo, cercate i colibrì sugli alberi in fiore. Anche una sottile striscia di vegetazione può offrire loro un posto dove nutrirsi."
+      }
+    ]
+  },
+  "sights/bucaramanga/0": {
+    "name": "Teatro Santander",
+    "source": "91b9ea9d6bed",
+    "chapters": [
+      {
+        "t": "Il teatro che rischiò di sparire",
+        "s": "Un teatro progettato da un architetto francese, salvato dalla demolizione e riaperto nel duemiladiciannove. Anche solo per la facciata vale la pena di fare due passi."
+      },
+      {
+        "t": "Contesto",
+        "s": "George Carpentier visse a Bucaramanga dal millenovecentoventotto al millenovecentotrentadue, durante la costruzione del teatro. La sala diventò poi un cinema e infine rimase vuota. Nel duemilasette i cittadini si mobilitarono per proteggerla. La sala restaurata ha novecentododici posti e un sipario di Beatriz González, artista del Santander."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Confrontate la semplice facciata geometrica con le case più antiche intorno al Parque Centenario."
+      },
+      {
+        "t": "Accanto al palcoscenico",
+        "s": "Proprio accanto al teatro, i portici della vecchia scuola dei gesuiti hanno un altro ritmo. Guardate lungo un lato del cortile e contate quante volte si ripete lo stesso arco."
+      }
+    ]
+  },
+  "sights/bucaramanga/1": {
+    "name": "Centro Cultural del Oriente",
+    "source": "f3f59a9549e9",
+    "chapters": [
+      {
+        "t": "I cortili della scuola",
+        "s": "Accanto al teatro, i lunghi portici di un’ex scuola dei gesuiti circondano cortili pieni di verde."
+      },
+      {
+        "t": "Contesto",
+        "s": "L’edificio fu costruito fra il milleottocentonovantanove e il millenovecentododici, con una pausa durante la guerra dei Mille Giorni. È monumento nazionale dal millenovecentonovantacinque. Oggi ospita mostre e un ufficio turistico. Al piano superiore, un piccolo museo militare racconta la battaglia di Palonegro, combattuta nel millenovecento dove oggi sorge l’aeroporto."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Dalla galleria superiore, guardate in basso verso il cortile e seguite il ritmo degli archi."
+      },
+      {
+        "t": "Due ritmi diversi",
+        "s": "Al vicino Teatro Santander lo sguardo va subito alla facciata. Nella scuola, gli archi vi invitano a percorrere tutto il perimetro del cortile."
+      }
+    ]
+  },
+  "sights/bucaramanga/2": {
+    "name": "Museo Casa de Bolívar",
+    "source": "d17b326aa686",
+    "chapters": [
+      {
+        "t": "Una casa di terra battuta",
+        "s": "Muri spessi di terra, un cortile fresco e rari tessuti guane nella casa dove Bolívar soggiornò nel milleottocentoventotto."
+      },
+      {
+        "t": "Contesto",
+        "s": "Simón Bolívar abitò qui per circa settanta giorni mentre seguiva i lavori della convenzione di Ocaña. La casa coloniale in terra battuta è stata restaurata nel duemiladiciannove. Le ceramiche e i tessuti guane sono una buona introduzione alla visita del canyon e di Barichara. Il Parque García Rovira è a due minuti da qui."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Osservate la profondità delle finestre. Vi dà un’idea dello spessore necessario per un muro di terra battuta."
+      },
+      {
+        "t": "Un’altra casa aperta al pubblico",
+        "s": "Al museo d’arte moderna, gli artisti hanno portato le sculture in giardino. Confrontate il modo in cui le due case sfruttano gli spazi aperti per illuminare le stanze."
+      }
+    ]
+  },
+  "sights/bucaramanga/3": {
+    "name": "Museo d’arte moderna",
+    "source": "3a19f5665d37",
+    "chapters": [
+      {
+        "t": "L’arte in casa e in giardino",
+        "s": "In una vecchia casa, un museo gratuito vi presenta gli artisti della regione con un percorso che prosegue fra le sculture del giardino."
+      },
+      {
+        "t": "Contesto",
+        "s": "Fondato da artisti locali nel millenovecentottantacinque, il museo ha aperto al pubblico nel millenovecentottantanove. La collezione comprende circa cinquecento opere. Due sale accolgono le mostre temporanee. In giardino potete fare una pausa all’ombra."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Attraversate la casa fino al giardino sul retro. Osservate le sculture moderne sullo sfondo dei muri bassi della casa."
+      },
+      {
+        "t": "Un cortile all’ombra",
+        "s": "Alla Casa de Bolívar osservate come lo spessore dei muri cambia la luce che entra nelle stanze. Immaginate una scultura di questo giardino incorniciata da una di quelle profonde aperture."
+      }
+    ]
+  },
+  "sights/bucaramanga/4": {
+    "name": "Centro storico di Girón",
+    "source": "069984072f51",
+    "chapters": [
+      {
+        "t": "I ponti ai margini del centro",
+        "s": "Muri bianchi, porte scure e ponticelli di pietra sotto la collina dell’aeroporto. Se avete una sola mattina, questa è la tappa da scegliere."
+      },
+      {
+        "t": "Contesto",
+        "s": "Girón fu fondata nel milleseicentotrentuno e si trasferì nella sede attuale nel milleseicentotrentotto. Il centro coloniale è tutelato dal millenovecentocinquantanove. La basilica sulla piazza principale fu terminata nel milleottocentottantatré. Vecchi ponti di pietra scavalcano il torrente al margine del centro."
+      },
+      {
+        "t": "Da osservare",
+        "s": "In Calle ventinove, guardate sotto i ponti le pietre grezze unite con malta di calce."
+      },
+      {
+        "t": "Terra e pietra",
+        "s": "Alla Casa de Bolívar di Bucaramanga, i muri spessi sono di terra compressa. Ripensate alle pietre di un ponte di Girón. In quale punto l’acqua raggiungerebbe ciascuno dei due materiali?"
+      }
+    ]
+  },
+  "sights/bucaramanga/5": {
+    "name": "Giardino botanico Eloy Valenzuela",
+    "source": "dc154605faad",
+    "chapters": [
+      {
+        "t": "Dal fiume al canyon",
+        "s": "Alberi alti e orchidee accanto a un fiume, lungo la strada che esce dalla città in direzione del canyon."
+      },
+      {
+        "t": "Contesto",
+        "s": "Il giardino ha aperto nel millenovecentonovanta e occupa sette ettari e mezzo a Floridablanca. Porta il nome di un botanico di Girón del Settecento. Una sezione è dedicata alle piante del canyon arido di Chicamocha, che attraverserete più tardi nella giornata."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Cercate le piante del canyon. Confrontate le foglie piccole e resistenti con quelle ampie delle eliconie lungo il fiume."
+      },
+      {
+        "t": "Un nome che viene da Girón",
+        "s": "Il botanico che dà il nome al giardino era di Girón. Accanto ai vecchi ponti della cittadina, cercate le piante che hanno messo radici fra le pietre e il torrente."
+      }
+    ]
+  },
+  "sights/minca/0": {
+    "name": "Hacienda La Victoria",
+    "source": "e30e7661f8f2",
+    "chapters": [
+      {
+        "t": "Un mulino alimentato dalla montagna",
+        "s": "In questo impianto per la lavorazione del caffè, che risale al milleottocentonovantadue, l’acqua della montagna aziona ancora le vecchie macchine."
+      },
+      {
+        "t": "Contesto",
+        "s": "La tenuta fu fondata da proprietari inglesi nel milleottocentonovantadue. L’acqua trasporta le ciliegie del caffè lungo l’impianto e fa girare i macchinari. La visita dura una cinquantina di minuti e si conclude con due tazze di caffè. Le passeggiate per osservare gli uccelli partono alle sei del mattino e alle quattro del pomeriggio. Occorre prenotare."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Seguite le cinghie dalla turbina idraulica fino alle macchine che tolgono la polpa dai frutti. Vedrete quanti lavori diversi si possono fare con una sola fonte di energia."
+      },
+      {
+        "t": "Dove la corrente rallenta",
+        "s": "Sulla strada del ritorno a Minca, le pozze di Pozo Azul mostrano cosa accade quando la corrente rallenta. Pensate alla velocità necessaria per tenere in movimento le cinghie del mulino."
+      }
+    ]
+  },
+  "sights/minca/1": {
+    "name": "Riserva ornitologica El Dorado",
+    "source": "7e0b20a0d77a",
+    "chapters": [
+      {
+        "t": "Gli uccelli nella foresta di nebbia",
+        "s": "Molto più in alto di Minca, la foresta di nebbia ospita uccelli che vivono solo su questa catena montuosa."
+      },
+      {
+        "t": "Contesto",
+        "s": "L’associazione ProAves ha creato la riserva nel duemilasei per proteggere il parrocchetto di Santa Marta. Queste montagne sono isolate dalle Ande e molte specie si sono evolute soltanto qui. La strada è ripida e dissestata. Passando la notte al rifugio potrete godervi l’alba e il tramonto, i momenti migliori per osservare gli uccelli."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Raggiungete le mangiatoie dei colibrì alle prime luci del giorno. Poi ascoltate i richiami dei piccoli gruppi di parrocchetti fra le cime degli alberi."
+      },
+      {
+        "t": "La montagna vista da lontano",
+        "s": "Dai punti panoramici sotto la cima del Cerro Kennedy si vede come le montagne si alzano di colpo sopra la costa. Immaginate i cambiamenti di temperatura per un uccello che salga dal livello del mare fino a questa foresta."
+      }
+    ]
+  },
+  "sights/minca/2": {
+    "name": "Cascate di Marinka",
+    "source": "3089114a9b80",
+    "chapters": [
+      {
+        "t": "Due salti nella foresta",
+        "s": "Due cascate nella foresta, pozze di acqua fredda ai loro piedi e una bella salita per raggiungerle."
+      },
+      {
+        "t": "Contesto",
+        "s": "Le cascate si trovano su un terreno privato sopra il paese. La pozza inferiore è più profonda e ha spogliatoi e un bar. Un breve sentiero sale alla cascata superiore, spesso più tranquilla."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Dal livello superiore osservate come il torrente si restringe fra le rocce prima del salto."
+      },
+      {
+        "t": "Un altro ritmo",
+        "s": "A Pozo Azul, lungo il torrente, le pozze si susseguono a breve distanza. Confrontate il suono della piccola cascata con quello del salto più lungo di Marinka."
+      }
+    ]
+  },
+  "sights/minca/3": {
+    "name": "Pozo Azul",
+    "source": "9c73f0f72ddf",
+    "chapters": [
+      {
+        "t": "Pozze all’ombra",
+        "s": "È il posto più facile da raggiungere dal paese per fare un bagno. Vi aspetta una serie di pozze limpide all’ombra."
+      },
+      {
+        "t": "Contesto",
+        "s": "Le pozze si trovano sulla strada per La Victoria. È facile abbinare le due visite in mezza giornata. Le famiglie di Santa Marta vengono qui nei fine settimana e nei giorni festivi. Scegliete il primo mattino di un giorno feriale."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Superate la prima pozza per raggiungere la cascata più piccola appena sopra."
+      },
+      {
+        "t": "L’acqua al lavoro",
+        "s": "Più avanti lungo la strada, a La Victoria, l’acqua corrente trasporta il caffè e aziona i macchinari. Ascoltate la corrente e immaginate cosa potrebbe mettere in movimento."
+      }
+    ]
+  },
+  "sights/minca/4": {
+    "name": "Belvedere di Los Pinos",
+    "source": "9ad1d9e3afb6",
+    "chapters": [
+      {
+        "t": "Dalla foresta al mare",
+        "s": "Salite sopra le cascate per abbracciare con lo sguardo il paesaggio dalla foresta fino al mare."
+      },
+      {
+        "t": "Contesto",
+        "s": "La cresta domina Santa Marta e le lagune della Ciénaga Grande. Spesso le nuvole la coprono già nel primo pomeriggio. Chi scende a piedi può visitare Marinka lungo il percorso."
+      },
+      {
+        "t": "Da osservare",
+        "s": "In una mattina limpida, seguite la costa con gli occhi dalla città fino alla linea chiara delle lagune."
+      },
+      {
+        "t": "Sotto le chiome degli alberi",
+        "s": "Scendendo verso Marinka, notate come gli alberi nascondono in fretta l’orizzonte. Il rumore dell’acqua che cade vi offre un altro modo per valutare la distanza ancora da percorrere."
+      }
+    ]
+  },
+  "sights/minca/5": {
+    "name": "Alba dal Cerro Kennedy",
+    "source": "29d037a21cdd",
+    "chapters": [
+      {
+        "t": "La prima luce sulla neve",
+        "s": "Una notte al freddo in quota, la sveglia prima dell’alba e le cime innevate che si alzano sopra i tropici."
+      },
+      {
+        "t": "Contesto",
+        "s": "La cresta raggiunge circa duemilaottocentocinquanta metri. All’alba vi trovate davanti alle due vette più alte della Colombia, entrambe oltre i cinquemilasettecento metri. L’esercito ha una base in cima, quindi i visitatori si fermano ai belvedere più in basso. Quasi tutti arrivano in fuoristrada con una guida e dormono in una semplice locanda."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Aspettate che la prima luce raggiunga la neve, poi voltatevi. Alle vostre spalle c’è il Mar dei Caraibi."
+      },
+      {
+        "t": "Un’altra vista della costa",
+        "s": "Da Los Pinos, più in basso, cercate la striscia chiara delle lagune oltre Santa Marta. Lungo la costa che avete visto all’alba ora cominciate a distinguere diversi specchi d’acqua."
+      }
+    ]
+  },
+  "sights/palomino/0": {
+    "name": "Discesa del río Palomino in ciambella",
+    "source": "5b2150709cf8",
+    "chapters": [
+      {
+        "t": "Dalle pendici della montagna",
+        "s": "Lasciatevi portare dalla corrente verso il mare su una ciambella gonfiabile, con la foresta su entrambe le rive."
+      },
+      {
+        "t": "Contesto",
+        "s": "Il fiume scende dalle nevi della Sierra Nevada. Una guida vi accompagna alla partenza. Prima di entrare in acqua si cammina per trenta o quarantacinque minuti. In febbraio l’acqua può essere bassa e in certi tratti può essere necessario camminare. L’alta valle appartiene alle comunità kogui. Non risalite oltre il punto di partenza abituale."
+      },
+      {
+        "t": "Da osservare",
+        "s": "In una mattina limpida guardate a monte. Le montagne si alzano proprio dietro le palme."
+      },
+      {
+        "t": "Dove cambia l’acqua",
+        "s": "Sulla spiaggia di Palomino, fermatevi sulla sabbia asciutta e osservate le onde del Mar dei Caraibi. Dal fiume riparato è difficile intuire la forza delle correnti lungo la costa aperta."
+      }
+    ]
+  },
+  "sights/palomino/1": {
+    "name": "Spiaggia di Palomino",
+    "source": "91650b560c7b",
+    "chapters": [
+      {
+        "t": "La neve sopra la spiaggia",
+        "s": "Una lunga spiaggia selvaggia per passeggiare all’alba. Nelle mattine limpide, dietro le palme compaiono le cime innevate."
+      },
+      {
+        "t": "Contesto",
+        "s": "La spiaggia è esposta in pieno alle onde del Mar dei Caraibi. Le forti correnti rendono pericoloso fare il bagno quasi tutti i giorni. Non ci sono bagnini. Restate vicino agli alloggi e andate via prima che faccia buio."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Poco dopo l’alba, voltate le spalle al mare e cercate a sud la linea bianca della Sierra Nevada."
+      },
+      {
+        "t": "Lo sguardo a monte",
+        "s": "Dal río Palomino, le montagne appaiono incorniciate dagli alberi sulle due rive. Provate a ritrovare lo stesso profilo sopra le palme dalla spiaggia aperta."
+      }
+    ]
+  },
+  "sights/palomino/2": {
+    "name": "Quebrada Valencia",
+    "source": "12ac800c2110",
+    "chapters": [
+      {
+        "t": "Una scala scavata dall’acqua",
+        "s": "Un sentiero nel bosco porta a una cascata che scende lungo una scala di roccia liscia."
+      },
+      {
+        "t": "Contesto",
+        "s": "L’ingresso è sulla strada costiera, a venticinque o trenta minuti a ovest di Palomino. Il sentiero attraversa il torrente. Calcolate dai venti ai trenta minuti a piedi per ogni direzione. In febbraio c’è meno acqua che dopo le piogge. Venite la mattina di un giorno feriale, prima che le famiglie riempiano le pozze."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Dalla pozza inferiore, alzate gli occhi e contate i gradini che il torrente ha scavato nella roccia."
+      },
+      {
+        "t": "L’acqua sulle terrazze",
+        "s": "A Taironaka i costruttori hanno scavato dei canali per allontanare l’acqua dalle terrazze. Qui è stato il torrente stesso a modellare una sequenza di gradini nella roccia."
+      }
+    ]
+  },
+  "sights/palomino/3": {
+    "name": "Taironaka e il río Don Diego",
+    "source": "4c9f1e089725",
+    "chapters": [
+      {
+        "t": "Pietre lungo il fiume",
+        "s": "Antiche terrazze tairona accanto a un fiume verde, un piccolo museo e una casa cerimoniale kogui."
+      },
+      {
+        "t": "Contesto",
+        "s": "Il sito privato si trova al chilometro cinquantasei della strada costiera. Con una guida salite fra terrazze di pietra e piattaforme circolari di antiche case fino a un piccolo museo archeologico. Potete nuotare nel fiume o prenotare una discesa in ciambella o in kayak. Chiedete il permesso prima di fotografare le persone della comunità kogui."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Osservate i sassi arrotondati nei muri delle terrazze e i canali che fanno defluire l’acqua piovana."
+      },
+      {
+        "t": "Gradini naturali",
+        "s": "A Quebrada Valencia l’acqua ha scavato una scala tutta sua. Confrontate quei ripiani lisci con i sassi arrotondati incastrati fra loro lungo i bordi di queste terrazze."
+      }
+    ]
+  },
+  "sights/la-guajira/0": {
+    "name": "Lungomare e molo di Riohacha",
+    "source": "01f005a0b4f1",
+    "chapters": [
+      {
+        "t": "Tessere in riva al mare",
+        "s": "Prima di partire per il deserto, incontrate le tessitrici. Le donne wayuu vendono le loro borse sul lungomare."
+      },
+      {
+        "t": "Contesto",
+        "s": "Il molo risale al millenovecentotrentasette e si allunga per un buon tratto sul mare. Tessitrici di diverse associazioni si sistemano qui ogni giorno. Nel duemilaventisei erano in corso lavori di rifacimento su un tratto del lungomare."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Chiedete di confrontare una borsa lavorata con un solo filo e una a due fili. La prima richiede molto più tempo e ha un disegno più fine."
+      },
+      {
+        "t": "Disegni nel sale",
+        "s": "A Manaure cercate nell’acqua i minuscoli quadrati di sale. Confrontate i loro contorni regolari con le forme che una tessitrice crea qui sul lungomare, punto dopo punto."
+      }
+    ]
+  },
+  "sights/la-guajira/1": {
+    "name": "Santuario di Los Flamencos",
+    "source": "def74934f2c6",
+    "chapters": [
+      {
+        "t": "In silenzio verso i fenicotteri",
+        "s": "Scivolate verso i fenicotteri su una canoa di legno, spinta da una pertica o da una vela, senza motore."
+      },
+      {
+        "t": "Contesto",
+        "s": "Il santuario protegge lagune poco profonde vicino a Camarones, a una ventina di chilometri da Riohacha. Vi accompagnano in acqua guide locali wayuu e afrocolombiane. Il numero di fenicotteri cambia con la salinità e il livello dell’acqua. Informatevi prima di partire."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Guardate come il barcaiolo si tiene a distanza. Al vostro passaggio gli uccelli dovrebbero continuare a nutrirsi."
+      },
+      {
+        "t": "Due specchi d’acqua poco profondi",
+        "s": "Nelle saline di Manaure, i lavoratori convogliano l’acqua del mare in vasche poco profonde. Qui nel santuario, basta una variazione della profondità o della salinità della laguna per far spostare un intero stormo."
+      }
+    ]
+  },
+  "sights/la-guajira/2": {
+    "name": "Saline di Manaure",
+    "source": "41c8d51cdd4f",
+    "chapters": [
+      {
+        "t": "Cristalli nelle vasche",
+        "s": "Qui il mare, il sole e il vento producono il sale. In certi giorni le vasche si tingono di rosa."
+      },
+      {
+        "t": "Contesto",
+        "s": "L’acqua di mare evapora in vasche poco profonde finché rimane soltanto il sale. I popoli indigeni lo commerciavano su questa costa già prima dell’arrivo degli spagnoli. Le famiglie wayuu lo raccolgono ancora. È un luogo di lavoro. Fatevi accompagnare da una guida locale, restate sui sentieri e non salite sui cumuli di sale."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Chinatevi sul bordo di una vasca e cercate i cristalli quadrati che si formano nell’acqua."
+      },
+      {
+        "t": "Una laguna piena di uccelli",
+        "s": "A Los Flamencos, la quantità di sale nella laguna contribuisce a determinare dove si nutrono i fenicotteri. Ripensate alle diverse fasi di evaporazione che potete osservare qui nelle vasche."
+      }
+    ]
+  },
+  "sights/la-guajira/3": {
+    "name": "Plaza Colombia a Uribia",
+    "source": "648d569e519a",
+    "chapters": [
+      {
+        "t": "Otto strade da una piazza",
+        "s": "L’ultima città prima del deserto fu disegnata su una pianta ottagonale. Per capirla, mettetevi al centro della piazza."
+      },
+      {
+        "t": "Contesto",
+        "s": "Uribia fu fondata nel millenovecentotrentacinque su un insediamento wayuu. Otto strade partono dalla piazza centrale come i raggi di una ruota. Gli automobilisti si fermano qui per fare scorta di acqua, carburante e viveri prima che finisca la strada asfaltata."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Fermatevi vicino all’obelisco e girate lentamente su voi stessi. Ogni strada punta dritta verso il deserto."
+      },
+      {
+        "t": "Una città rivolta al mare",
+        "s": "A Riohacha la passeggiata attira le persone lungo un’unica linea in riva al mare. Qui a Uribia, otto strade portano i viaggiatori allo stesso punto da direzioni diverse."
+      }
+    ]
+  },
+  "sights/la-guajira/4": {
+    "name": "Pilón de Azúcar",
+    "source": "23c50ea47d7c",
+    "chapters": [
+      {
+        "t": "Una collina sopra la baia",
+        "s": "Salite su questa collina battuta dal vento sopra Cabo de la Vela. Da un lato il deserto, dall’altro l’acqua turchese."
+      },
+      {
+        "t": "Contesto",
+        "s": "In lingua wayuunaiki, Cabo de la Vela si chiama Jepirra, il luogo verso cui viaggiano gli spiriti dei defunti. La collina è sacra. Restate sul sentiero e parlate a bassa voce vicino al santuario. Per salire ci vogliono dai quindici ai venti minuti. Ai piedi della collina c’è una piccola spiaggia."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Dalla cima, seguite la curva della spiaggia fino al punto in cui la sabbia arancione incontra la roccia scura."
+      },
+      {
+        "t": "Due rive di sabbia",
+        "s": "A Taroa il vento trasporta la sabbia dalla cresta di una duna verso le onde. Qui provate a seguire il profilo più netto della roccia sotto la sabbia arancione."
+      }
+    ]
+  },
+  "sights/la-guajira/5": {
+    "name": "Dune di Taroa",
+    "source": "2133dfd630a2",
+    "chapters": [
+      {
+        "t": "Una duna sul Mar dei Caraibi",
+        "s": "Alte dune di sabbia scendono direttamente nel Mar dei Caraibi, vicino alla punta settentrionale del continente."
+      },
+      {
+        "t": "Contesto",
+        "s": "Le dune si trovano vicino a Punta Gallinas. Per arrivare ci vuole una giornata su piste accidentate e talvolta una breve traversata in barca. Non ci sono ombra, negozi o segnale telefonico."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Dall’alto osservate la cresta affilata della duna e il vento che porta la sabbia verso le onde."
+      },
+      {
+        "t": "Un punto fermo sulla costa",
+        "s": "A Punta Gallinas il faro sorge sulla roccia nuda. Immaginate come apparirebbe la costa a un marinaio se l’unico riferimento fosse una cresta di sabbia in movimento."
+      }
+    ]
+  },
+  "sights/la-guajira/6": {
+    "name": "Faro di Punta Gallinas",
+    "source": "08697c6ae31e",
+    "chapters": [
+      {
+        "t": "La punta settentrionale",
+        "s": "Il Sudamerica finisce qui. Una semplice torre luminosa sulla roccia nuda segna il punto più a nord del continente."
+      },
+      {
+        "t": "Contesto",
+        "s": "Il faro è in funzione dal millenovecentottantanove. Piccole comunità wayuu vivono intorno alla baia e ospitano i viaggiatori in alloggi semplici con amache. Quasi tutti i gruppi arrivano al tramonto e si fermano per la notte."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Guardate a nord oltre gli scogli. Non c’è altra terra di questo continente davanti a voi."
+      },
+      {
+        "t": "Una costa in movimento",
+        "s": "Sulle dune di Taroa il vento ridisegna continuamente la cresta sopra le onde. Qui il faro offre un punto di riferimento fisso su una costa altrimenti spoglia."
+      }
+    ]
+  },
+  "sights/la-guajira/7": {
+    "name": "Parco nazionale di Macuira",
+    "source": "ea0d9928cb33",
+    "chapters": [
+      {
+        "t": "Una foresta nutrita dalla nebbia",
+        "s": "La nebbia che viene dal mare porta l’acqua a una piccola foresta verde nel cuore del deserto."
+      },
+      {
+        "t": "Contesto",
+        "s": "Le colline raggiungono gli ottocentosessantaquattro metri e di notte intercettano il vento umido. A pochi chilometri dalla sabbia compaiono torrenti e alberi. Il parco si trova in territorio wayuu. È obbligatorio prenotare, registrarsi a Nazareth e camminare con una guida wayuu. La foresta di nebbia in cima è chiusa ai visitatori."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Cercate il punto preciso in cui i cactus lasciano il posto al muschio e all’acqua corrente."
+      },
+      {
+        "t": "Quello che lascia il vento",
+        "s": "A Manaure, in basso, il vento aiuta ad asciugare le vasche delle saline. Quassù, l’aria umida in arrivo dal mare porta l’acqua che tiene in vita la foresta."
+      }
+    ]
+  },
+  "sights/rincon-del-mar/0": {
+    "name": "La spiaggia del paese",
+    "source": "e46a73635e1e",
+    "chapters": [
+      {
+        "t": "Il tramonto sul golfo",
+        "s": "Barche da pesca, palme e acqua bassa. Proprio davanti a voi, il sole scende nel mare."
+      },
+      {
+        "t": "Contesto",
+        "s": "La spiaggia si affaccia a ovest su un golfo riparato, e il mare di solito è calmo. Al mattino i pescatori sbarcano qui il pescato. Se cercate un tratto di spiaggia più tranquillo, raggiungete a piedi Playa Balsillas a sud o Playa Tranquila a nord. Andateci di giorno e in compagnia."
+      },
+      {
+        "t": "Da osservare",
+        "s": "La mattina presto, guardate i pescatori che tirano a riva le reti e chiedete che cosa hanno pescato."
+      },
+      {
+        "t": "In canoa tra le mangrovie",
+        "s": "Appena dietro il paese, nei canali tra le mangrovie passa a malapena una canoa. Confrontate le brevi pagaiate che servono lì con lo spazio che ha a disposizione un peschereccio nel golfo."
+      }
+    ]
+  },
+  "sights/rincon-del-mar/1": {
+    "name": "Le mangrovie con Mundo Verde",
+    "source": "1ca48f0cf3f2",
+    "chapters": [
+      {
+        "t": "In canoa tra le radici",
+        "s": "Scivolate in silenzio in canoa sotto gallerie di radici che gli abitanti del paese hanno contribuito a far ricrescere."
+      },
+      {
+        "t": "Contesto",
+        "s": "L’associazione locale Mundo Verde ripulisce e ripianta le mangrovie dietro le case. Le guide vi portano in canoa lungo gli stretti canali, poi vi accompagnano in una breve passeggiata nella foresta secca dove vivono i bradipi. Con la quota della visita sostenete il loro lavoro."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Guardate in alto, dove i rami si biforcano. Un bradipo addormentato sembra un nido marrone. Non toccatelo e non dategli da mangiare."
+      },
+      {
+        "t": "Un rifugio tra i rami",
+        "s": "Verso il tramonto, osservate gli uccelli che si radunano sull’isolotto di mangrovie al largo. I rami che qui nascondono un solo bradipo, là possono ospitare centinaia di uccelli."
+      }
+    ]
+  },
+  "sights/rincon-del-mar/2": {
+    "name": "Le isole di Tintipán e Múcura",
+    "source": "8cd03d2ccff6",
+    "chapters": [
+      {
+        "t": "Due isole a poca distanza dalla costa",
+        "s": "Acqua limpida e sabbia bianca, a meno di un’ora di barca dal paese."
+      },
+      {
+        "t": "Contesto",
+        "s": "Le isole di San Bernardo fanno parte dello stesso parco nazionale delle isole del Rosario. Tintipán è la più grande delle due e ha mangrovie nell’entroterra. Múcura è piccola, con alberghi sulla spiaggia. Le barche delle escursioni di solito fanno tappa su entrambe le isole e rientrano prima che nel pomeriggio si alzino le onde."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Quando la barca rallenta vicino a Tintipán, guardate oltre la fiancata. Vedrete il fondo scuro delle praterie marine lasciare il posto alla sabbia chiara."
+      },
+      {
+        "t": "Le case sul mare",
+        "s": "A Santa Cruz del Islote le case arrivano fino all’acqua. Confrontate il profilo del paese con le strisce di sabbia e le mangrovie che avete visto dalla barca."
+      }
+    ]
+  },
+  "sights/rincon-del-mar/3": {
+    "name": "Santa Cruz del Islote",
+    "source": "84571cec69ff",
+    "chapters": [
+      {
+        "t": "Un paese su un ettaro",
+        "s": "Su un’isola di circa un ettaro vivono diverse centinaia di persone. Entrateci con il rispetto che si deve a un paese abitato."
+      },
+      {
+        "t": "Contesto",
+        "s": "Nel diciannovesimo secolo alcuni pescatori si stabilirono qui e rialzarono un banco di corallo con pietre, conchiglie e legno. Oggi le case arrivano al mare su tutti i lati. Fatevi accompagnare da una guida del posto. Evitate la vasca dove i visitatori prendono in mano squali e tartarughe."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Osservate come i vicoli facciano da cucina, parco giochi e salotto insieme. Chiedete il permesso prima di scattare una foto."
+      },
+      {
+        "t": "Se il vicolo fosse un canale",
+        "s": "Avvicinandovi a Tintipán, cercate le mangrovie all’interno dell’isola. Immaginate come cambierebbero i percorsi tra queste case se al posto di un vicolo ci fosse un canale."
+      }
+    ]
+  },
+  "sights/rincon-del-mar/4": {
+    "name": "L’isola degli uccelli e il plancton luminoso",
+    "source": "a0abaa2a5eb9",
+    "chapters": [
+      {
+        "t": "Al calare del sole",
+        "s": "Al tramonto, guardate centinaia di uccelli tornare a dormire. Poi vedrete l’acqua illuminarsi attorno alle vostre mani."
+      },
+      {
+        "t": "Contesto",
+        "s": "Le barche partono nel tardo pomeriggio per un isolotto di mangrovie dove passano la notte pellicani, fregate e aironi. Dopo il tramonto proseguono verso una laguna tranquilla, dove il plancton si illumina quando l’acqua si muove. Più la notte è buia, meglio è. A gennaio del duemilaventisette la luna nuova cade il sette. Dal tredici al quindici gennaio, nelle prime ore della sera, ci sarà un po’ di luce lunare."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Tenete le mani ferme, poi muovete lentamente le dita. La luce le segue."
+      },
+      {
+        "t": "Dove dormono gli uccelli",
+        "s": "Di giorno, dietro Rincón del Mar, le guide percorrono in canoa i canali tra le mangrovie. Provate a individuare le biforcazioni dei rami dove un uccello potrebbe posarsi per la notte."
+      }
+    ]
+  },
+  "sights/cali/0": {
+    "name": "La collina e la cappella di San Antonio",
+    "source": "fbee4ae2c09f",
+    "chapters": [
+      {
+        "t": "Cali dall’alto",
+        "s": "Cominciate da qui. Le case basse con i tetti di tegole salgono fino a una piccola cappella di mattoni. Ai vostri piedi si apre tutta la città."
+      },
+      {
+        "t": "Contesto",
+        "s": "La cappella risale al millesettecentoquarantasette ed è monumento nazionale. Nelle strade qui sotto si conserva il più bel gruppo di case antiche di Cali, a uno o due piani. Molte ospitano oggi caffè e piccoli ristoranti. Qui la scossa del dieci agosto duemilaventisei è stata forte, quindi potreste trovare qualche impalcatura."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Osservate i tre livelli del campanile a vela in mattoni. Svolge la funzione di una torre, ma pesa molto meno."
+      },
+      {
+        "t": "Un muro e una guglia",
+        "s": "In riva al fiume, la guglia sottile della chiesa di La Ermita attira lo sguardo verso l’alto. Qui a San Antonio, osservate come le campane trovino posto nello spessore di un solo muro."
+      }
+    ]
+  },
+  "sights/cali/1": {
+    "name": "La chiesa di La Ermita",
+    "source": "fcea8b155d77",
+    "chapters": [
+      {
+        "t": "Una guglia sul fiume",
+        "s": "Una piccola chiesa neogotica in riva al fiume. Ha subito pochi danni nel terremoto del duemilaventisei, ma ha perso la croce sulla sommità."
+      },
+      {
+        "t": "Contesto",
+        "s": "Un terremoto nel millenovecentoventicinque distrusse la cappella precedente. L’ingegnere Pablo Emilio Páez costruì questa chiesa tra il millenovecentoventisei e il millenovecentoquarantadue, ispirandosi al duomo di Ulm. Nel duemilaventisei i tecnici non hanno riscontrato danni strutturali gravi e i fedeli sono tornati in chiesa."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Alzate gli occhi verso la punta ora spoglia della guglia. Poi, all’interno, cercate l’antica statua del Señor de la Caña."
+      },
+      {
+        "t": "Le campane di San Antonio",
+        "s": "Sulla collina di San Antonio le campane sono sospese nelle aperture di un muro di mattoni. Confrontate quel profilo largo con la linea sottile di La Ermita sul fiume."
+      }
+    ]
+  },
+  "sights/cali/2": {
+    "name": "Bulevar del Río e Plaza Jairo Varela",
+    "source": "07fbb2420208",
+    "chapters": [
+      {
+        "t": "Una passeggiata fino alla tromba",
+        "s": "La città ha spostato una delle arterie principali in galleria e ha restituito il lungofiume ai pedoni. La passeggiata finisce davanti a una tromba gigantesca, un omaggio alla salsa."
+      },
+      {
+        "t": "Contesto",
+        "s": "Il viale è stato inaugurato nel duemilatredici sopra la galleria di Avenida Colombia. Passa accanto a La Ermita e al ponte Ortiz. Plaza Jairo Varela è dedicata al fondatore del Grupo Niche. La scultura a forma di tromba, del duemilaquindici, è stata dipinta di rosa nell’ottobre del duemilaventisei."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Fate qualche passo indietro e leggete la parola Niche nelle curve dei tubi della tromba."
+      },
+      {
+        "t": "I volti della salsa",
+        "s": "Al Museo de la Salsa, nel Barrio Obrero, le fotografie della famiglia Molina danno un volto alla musica. Cercate i gesti che un fotografo riesce a cogliere nello spazio di un solo battito."
+      }
+    ]
+  },
+  "sights/cali/3": {
+    "name": "Plaza de Cayzedo",
+    "source": "845741fbed39",
+    "chapters": [
+      {
+        "t": "I palazzi della piazza",
+        "s": "Palme, lustrascarpe e due bei palazzi degli anni venti e trenta del Novecento. Ammirateli dalla piazza."
+      },
+      {
+        "t": "Contesto",
+        "s": "L’Edificio Otero, del millenovecentoventisei, fu uno dei primi edifici in cemento armato della città. Il Palacio Nacional, del millenovecentotrentatré, fu progettato dall’architetto belga Joseph Martens. Sia il palazzo sia la cattedrale hanno subito danni nell’agosto del duemilaventisei e l’accesso è limitato."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Confrontate l’angolo smussato dell’Edificio Otero con le cupole del vicino Palacio Nacional."
+      },
+      {
+        "t": "Dalla piazza al lungofiume",
+        "s": "Sul Bulevar del Río si è ricavato spazio per passeggiare portando il traffico sottoterra. Osservate come cambia il modo di ritrovarsi lungo la riva di un fiume rispetto ai quattro lati di una piazza."
+      }
+    ]
+  },
+  "sights/cali/4": {
+    "name": "Museo La Tertulia",
+    "source": "a148a140093d",
+    "chapters": [
+      {
+        "t": "L’arte in riva al fiume",
+        "s": "Un museo d’arte moderna lungo il fiume. Anche l’edificio in cemento, del millenovecentosessantotto, fa parte della visita."
+      },
+      {
+        "t": "Contesto",
+        "s": "Scrittori e artisti fondarono La Tertulia nel millenovecentocinquantasei come circolo di discussione. Gli architetti Manuel Lago e Jaime Sáenz progettarono la sede sul fiume. La collezione è particolarmente ricca di stampe e altre opere su carta. Il museo ha chiuso per verifiche dopo il terremoto del duemilaventisei. Una guida del dicembre dello stesso anno riporta di nuovo gli orari abituali."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Prima fate un giro all’esterno. Davanti alle pareti delle sale corre un secondo schermo di cemento che le protegge dal sole."
+      },
+      {
+        "t": "Due modi di fare ombra",
+        "s": "All’orto botanico, osservate le ombre che si muovono sotto gli alberi lungo il fiume. Confrontate quel disegno mutevole con gli intervalli regolari nello schermo di cemento del museo."
+      }
+    ]
+  },
+  "sights/cali/5": {
+    "name": "Galería Alameda",
+    "source": "24be32d9b89d",
+    "chapters": [
+      {
+        "t": "A pranzo al mercato",
+        "s": "Venite con un buon appetito. In questo mercato troverete frutti che forse non conoscete e cucine che a pranzo servono piatti di mare della costa pacifica."
+      },
+      {
+        "t": "Contesto",
+        "s": "Il mercato risale al millenovecentocinquantacinque e conta centinaia di bancarelle. Cercate il lulo, il chontaduro e il borojó. Nelle cucine si preparano pesce e gamberi nel latte di cocco, come sulla costa del Pacifico."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Chiedete il chontaduro con sale e miele. È così che qui si mangia il frutto di questa palma."
+      },
+      {
+        "t": "Dalla palma al banco",
+        "s": "Cercate le palme lungo i sentieri dell’orto botanico. Immaginate un grappolo di chontaduro in alto, ben lontano da terra, molto prima che i frutti arrivino in una ciotola al mercato."
+      }
+    ]
+  },
+  "sights/cali/6": {
+    "name": "L’orto botanico di Cali",
+    "source": "2e75b28333f3",
+    "chapters": [
+      {
+        "t": "La foresta a due passi dal centro",
+        "s": "Ombra, uccelli e uno degli ultimi lembi di foresta secca della valle, a dieci minuti dal centro."
+      },
+      {
+        "t": "Contesto",
+        "s": "L’orto botanico protegge quattordici ettari di foresta tropicale secca lungo il fiume Cali. I sentieri passano tra palme, zone umide e aiuole di cactus. Una torre di legno si alza sopra le chiome degli alberi."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Salite sulla torre e cercate la linea dove la foresta secca incontra la fascia verde lungo il fiume."
+      },
+      {
+        "t": "Una protezione dal sole",
+        "s": "A La Tertulia, un secondo strato di cemento protegge le sale dal sole diretto. Ripensate agli strati di foglie tra voi e il cielo lungo il sentiero nella foresta."
+      }
+    ]
+  },
+  "sights/cali/7": {
+    "name": "Museo de la Salsa e Barrio Obrero",
+    "source": "7ddbaf483934",
+    "chapters": [
+      {
+        "t": "Le strade della salsa",
+        "s": "Scoprite dove è cresciuta la salsa di Cali, tra le fotografie di una famiglia e i muri dipinti delle strade qui intorno."
+      },
+      {
+        "t": "Contesto",
+        "s": "Carlos Alfredo Molina cominciò a fotografare qui le stelle della salsa di passaggio nel millenovecentosessantotto. La sua famiglia conserva oltre quarantamila fotografie. Nell’ottobre del duemilaventisei il quartiere ha inaugurato nuovi murales e sculture. Secondo il museo, dopo il terremoto i visitatori sono diminuiti drasticamente. La vostra visita è un aiuto concreto."
+      },
+      {
+        "t": "Da osservare",
+        "s": "Chiedete alla famiglia Molina con quale fotografia è cominciata la collezione."
+      },
+      {
+        "t": "Il nome e i volti",
+        "s": "In Plaza Jairo Varela fate qualche passo indietro rispetto alla tromba gigante. Le curve disegnano il nome del Grupo Niche. Qui nel Barrio Obrero le fotografie raccontano la storia un musicista alla volta."
+      }
+    ]
   }
 }

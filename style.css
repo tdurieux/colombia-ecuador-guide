@@ -1982,8 +1982,11 @@ body>header,footer,.section-nav,.fbar,.zoomb,.tabs,.skip,.sv,.padd,.food-plan,.m
   .dy.dy-lead>*{grid-column:1}
   .dy.dy-lead>.pic,.dy.dy-lead>.day-cover{grid-area:1/1}
   .dy.dy-lead>.pic{aspect-ratio:auto;align-self:stretch;min-height:clamp(224px,58cqw,370px)}
+  /* The day title already occupies the bottom of the lead photograph. */
+  .dy.dy-lead .ag-inline .ag-image .ag-inline-caption{display:none}
+  .dy.dy-lead .ag-inline .ag-image .ag-credit{inset:0 auto auto 0;max-width:calc(100% - 60px);padding:5px 8px;background:#071a19bf}
   .dy.dy-lead>.day-cover{
-    position:relative;z-index:1;pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;
+    position:relative;z-index:2;pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;
     justify-content:flex-end;gap:5px;padding:74px clamp(15px,4cqw,24px) clamp(16px,4cqw,24px);
     background:linear-gradient(180deg,transparent 34%,rgba(4,20,20,.86) 100%);
     color:#fffef4;text-shadow:0 1px 5px #06120f99
