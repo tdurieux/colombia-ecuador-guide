@@ -319,7 +319,7 @@ const AudioGuide = (() => {
     const {kind, agOpen:id, title} = button.dataset;
     const script = button.hasAttribute("data-script");
     // Moving on from a guide takes its page along, unless another page is open.
-    const page = button.closest(".ag-finish") && location.hash === GuideLinks.get(player.el.dataset.agId)?.href && GuideLinks.get(id)?.href;
+    const page = button.closest(".ag-next") && location.hash === GuideLinks.get(player.el.dataset.agId)?.href && GuideLinks.get(id)?.href;
     const el = loadPlayer(kind,id,title);
     if (button.isConnected) opener = button;
     const play = el.querySelector("[data-ag-play]");
@@ -1100,11 +1100,8 @@ const AudioGuide = (() => {
       };
     });
   }
-  const finish = rows => rows.length ? `<div class="ag-finish" role="region" aria-label="Listen next" hidden>
-    <h3>Listen next</h3>
-    ${rows.map(row => `<button type="button" data-ag-open="${esc(row.id)}" data-kind="${row.kind}" data-title="${esc(row.title)}" aria-label="Listen to ${esc(row.title)}, ${row.length}">
-      ${row.photo ? `<img src="${esc(row.photo)}" alt="" loading="lazy">` : ""}<strong>${esc(row.title)}</strong><span>${PLAY}${row.length}</span></button>`).join("")}
-  </div>` : "";
+  const nextCards = rows => rows.map(row => `<button type="button" data-ag-open="${esc(row.id)}" data-kind="${row.kind}" data-title="${esc(row.title)}" title="${esc(row.title)} · ${row.length}" aria-label="Listen to ${esc(row.title)}, ${row.length}">
+      ${row.photo ? `<img src="${esc(row.photo)}" alt="" loading="lazy">` : ""}<strong>${esc(row.title)}</strong><span>${PLAY}<b>${row.length}</b></span></button>`).join("");
 
   function card(kind, id, title, previous) {
     const item = entry(kind, id);
@@ -1175,7 +1172,7 @@ const AudioGuide = (() => {
     <div class="ag-results" aria-live="polite" hidden></div>
   </div>
   <div id="${name}-tr" class="ag-tr" hidden>${script}${reading ? `<div class="ag-reading"><b>Further reading</b>${reading}</div>` : ""}<button type="button" class="ag-copy" data-ag-copy>Copy script</button></div>
-  ${finish(nextUp)}
+  ${nextUp.length ? `<div class="ag-finish ag-next" role="region" aria-label="Listen next" hidden><h3>Listen next</h3>${nextCards(nextUp)}</div>` : ""}
   </div>
   <div class="ag-field-status" role="status" hidden><span></span></div>
   <div class="ag-playback">
@@ -1183,7 +1180,7 @@ const AudioGuide = (() => {
       <p class="ag-chapter"><strong>${esc(item.chapters[0].t)}</strong><small>1 / ${item.chapters.length}</small></p>
       <div class="ag-heading">
       <button type="button" class="ag-hd" data-ag-expand aria-expanded="true">
-        <span class="ag-peek"><span class="ag-thumb" hidden><img alt=""></span>${CHEVRON}${nextUp[0]?.photo ? `<img class="ag-next-photo" src="${esc(nextUp[0].photo)}" alt="" loading="lazy">` : ""}</span>
+        <span class="ag-peek"><span class="ag-thumb" hidden><img alt=""></span>${CHEVRON}</span>
         <span class="ag-caption">
           <strong title="${esc(title)}">${esc(title)}</strong>
           <span class="ag-sub">
@@ -1192,8 +1189,8 @@ const AudioGuide = (() => {
             <span class="ag-left"></span>
           </span>
         </span>
-        ${nextUp[0] ? `<span class="ag-caption ag-next-up"><strong>${esc(nextUp[0].title)}</strong><span class="ag-sub"><span>Listen next · ${nextUp[0].length}</span></span></span>` : ""}
       </button></div>
+      ${nextUp.length ? `<div class="ag-soon ag-next" role="group" aria-label="Listen next">${nextCards(nextUp)}</div>` : ""}
       <div class="ag-timeline">
         ${track ? `<div class="ag-progress">
           <span>0:00</span>
@@ -1461,8 +1458,11 @@ const AudioGuide = (() => {
   function complete(state, done) {
     const { el, progress, track } = state;
     if (!state.finish || el.hasAttribute("data-done") === done) return;
+    // The cards replace the playback buttons on the small bar. Keep the keyboard there.
+    const focused = done && el.classList.contains("mini") && document.activeElement?.closest(".ag-ctl,.ag-options") && el.contains(document.activeElement);
     el.toggleAttribute("data-done", done);
     state.finish.hidden = !done;
+    if (focused) el.querySelector(".ag-soon button").focus({preventScroll:true});
     if (done && !el.classList.contains("mini")) panel(el, "tr");
     if (!done) position(state, state.cue ?? state.media?.currentTime ?? state.time ?? 0);
     else if (track) {
