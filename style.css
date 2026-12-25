@@ -1592,6 +1592,7 @@ body>header,footer,.section-nav,.fbar,.zoomb,.tabs,.skip,.sv,.padd,.food-plan,.m
 .ag-languages{display:grid;align-content:center;gap:2px;width:146px;padding:0 6px 0 5px;border-left:1px solid var(--line)}
 .ag .ag-languages button{height:44px;padding:0 14px;border-radius:12px;justify-content:start;font:600 15px/1 Archivo,sans-serif}
 .ag .ag-languages button:hover{background:color-mix(in srgb,var(--sea) 9%,transparent);color:var(--ink)}
+.ag .ag-languages button[aria-busy]{opacity:.5}
 .ag .ag-languages button[aria-pressed=true]{background:var(--lit);color:var(--sea)}
 .ag .ag-languages button:focus-visible{outline:2px solid var(--sea);outline-offset:-2px}
 .ag-drum{

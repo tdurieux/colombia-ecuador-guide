@@ -27,6 +27,19 @@ const AudioGuide = (() => {
     <button type="button" data-ag-listen>${PLAY}<span></span></button>
   </div>`;
 
+  // The timings and the translated guides are large. They arrive after the first page,
+  // and the translations only for a listener who uses them.
+  const asked = {}, version = typeof document !== "undefined" && document.currentScript?.src.match(/\?v=\d+/)?.[0] || "";
+  const fetchFile = file => asked[file] ||= new Promise(done => {
+    const script = document.createElement("script");
+    script.src = file + version;
+    script.onload = () => done(true);
+    script.onerror = () => { script.remove(); delete asked[file]; done(false); };
+    document.head.append(script);
+  });
+  const fetchLanguages = () => fetchFile("audio/languages.js");
+  const files = () => [fetchFile("audio/recordings.js"), ...(language === "en" ? [] : [fetchLanguages()])];
+
   let active = null, language = "en";
   const languages = { en: "English", fr: "Français", it: "Italiano" };
   const languageKey = "guide.audio.language";
@@ -45,6 +58,7 @@ const AudioGuide = (() => {
     if (language === saved) return;
     language = saved;
     refreshDurations();
+    if (language !== "en") fetchLanguages().then(refreshDurations);
   }
 
   // A translation is usable only with the English script it was reviewed against.
@@ -70,7 +84,7 @@ const AudioGuide = (() => {
   const settingsLabel = (lang, menu) => (menu ? "Speed and language, " : "Speed, ") + speed + "×" + (menu ? ", " + languages[lang] : "");
   // One gear for speed and, when a guide is translated, the language.
   function settings(key, lang, name) {
-    const codes = Object.keys(languages).filter(code => code === "en" || translation(key, code));
+    const codes = Object.keys(languages).filter(code => code === "en" || typeof GUIDE_AUDIO_LANGUAGES === "undefined" || translation(key, code));
     const menu = codes.length > 1;
     return `<button type="button" data-ag-set popovertarget="${name}-settings" aria-label="${settingsLabel(lang, menu)}" title="${menu ? "Speed and language" : "Speed"}">${GEAR}${speedRoll(speed)}</button>
         <div id="${name}-settings" class="ag-pop ag-settings" popover="auto" role="group" aria-label="${menu ? "Speed and language" : "Speed"}">
@@ -86,7 +100,7 @@ const AudioGuide = (() => {
     const key = kind + "s/" + id;
     const local = translation(key);
     if (local) return { ...local.track, src: `audio/${language}/${key}.mp3?rev=${local.track.version}` };
-    const track = typeof GUIDE_AUDIO !== "undefined" && GUIDE_AUDIO[key];
+    const track = typeof GUIDE_AUDIO === "undefined" ? undefined : GUIDE_AUDIO[key];
     return track && { ...track, src: `audio/${key}.mp3?rev=${track.version}` };
   }
   const clock = t => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
@@ -2041,9 +2055,15 @@ const AudioGuide = (() => {
       const idx = Math.max(0, state.track.starts.findLastIndex(t => t <= saved + .025));
       prepare(idx, saved, paragraphOffset(state, idx, saved));
     }
-    el.querySelector(".ag-languages")?.addEventListener("click", event => {
+    el.querySelector(".ag-languages")?.addEventListener("click", async event => {
       const button = event.target.closest("[data-ag-language]");
       if (!button) return;
+      if (button.dataset.agLanguage !== "en" && typeof GUIDE_AUDIO_LANGUAGES === "undefined") {
+        button.setAttribute("aria-busy", "true");
+        const ready = await fetchLanguages();
+        button.removeAttribute("aria-busy");
+        if (!ready || !el.isConnected) return;
+      }
       rates.hidePopover();
       language = button.dataset.agLanguage;
       try { localStorage.setItem(languageKey, language); } catch {}
@@ -2272,7 +2292,7 @@ const AudioGuide = (() => {
     }
     sceneController?.card(open);
   }
-  return { link, passage, mount, mapCard, compare, updateLinks };
+  return { link, passage, mount, mapCard, compare, updateLinks, files };
 })();
 
 // Only decode the open recording. The same catalogue supplies the MP3

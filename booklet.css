@@ -23,7 +23,10 @@
 .bk-p{--paper:#fff;--teal:#116768;--deep:#115b5d;--cream:#fff9e6;--ink:#1a3534;--soft:#465e58;--line:#b7c8bc;background:var(--paper);color:#182c2b}
 .bk-p,.bk-d,.bk-gh{--rule:.34mm solid var(--z,var(--teal))}
 .bk-p{width:210mm;height:297mm;overflow:hidden;position:relative;display:flex;flex-direction:column;font:400 10.6pt/1.42 Archivo,"Segoe UI",sans-serif;text-align:left;hyphens:manual;font-kerning:normal}.bk-p *{box-sizing:border-box}.bk-p p{max-width:none!important;margin:0}.bk-p ul,.bk-p ol,.bk-p dl,.bk-p dd{margin:0;padding:0;list-style:none}.bk-p .ic{width:1.25em;height:1.25em;stroke-width:1.9}.bk-p small{font-size:9pt;line-height:1.35;color:var(--soft);display:block}
-.bk-in{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:15mm 17mm 20mm;position:relative}.bk-p.odd .bk-in{padding-left:18mm;padding-right:16mm}.bk-p.even .bk-in{padding-left:16mm;padding-right:18mm}
+.bk-in{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:15mm 17mm 20mm;position:relative}
+/* Chrome 161 never finishes measuring the columns when this starts from their content height. */
+.bk-in:has(>.bk-cols){flex-basis:0}
+.bk-p.odd .bk-in{padding-left:18mm;padding-right:16mm}.bk-p.even .bk-in{padding-left:16mm;padding-right:18mm}
 /* The measuring copy has no parity yet. Keep the sum of the two margins fixed. */
 .bk-p:is(.bk-stop,.bk-dir,.bk-days,.bk-chk){--inner:15mm;--outer:12mm;--gutter:7mm;--left:var(--inner);--right:var(--outer)}
 .bk-p.even{--left:var(--outer);--right:var(--inner)}

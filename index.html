@@ -20,8 +20,31 @@
 <link rel="preload" href="map/land.webp" as="image">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=200">
+<link rel="preload" href="style.css?v=203" as="style">
+<style>/* The loading screen. It is complete in this file, so it shows before the styles and the guide arrive. */
+#boot{position:fixed;inset:0;z-index:9999;display:grid;place-content:center;justify-items:center;gap:22px;padding:24px;background:#fcfaf3;color:#106466;font:600 15px/1.4 Archivo,system-ui,sans-serif;text-align:center;transition:opacity .25s}
+#boot svg{width:min(300px,78vw);height:auto;overflow:visible;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#boot .way{opacity:.22}#boot .done{stroke-dasharray:1 1.1;stroke-dashoffset:calc(1 - var(--at,.03));transition:stroke-dashoffset .5s ease-out}
+#boot svg,#boot p{animation:boot .3s .15s both}#boot p{margin:0;color:#506461}#boot a{color:#106466;text-underline-offset:4px}
+#boot.off{opacity:0;pointer-events:none}
+@keyframes boot{from{opacity:0}}
+@media(prefers-color-scheme:dark){#boot{background:#112221;color:#8bd2c8}#boot p{color:#adc0b9}#boot a{color:#8bd2c8}}
+@media(prefers-reduced-motion:reduce){#boot,#boot *{transition:none!important;animation:none!important}}
+@media print{#boot{display:none}}
+</style>
+<noscript><style>#boot{display:none}</style></noscript>
 </head><body>
+<div id="boot"><svg viewBox="0 0 300 96" aria-hidden="true"><circle cx="226" cy="22" r="10"/>
+<path class="way" d="M2 82q6-6 12 0t12 0 12 0 12 0c14-1 22-8 32-15l10 5 13-10 32-40q6-5 13-1l27 33 13 9 17-19 9 5 23 24q8 7 20 9 6-6 12 0t12 0 12 0 12 0"/><path class="done" pathLength="1" d="M2 82q6-6 12 0t12 0 12 0 12 0c14-1 22-8 32-15l10 5 13-10 32-40q6-5 13-1l27 33 13 9 17-19 9 5 23 24q8 7 20 9 6-6 12 0t12 0 12 0 12 0"/></svg><p role="status">Opening the guide</p></div>
+<script>/* The line fills as the files arrive. The screen leaves with the first page. */
+{ const boot = document.getElementById("boot"), say = html => boot.querySelector("p").innerHTML = html, root = document.documentElement;
+  let got = 0, seen; const files = () => document.querySelectorAll("script[defer]").length + 1;
+  try { seen = new PerformanceObserver(list => { got += list.getEntries().filter(e => /\.(js|css)\?v=/.test(e.name)).length; boot.style.setProperty("--at", Math.min(1, Math.max(.03, got / Math.max(files(), 25)))); }); seen.observe({ type: "resource", buffered: true }); } catch {}
+  const slow = setTimeout(() => say("Slow connection, still loading"), 8000);
+  const page = new MutationObserver(() => { if (!document.getElementById("main")?.firstElementChild) return; page.disconnect(); seen?.disconnect(); clearTimeout(slow); boot.style.setProperty("--at", 1); boot.classList.add("off"); setTimeout(() => boot.remove(), 300); });
+  page.observe(root, { childList: true, subtree: true });
+  addEventListener("load", () => setTimeout(() => { if (window.GUIDE_OK) return; clearTimeout(slow); say('The guide did not load. <a href="">Try again</a>'); }, 1500)); }</script>
+<link rel="stylesheet" href="style.css?v=203">
 <a class="skip" href="#main">Skip to content</a>
 <noscript><p style="padding:20px">This guide needs JavaScript to show its map and pages.</p></noscript>
 <header><div class="w"><a class="brand" aria-label="Colombia and Ecuador overview" href="#overview"><svg aria-hidden="true" viewBox="0 0 64 42" fill="currentColor">
@@ -42,5 +65,5 @@
 <p>Photos load from Wikipedia and Wikimedia Commons with their credits. The drawings are our own, and stand in until a photo loads. Terrain, rivers, roads and towns: Natural Earth. Pins are approximate.</p></div></footer>
 <script>/* a browser that mixed files of two versions starts again with a clean copy, once */
 addEventListener("load", async () => { try { if (window.GUIDE_OK || sessionStorage.getItem("fresh")) return; sessionStorage.setItem("fresh", 1); for (const k of await caches.keys()) if (k.startsWith("guide-") && k !== "guide-photos") await caches.delete(k); const w = await navigator.serviceWorker.getRegistration(); if (w) await w.unregister(); location.reload(); } catch {} });</script>
-<script defer src="data.js?v=200"></script><script defer src="trips.js?v=200"></script><script defer src="food.js?v=200"></script><script defer src="venue-locations.js?v=200"></script><script defer src="days.js?v=200"></script><script defer src="icons.js?v=200"></script><script defer src="art.js?v=200"></script><script defer src="alt.js?v=200"></script><script defer src="config.js?v=200"></script><script defer src="map.js?v=200"></script><script defer src="basemap.js?v=200"></script><script defer src="planner.js?v=200"></script><script defer src="gmap.js?v=200"></script><script defer src="photos/catalog.js?v=200"></script><script defer src="photos/venues.js?v=200"></script><script defer src="photos.js?v=200"></script><script defer src="travel.js?v=200"></script><script defer src="explore.js?v=200"></script><script defer src="dayplan.js?v=200"></script><script defer src="visit.js?v=200"></script><script defer src="audio/recordings.js?v=200"></script><script defer src="audio/languages.js?v=200"></script><script defer src="field/notes.js?v=200"></script><script defer src="field-guide.js?v=200"></script><script defer src="guide-links.js?v=200"></script><script defer src="audioguide.js?v=200"></script><script defer src="place.js?v=200"></script><script defer src="board.js?v=200"></script><script defer src="app.js?v=200"></script>
+<script defer src="data.js?v=203"></script><script defer src="trips.js?v=203"></script><script defer src="food.js?v=203"></script><script defer src="venue-locations.js?v=203"></script><script defer src="days.js?v=203"></script><script defer src="icons.js?v=203"></script><script defer src="art.js?v=203"></script><script defer src="alt.js?v=203"></script><script defer src="config.js?v=203"></script><script defer src="map.js?v=203"></script><script defer src="basemap.js?v=203"></script><script defer src="planner.js?v=203"></script><script defer src="gmap.js?v=203"></script><script defer src="photos/catalog.js?v=203"></script><script defer src="photos/venues.js?v=203"></script><script defer src="photos.js?v=203"></script><script defer src="travel.js?v=203"></script><script defer src="explore.js?v=203"></script><script defer src="dayplan.js?v=203"></script><script defer src="visit.js?v=203"></script><script defer src="field/notes.js?v=203"></script><script defer src="field-guide.js?v=203"></script><script defer src="guide-links.js?v=203"></script><script defer src="audioguide.js?v=203"></script><script defer src="place.js?v=203"></script><script defer src="board.js?v=203"></script><script defer src="app.js?v=203"></script>
 </body></html>
