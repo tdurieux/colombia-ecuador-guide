@@ -354,51 +354,150 @@ const GMap = (() => {
 
   // Live tiles only. Keep failures and cached images separate by provider.
   const TILES = framed ? "" : typeof MAP_TILES == "string" ? MAP_TILES : "https://tile.openstreetmap.org/{z}/{x}/{y}.png", FROM = 5;
-  const token = typeof MAPBOX_TOKEN === "string" && /^pk\.[\w.-]+$/.test(MAPBOX_TOKEN.trim()) ? MAPBOX_TOKEN.trim() : "";
+  const token = (() => {
+    const re = /^pk\.[\w.-]+$/;
+    const decode = s => { try { return atob(s.trim()); } catch { return ""; } };
+    const list = typeof MAPBOX_TOKENS !== "undefined" && Array.isArray(MAPBOX_TOKENS)
+      ? MAPBOX_TOKENS.map(t => typeof t === "string" ? decode(t) : "").filter(t => re.test(t))
+      : [];
+    if (list.length === 1) return list[0];
+    if (list.length > 1) {
+      // The token is part of the HTTP cache key. Keep URLs stable across
+      // visits without copying a token into the guide's saved settings.
+      const key = "guide.mapbox.slot";
+      try {
+        const slot = localStorage.getItem(key);
+        if (slot !== null && /^\d+$/.test(slot) && +slot < list.length) return list[+slot];
+        const chosen = Math.floor(Math.random() * list.length);
+        localStorage.setItem(key, String(chosen));
+        return list[chosen];
+      } catch {
+        return list[0];
+      }
+    }
+    return typeof MAPBOX_TOKEN === "string" && re.test(MAPBOX_TOKEN.trim()) ? MAPBOX_TOKEN.trim() : "";
+  })();
   const mapbox = token && typeof MAP_TILES !== "string" && TILES ? {
     url: `https://api.mapbox.com/styles/v1/mapbox/satellite-v9/tiles/512/{z}/{x}/{y}${window.devicePixelRatio > 1.4 ? "@2x" : ""}.webp?access_token=${enc(token)}`,
     bad: 0, retryAt: 0, cache: new Map
   } : null;
+  // Share only the server's cooldown across tabs, never the token or tile URLs.
+  const cooldownKey = "guide.mapbox.retryAt";
+  if (mapbox) {
+    try { mapbox.retryAt = Number(localStorage.getItem(cooldownKey)) || 0; } catch {}
+    addEventListener("storage", event => {
+      if (event.key === cooldownKey) mapbox.retryAt = Math.max(mapbox.retryAt, Number(event.newValue) || 0);
+    });
+  }
   const roads = { url: TILES, bad: 0 };
   const satellite = {
     url: "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/{z}/{y}/{x}.jpg", bad: 0
   };
-  const sq = new Map, onTile = new Set; let tell = 0;
-  const news = () => { clearTimeout(tell); tell = setTimeout(() => onTile.forEach(f => f()), 90); };
+  // One queue across the page, the audio player and the historical comparison.
+  // Cache hits paint immediately. Only the latest settled view can start downloads.
+  const sq = new Map, batches = new Map;
+  let loading = 0;
+  function cancelTiles(m) {
+    clearTimeout(m.tileTimer);
+    batches.delete(m);
+  }
+  async function loadTile(image, source, url) {
+    // An <img> alone cannot tell a 429 from a successful placeholder tile.
+    if (source !== mapbox) {
+      image.src = url;
+      return;
+    }
+    try {
+      // Reuse fresh disk entries across sessions. Leave expiry, revalidation
+      // and eviction to the browser using the tile's own Cache-Control.
+      const response = await fetch(url, { cache: "default" });
+      if (!response.ok) {
+        if (response.status === 429) {
+          const after = response.headers.get("Retry-After");
+          const now = Date.now();
+          const until = /^\d+$/.test(after) ? now + Number(after) * 1000 : Date.parse(after);
+          source.retryAt = Math.max(source.retryAt, now + 60000, Number.isFinite(until) ? until : 0);
+          try { localStorage.setItem(cooldownKey, String(source.retryAt)); } catch {}
+        }
+        throw new Error("Tile unavailable");
+      }
+      image.src = URL.createObjectURL(await response.blob());
+    } catch {
+      image.dispatchEvent(new Event("error"));
+    }
+  }
+  function pump() {
+    if (document.hidden || navigator.onLine === false) return;
+    for (const [m, batch] of batches) {
+      const { source, jobs } = batch;
+      if (!visible(m) || source.retryAt > Date.now() || source.bad >= (source === roads ? 6 : 3)) {
+        batches.delete(m);
+        continue;
+      }
+      while (jobs.length && loading < 4) {
+        const { key, z, x, y } = jobs.shift();
+        const cache = source.cache || sq;
+        // A second view may already be loading this exact tile.
+        if (cache.has(key)) continue;
+        const image = new Image();
+        image.decoding = "async";
+        cache.set(key, image);
+        loading++;
+        image.onload = image.onerror = event => {
+          loading--;
+          if (source === mapbox && image.src.startsWith("blob:")) URL.revokeObjectURL(image.src);
+          image.onload = image.onerror = null;
+          if (event.type === "load") {
+            image.ok = true;
+            source.bad = 0;
+          } else if (source === mapbox) {
+            cache.delete(key);
+            source.retryAt = Math.max(source.retryAt, Date.now() + 60000);
+          } else {
+            image.bad = true;
+            source.bad++;
+          }
+          for (const view of live) {
+            if (view.tileKeys?.has(key)) view.eng.refreshTiles();
+          }
+          pump();
+        };
+        loadTile(image, source, source.url.replace("{z}", z).replace("{x}", x).replace("{y}", y));
+      }
+      if (!jobs.length) batches.delete(m);
+      if (loading >= 4) break;
+    }
+  }
+  function visible(m) {
+    if (document.hidden || !m.inView || m.dead || !m.el.isConnected) return false;
+    const modal = document.querySelector("dialog:modal");
+    if (modal && !modal.contains(m.el)) return false;
+    const rect = m.el.getBoundingClientRect();
+    return rect.width && rect.height && rect.right > 0 && rect.bottom > 0 &&
+      rect.left < innerWidth && rect.top < innerHeight && getComputedStyle(m.el).visibility === "visible";
+  }
+  const resumeMaps = () => live.forEach(m => m.eng?.visibility?.());
+  addEventListener("visibilitychange", resumeMaps);
+  addEventListener("pageshow", resumeMaps);
+  addEventListener("close", e => { if (e.target.tagName === "DIALOG") resumeMaps(); }, true);
   addEventListener("online", () => {
     roads.bad = satellite.bad = 0;
-    if (mapbox) mapbox.retryAt = 0;
     sq.forEach((t, k) => t.bad && sq.delete(k));
-    news();
+    resumeMaps();
   });
-  const tile = (source, z, x, y, ask) => {
-    // Keep the larger 512/1024 px satellite tiles out of the street tile cache.
-    const cache = source.cache || sq;
-    const k = (source === roads ? "road" : "sat") + "/" + z + "/" + x + "/" + y;
-    let t = cache.get(k);
-    if (t) { cache.delete(k); cache.set(k, t); return t; }
-    if (!ask) return;
-    t = new Image;
-    t.decoding = "async";
-    cache.set(k, t);
-    t.onload = () => { t.ok = 1; source.bad = 0; news(); };
-    t.onerror = () => {
-      if (source === mapbox) {
-        cache.delete(k);
-        source.retryAt = Date.now() + 60000;
-        news();
-      } else {
-        t.bad = 1;
-        if (++source.bad >= 3) news();
-      }
-    };
-    t.src = source.url.replace("{z}", z).replace("{x}", x).replace("{y}", y);
-    if (cache === sq && sq.size > 420) sq.delete(sq.keys().next().value);
-    return t;
-  };
+  function trim(cache, limit) {
+    if (cache.size <= limit) return;
+    const views = [...live];
+    for (const [key, image] of cache) {
+      if (!image.ok && !image.bad) continue;
+      if (views.some(m => m.tileKeys?.has(key))) continue;
+      cache.delete(key);
+      if (cache.size <= limit) break;
+    }
+  }
   const streets = s => !!TILES && s > FROM && roads.bad < 6;
   const latOf = (y, n) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, rowOf = (lat, n) => { const f = lat * Math.PI / 180; return (1 - Math.asinh(Math.tan(f)) / Math.PI) / 2 * n; };
-  function squares(c, W, H, s, tx, ty, source, ask, density) {
+  function squares(c, W, H, s, tx, ty, source, view, density) {
     // Shared tile edges must hit a whole canvas pixel at every pixel density.
     const snap = x => Math.round(x * density) / density;
     // 512 px tiles cover the same area as four 256 px tiles one level higher.
@@ -406,12 +505,24 @@ const GMap = (() => {
     const offset = source === mapbox ? -1 : window.devicePixelRatio > 1.4 ? .45 : 0;
     const top = Math.max(6, Math.min(source === satellite ? 14 : 19, Math.round(tileZoom(s) + offset))); let all = 0, got = 0;
     for (const z of [top - 3, top - 2, top - 1, top]) { const n = 2 ** z, col = px => ((px - tx) / s / MAP.k + MAP.lon0 + 180) / 360 * n, row = py => rowOf(MAP.latT - (py - ty) / s / MAP.k, n), px = x => snap(X(x / n * 360 - 180) * s + tx), py = y => snap(Y(latOf(y, n)) * s + ty);
-      for (let y = Math.floor(row(0)); y <= Math.floor(row(H)); y++) for (let x = Math.floor(col(0)); x <= Math.floor(col(W)); x++) { const t = tile(source, z, x, y, ask && z == top); if (z == top) { all++; t?.ok && got++; } if (t?.ok) { const a = px(x), b = py(y); c.drawImage(t, a, b, px(x + 1) - a, py(y + 1) - b); } } }
-    // Keep at least the full viewport even on a large display. Evicting a
-    // visible tile during this pass would request it again on every redraw.
-    if (source === mapbox) {
-      const keep = Math.max(32, all * 2);
-      while (mapbox.cache.size > keep) mapbox.cache.delete(mapbox.cache.keys().next().value);
+      const cache = source.cache || sq;
+      for (let y = Math.floor(row(0)); y <= Math.floor(row(H)); y++) for (let x = Math.floor(col(0)); x <= Math.floor(col(W)); x++) {
+        const key = (source === roads ? "road" : source === mapbox ? "mb" : "sat") + "/" + z + "/" + x + "/" + y;
+        const t = cache.get(key);
+        const a = px(x), b = py(y), right = px(x + 1), bottom = py(y + 1);
+        // The extra canvas border smooths pans. Never fetch tiles just for it.
+        const margin = view.margin;
+        if (z === top && right > margin && bottom > margin && a < W - margin && b < H - margin) {
+          all++;
+          view.keys.add(key);
+          if (t) {
+            cache.delete(key);
+            cache.set(key, t);
+            if (t.ok) got++;
+          } else view.jobs.push({ key, z, x, y });
+        }
+        if (t?.ok) c.drawImage(t, a, b, right - a, bottom - b);
+      }
     }
     return got / all;
   }
@@ -438,7 +549,7 @@ const GMap = (() => {
     c.fillStyle = "#a8ccca"; c.fill(G.lake, "evenodd"); c.strokeStyle = "rgba(74,112,134,.6)"; c.lineWidth = .7 * px; c.stroke(G.lake);
     if (s > 1.5) { c.setLineDash([3 * px, 3 * px]); c.strokeStyle = "rgba(90,84,74,.38)"; c.lineWidth = .8 * px; c.stroke(G.adm); c.setLineDash([]); }
     [[2, 1.9, "#fff", "#cfc4b2", 2.2, 1.1], [1, 1, "#fff", "#c9ae86", 2.8, 1.5], [0, -.4, "#fff", "#c98f45", 3.4, 1.8]].forEach(([i, from, a, b, w, v]) => { if (z < from || s > 90) return; const f = Math.min(1.5, .72 + Math.max(0, z) * .16); c.strokeStyle = a; c.globalAlpha = .85; c.lineWidth = w * f * px; c.stroke(G.road[i]); c.globalAlpha = 1; c.strokeStyle = b; c.lineWidth = v * f * px; c.stroke(G.road[i]); });
-    const street = o.streets && (c.save(), c.setTransform(o.D, 0, 0, o.D, 0, 0), squares(c, W, H, s, tx, ty, o.streets, o.ask, o.D)); if (o.streets) c.restore();
+    const street = o.streets && (c.save(), c.setTransform(o.D, 0, 0, o.D, 0, 0), squares(c, W, H, s, tx, ty, o.streets, o.view, o.D)); if (o.streets) c.restore();
     if (!street && !o.small && s < 2) {
       // Four-degree graticule, fixed to the geography as the map moves.
       c.beginPath();
@@ -575,18 +686,45 @@ const GMap = (() => {
     const place = () => { if (r) { const k = s / r.s; cv.style.transform = `translate(${tx - (r.m + r.tx) * k}px,${ty - (r.m + r.ty) * k}px) scale(${k})`; } P.box.style.transform = `translate(${tx}px,${ty}px)`; layer.setAttribute("transform", `translate(${tx} ${ty}) scale(${s})`); m.opt.onTransform?.(); };
     const pinsAt = () => { boxes = P.layout((lat, lon) => [X(lon) * s, Y(lat) * s], tx, tileZoom(s), ty); };
     let up1 = false; const first = () => { up1 = true; Object.keys(wide).forEach(k => delete wide[k]); if (m.eng) { pinsAt(); draw(); } }; ["land", "sea", "wide"].forEach(img); const loaded = () => ["land", "sea", "wide"].every(n => pics[n].source); up1 = loaded(); setTimeout(() => up1 || first(), 1200);
-    const draw = () => { clearTimeout(late); if (!up1) { r = { s, tx, ty, m: 0 }; place(); return; } const [W, H] = size(), tiles = source(), M = Math.round(Math.min(W, H) * (tiles ? .16 : .3)), w = W + 2 * M, h = H + 2 * M; if (cv.width != Math.round(w * D) || cv.height != Math.round(h * D)) { cv.width = Math.round(w * D); cv.height = Math.round(h * D); cv.style.width = w + "px"; cv.style.height = h + "px"; }
-      r = { s, tx, ty, m: M }; c.setTransform(D, 0, 0, D, 0, 0); paint(c, w, h, s, tx + M, ty + M, { streets: tiles, ask: !flying, D, boxes: boxes.map(b => [b[0] + tx + M, b[1] + ty + M, b[2] + tx + M, b[3] + ty + M]), skip: m.rows.map(q => q.t) }); place();
-      const km = 111.3 / MAP.k / s, step = [.02, .05, .1, .2, .5, 1, 2, 5, 10, 20, 50, 100, 200, 500].filter(v => v / km < 110).at(-1) || 1; bar.firstChild.style.width = step / km + "px"; bar.lastChild.textContent = step < 1 ? step * 1000 + " m" : step + " km"; const no = m.el.querySelector(".nost"); osm.hidden = !tiles; if (no) no.hidden = !!tiles; bar.classList.toggle("up", !!tiles || !!no); if (!flying) m.opt.onMove?.(); };
+    let refresh;
+    const draw = (request = true) => {
+      if (request) {
+        clearTimeout(late);
+        cancelTiles(m);
+      }
+      if (!visible(m)) return;
+      if (!up1) { r = { s, tx, ty, m: 0 }; place(); return; }
+      const [W, H] = size(), previous = credited, tiles = source();
+      const M = Math.round(Math.min(W, H) * (tiles ? .16 : .3)), w = W + 2 * M, h = H + 2 * M;
+      if (cv.width !== Math.round(w * D) || cv.height !== Math.round(h * D)) {
+        cv.width = Math.round(w * D);
+        cv.height = Math.round(h * D);
+        cv.style.width = w + "px";
+        cv.style.height = h + "px";
+      }
+      const view = { margin: M, keys: new Set(), jobs: [], source: tiles };
+      r = { s, tx, ty, m: M }; c.setTransform(D, 0, 0, D, 0, 0); paint(c, w, h, s, tx + M, ty + M, { streets: tiles, view, D, boxes: boxes.map(b => [b[0] + tx + M, b[1] + ty + M, b[2] + tx + M, b[3] + ty + M]), skip: m.rows.map(q => q.t) }); place();
+      m.tileKeys = view.keys;
+      if (tiles) trim(tiles.cache || sq, tiles === mapbox ? 32 : 420);
+      // A repaint for newly arrived tiles should not restart the batch.
+      if (!request && tiles !== previous) cancelTiles(m);
+      if ((request || tiles !== previous) && !flying && (!on.size || !moved) && view.jobs.length) {
+        m.tileTimer = setTimeout(() => {
+          batches.set(m, view);
+          pump();
+        }, 140);
+      }
+      const km = 111.3 / MAP.k / s, step = [.02, .05, .1, .2, .5, 1, 2, 5, 10, 20, 50, 100, 200, 500].filter(v => v / km < 110).at(-1) || 1; bar.firstChild.style.width = step / km + "px"; bar.lastChild.textContent = step < 1 ? step * 1000 + " m" : step + " km"; const no = m.el.querySelector(".nost"); osm.hidden = !tiles; if (no) no.hidden = !!tiles; bar.classList.toggle("up", !!tiles || !!no); if (request && !flying) m.opt.onMove?.(); };
     let drew = 0; const bare = () => { const [W, H] = size(), k = s / r.s, x = tx - (r.m + r.tx) * k, y = ty - (r.m + r.ty) * k; return x > 0 || y > 0 || x + (W + 2 * r.m) * k < W || y + (H + 2 * r.m) * k < H || k > 2.2; };
     const soonDraw = (t = 110) => { clearTimeout(late); late = setTimeout(draw, t); };
     const jump = v => { cancelAnimationFrame(raf); flying = false; hold(v); s = v.s; tx = v.tx; ty = v.ty; pinsAt(); draw(); };
-    const fly = v => { hold(v); cancelAnimationFrame(raf); if (!r || calm() || document.hidden) return jump(v); const [W, H] = size(), a = { s, x: (W / 2 - tx) / s, y: (H / 2 - ty) / s }, b = { s: v.s, x: (W / 2 - v.tx) / v.s, y: (H / 2 - v.ty) / v.s }, t0 = performance.now(), T = 520;
+    const fly = v => { cancelTiles(m); hold(v); cancelAnimationFrame(raf); if (!r || calm() || !visible(m)) return jump(v); const [W, H] = size(), a = { s, x: (W / 2 - tx) / s, y: (H / 2 - ty) / s }, b = { s: v.s, x: (W / 2 - v.tx) / v.s, y: (H / 2 - v.ty) / v.s }, t0 = performance.now(), T = 520;
       if (Math.abs(a.s / b.s - 1) < .002 && Math.hypot(a.x - b.x, a.y - b.y) * s < 1) return jump(v);
       flying = true; if (v.s < s * .99) { const o = [s, tx, ty]; s = v.s; tx = v.tx; ty = v.ty; pinsAt(); draw(); [s, tx, ty] = o; }
       const tick = n => { const t = Math.min(1, (n - t0) / T), e = 1 - (1 - t) ** 3; s = a.s * (b.s / a.s) ** e; const q = Math.abs(b.s - a.s) < 1e-6 ? e : (1 / a.s - 1 / s) / (1 / a.s - 1 / b.s), x = a.x + (b.x - a.x) * q, y = a.y + (b.y - a.y) * q; tx = W / 2 - x * s; ty = H / 2 - y * s; pinsAt(); place(); if (t < 1 && n - drew > 70 && bare()) { drew = n; draw(); } if (t < 1) raf = requestAnimationFrame(tick); else jump(v); }; raf = requestAnimationFrame(tick); };
     const about = (f, x, y) => { const n = Math.min(MAX, Math.max(least(), s * f)); f = n / s; return { s: n, tx: x - (x - tx) * f, ty: y - (y - ty) * f }; };
     const zoom = (f, x, y) => {
+      cancelTiles(m);
       flying = false;
       cancelAnimationFrame(raf);
       const v = hold(about(f, x, y));
@@ -596,10 +734,10 @@ const GMap = (() => {
       // Reuse the scaled canvas during a pinch or wheel burst. Request the
       // final satellite level when the gesture settles instead of every step.
       if (f >= 1 && mapbox && m.opt.imagery && preferSatellite && tileZoom(s) >= localZoom) soonDraw();
-      else if (bare()) draw();
+      else if (!r || bare()) draw();
       else soonDraw();
     };
-    const shift = (dx, dy) => { const v = hold({ s, tx: tx + dx, ty: ty + dy }); tx = v.tx; ty = v.ty; if (P.hasPreview() || m.details.length && tileZoom(s) >= localZoom) pinsAt(); place(); if (r && Math.max(Math.abs(tx - r.tx), Math.abs(ty - r.ty)) > r.m * .85) draw(); };
+    const shift = (dx, dy) => { cancelTiles(m); const v = hold({ s, tx: tx + dx, ty: ty + dy }); tx = v.tx; ty = v.ty; if (P.hasPreview() || m.details.length && tileZoom(s) >= localZoom) pinsAt(); place(); if (r && Math.max(Math.abs(tx - r.tx), Math.abs(ty - r.ty)) > r.m * .85) draw(); };
     const view = (pts, pad = 40, far, deep = m.opt.street) => { const p = typeof pad == "number" ? { top: pad, right: pad, bottom: pad, left: pad } : pad, [W, H] = size(), xs = pts.map(q => X(q[1])), ys = pts.map(q => Y(q[0])), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), w = Math.max(60, W - p.left - p.right), h = Math.max(60, H - p.top - p.bottom);
       const n = deep && !streets(99) && pts.length < 2 ? 8 : deep ? Math.min(m.opt.fitLimit ?? 700, w / Math.max(x1 - x0, .08), h / Math.max(y1 - y0, .08)) : x1 - x0 < 1 && y1 - y0 < 1 ? (far ? 3 : 4.5) : Math.min(far ? 3.2 : 9, Math.min(w / Math.max(x1 - x0, 1), h / Math.max(y1 - y0, 1)));
       // On a tall Guide map the terrain can run out before all outlying islands fit.
@@ -616,7 +754,7 @@ const GMap = (() => {
     const move = e => { const o = on.get(e.pointerId); if (!o) return; const n = [e.clientX, e.clientY];
       if (on.size == 2) { const q = [...on].find(([i]) => i != e.pointerId)[1], b = el.getBoundingClientRect(), d = Math.hypot(o[0] - q[0], o[1] - q[1]); if (d > 5) zoom(Math.hypot(n[0] - q[0], n[1] - q[1]) / d, (n[0] + q[0]) / 2 - b.left, (n[1] + q[1]) / 2 - b.top); moved = 99; }
       else { moved += Math.abs(n[0] - o[0]) + Math.abs(n[1] - o[1]); shift(n[0] - o[0], n[1] - o[1]); } on.set(e.pointerId, n); };
-    const up = e => { if (!on.delete(e.pointerId)) return; if (moved > 6 || e.type != "pointerup") return soonDraw(60); const b = el.getBoundingClientRect(); m.opt.onClick?.(MAP.latT - (e.clientY - b.top - ty) / s / MAP.k, MAP.lon0 + (e.clientX - b.left - tx) / s / MAP.k); };
+    const up = e => { if (!on.delete(e.pointerId)) return; if (moved > 6 || e.type != "pointerup") return soonDraw(60); if (moved || !r) soonDraw(60); const b = el.getBoundingClientRect(); m.opt.onClick?.(MAP.latT - (e.clientY - b.top - ty) / s / MAP.k, MAP.lon0 + (e.clientX - b.left - tx) / s / MAP.k); };
     el.addEventListener("pointerdown", down); el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
     el.addEventListener("dblclick", e => { if (e.target.closest("button")) return; const b = el.getBoundingClientRect(); fly(about(2, e.clientX - b.left, e.clientY - b.top)); });
     el.style.touchAction = m.opt.page && !m.full ? "pan-y" : "none"; el.addEventListener("wheel", e => { if (m.opt.page && !m.opt.wheel && !m.full && !e.ctrlKey) return; e.preventDefault(); const b = el.getBoundingClientRect(); zoom(Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) / 320), e.clientX - b.left, e.clientY - b.top); }, { passive: false });
@@ -624,8 +762,27 @@ const GMap = (() => {
       // Use the same centre as fit() so repeated taps don't push a city off-screen.
       const padded = typeof p === "object" && m.details.length;
       fly(about(+b.dataset.z, padded ? (W + p.left - p.right) / 2 : W / 2, padded ? (H + p.top - p.bottom) / 2 : H / 2)); };
-    waiting.add(first); const fresh = () => TILES && s > FROM && !flying && draw(); onTile.add(fresh);
-    return { highlight: P.highlight, refreshPins: pinsAt, resizeHeight(delta) {
+    waiting.add(first);
+    const visibility = () => {
+      if (visible(m)) draw();
+      else {
+        cancelTiles(m);
+        m.tileKeys = null;
+      }
+    };
+    m.inView = typeof IntersectionObserver === "undefined";
+    const viewport = m.inView ? null : new IntersectionObserver(entries => {
+      m.inView = entries.at(-1).isIntersecting;
+      visibility();
+    });
+    viewport?.observe(m.el);
+    return { visibility, refreshTiles() {
+        if (refresh) return;
+        refresh = setTimeout(() => {
+          refresh = 0;
+          if (!flying && (!on.size || !moved) && m.eng) draw(false);
+        }, 60);
+      }, highlight: P.highlight, refreshPins: pinsAt, resizeHeight(delta) {
         jump({ s, tx, ty: ty + delta / 2 });
       }, touch: v => { el.style.touchAction = v; }, box: () => { const [W, H] = size(); return [MAP.latT - (H - ty) / s / MAP.k, MAP.lon0 - tx / s / MAP.k, MAP.latT + ty / s / MAP.k, MAP.lon0 + (W - tx) / s / MAP.k]; }, layout: () => { pinsAt(); draw(); }, fit(pts, pad, now, far, deep) {
         const target = view(pts, pad, far, deep);
@@ -641,12 +798,12 @@ const GMap = (() => {
         } else fly(v);
         return true; },
       pan: (lat, lon) => { const p = typeof m.pad == "number" ? { left: 40, right: 40, top: 40, bottom: 40 } : m.pad, x = X(lon) * s + tx, y = Y(lat) * s + ty, [W, H] = size(); if (x < p.left || y < p.top || x > W - p.right || y > H - p.bottom) fly({ s, tx: tx + p.left + (W - p.left - p.right) / 2 - x, ty: ty + p.top + (H - p.top - p.bottom) / 2 - y }); },
-      line, stop() { cancelAnimationFrame(raf); clearTimeout(late); waiting.delete(first); onTile.delete(fresh); m.el.innerHTML = ""; } };
+      line, stop() { cancelAnimationFrame(raf); clearTimeout(late); clearTimeout(refresh); cancelTiles(m); viewport?.disconnect(); waiting.delete(first); m.el.innerHTML = ""; } };
   }
 
   // the small map on a page of its own: a real one, made when it comes into view
   const small = new Set; const liven = el => { if (!el.isConnected) return; const [lat, lon] = el.dataset.at.split(",").map(Number), m = make(el, { page: true, street: 1, quiet: 1, gq: el.dataset.name }); small.add(m); m.set([{ k: "0", t: el.dataset.name, lat, lon, ic: el.dataset.ic || "pin", z: el.dataset.z, q: el.dataset.name }], { pad: 40 }); };
-  const near = typeof IntersectionObserver == "undefined" ? null : new IntersectionObserver(L => L.forEach(e => { if (e.isIntersecting) { near.unobserve(e.target); liven(e.target); } }), { rootMargin: "200px" });
+  const near = typeof IntersectionObserver == "undefined" ? null : new IntersectionObserver(L => L.forEach(e => { if (e.isIntersecting) { near.unobserve(e.target); liven(e.target); } }));
   const stills = root => { small.forEach(m => { if (!m.el.isConnected && !m.full) { m.stop(); small.delete(m); } }); root.querySelectorAll("[data-at]:not([data-shot])").forEach(e => { e.dataset.shot = 1; near ? near.observe(e) : liven(e); }); };
 
   // opt: page (map sits in a scrolling page), onPick(row), onClick(lat, lon)

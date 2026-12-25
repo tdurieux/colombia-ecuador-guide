@@ -17,7 +17,7 @@ Transport, under Trip, lists every flight, bus, boat and driver in date order wi
 ## Put it online
 
 1. Under Settings → Pages, select GitHub Actions as the publishing source.
-2. For high-resolution satellite imagery, set the repository Actions secret `MAPBOX_PUBLIC_TOKEN` to a Mapbox **public** token. Only browser-safe values belong here. The deployed page serves this token to visitors.
+2. For high-resolution satellite imagery, set the repository Actions secret `MAPBOX_PUBLIC_TOKENS` to a Mapbox **public** token or a comma-separated list of public tokens. The deployed page exposes these values to visitors.
 3. Push to `main` or run **Publish guide** manually. The workflow adds `config.js` to the Pages artifact. Your local `config.js` is ignored by Git.
 
 The site is public, and the itineraries show exact travel dates. `noindex` asks search engines to skip it, but anyone with the link can read it.
@@ -180,7 +180,9 @@ The Guide and trip maps show local recommendations from zoom 11.5. Tap a group t
 
 The Guide, Trip and audio player maps show regional [EOxCloudless](https://cloudless.eox.at/) imagery from zoom 9. When local pins appear at zoom 11.5, they switch to [Mapbox Satellite](https://docs.mapbox.com/map-styles/reference/satellite/) through maximum zoom. The folded map button switches to streets. Tap the satellite to return to imagery. The player remembers its own layer choice while zooming and changing scenes.
 
-For local use, set `MAPBOX_TOKEN` in `config.js` to a public token (`pk.`) with style read access. It is visible to visitors. Use a dedicated token with [URL restrictions](https://docs.mapbox.com/accounts/guides/tokens/) for the deployed site. The [Static Tiles API](https://docs.mapbox.com/api/maps/static-tiles/) counts tile requests toward your Mapbox account usage. The site requests 512 px tiles and uses @2x on high-density screens. The Mapbox logo comes from the [attribution guide](https://docs.mapbox.com/help/dive-deeper/attribution/).
+For local use, follow `config.example.js` or set `MAPBOX_TOKEN` in `config.js` to one public token (`pk.`) with style read access. It is visible to visitors. Use a dedicated token with [URL restrictions](https://docs.mapbox.com/accounts/guides/tokens/) for the deployed site. The [Static Tiles API](https://docs.mapbox.com/api/maps/static-tiles/) counts tile requests toward your Mapbox account usage. The site requests 512 px tiles and uses @2x on high-density screens. The Mapbox logo comes from the [attribution guide](https://docs.mapbox.com/help/dive-deeper/attribution/).
+
+The browser can reuse fresh satellite tiles across visits in the same profile. [Mapbox’s Static Tiles API](https://docs.mapbox.com/api/maps/static-tiles/) defaults to a 12-hour device cache. Each response’s cache headers determine its lifetime, and the browser can evict tiles earlier. With multiple tokens, the guide remembers the selected list index so the tile URLs stay stable. Reordering the list or switching screen density can cause a fresh download.
 
 An empty token or a failed Mapbox tile falls back to EOxCloudless. Imagery by [EOX](https://maps.eox.at/) contains modified Copernicus Sentinel data 2025, licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) for noncommercial use. Setting a custom `MAP_TILES` skips both satellite providers. The site does not save online map tiles for offline use.
 

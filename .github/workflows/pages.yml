@@ -27,18 +27,24 @@ jobs:
       - uses: actions/configure-pages@v5
       - name: Prepare the static guide
         env:
-          MAPBOX_PUBLIC_TOKEN: ${{ secrets.MAPBOX_PUBLIC_TOKEN }}
+          MAPBOX_PUBLIC_TOKENS: ${{ secrets.MAPBOX_PUBLIC_TOKENS }}
         run: |
           mkdir _site
           git archive HEAD | tar -x -C _site
           node <<'JS'
           const fs = require('node:fs');
-          const token = process.env.MAPBOX_PUBLIC_TOKEN || '';
-          if (token && !/^pk\.[\w.-]+$/.test(token)) {
-            throw new Error('Only a public Mapbox token may be published.');
+          const raw = process.env.MAPBOX_PUBLIC_TOKENS || '';
+          const re = /^pk\.[\w.-]+$/;
+          const tokens = raw.split(',').map(t => t.trim()).filter(Boolean);
+          for (const t of tokens) {
+            if (!re.test(t)) throw new Error('Only public Mapbox tokens may be published.');
           }
+          const encoded = tokens.map(t => Buffer.from(t).toString('base64'));
           const config = fs.readFileSync('config.example.js', 'utf8');
-          fs.writeFileSync('_site/config.js', config.replace('MAPBOX_TOKEN = ""', 'MAPBOX_TOKEN = ' + JSON.stringify(token)));
+          fs.writeFileSync('_site/config.js', config.replace(
+            'MAPBOX_TOKENS = []',
+            'MAPBOX_TOKENS = ' + JSON.stringify(encoded)
+          ));
           JS
       - uses: actions/upload-pages-artifact@v4
         with:
