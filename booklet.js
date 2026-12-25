@@ -100,7 +100,7 @@ const Booklet = x => {
   const dayList = r => { if (r != "trek") return Plan.days.map((d, i) => ({ i, t: Plan.date(i), p: d.p, h: r === "four" && Plan.date(i) === "2027-01-17" ? "" : d.h, n: Plan.title(i), L: Plan.steps(i), way: Plan.travel(i), tip: ROUTES.all.days[i] && DAY.all[i][5], ...Plan.extra(i) })).filter(d => r == "all" || (r == "four") == (d.t < "2027-01-18"));
     return ROUTES.trek.days.flatMap((q, i) => { const e = DAY.trek[i], o = []; for (let t = day(e[0]); t <= day(e[1] || e[0]); t.setDate(t.getDate() + 1)) { const s = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"), f = PP.plan(s, q[2])[0]; o.push({ t: s, p: f ? f[0].id : q[2].at(-1), h: e[2], n: q[1], L: f ? PP.own(f[0].id, f[2].steps) : [], way: o.length ? "" : q[4], tip: o.length ? "" : e[5], rain: f?.[2].rain, cost: f?.[2].cost }); } return o; }); };
   const chapters = (r, D) => { let C; if (r != "trek" && !Plan.changed()) C = CHAPTERS.map((c, k) => ({ n: c[0], who: c[2], ph: c[3], D: D.filter(d => d.i >= c[1] && d.i < (CHAPTERS[k + 1]?.[1] ?? 999)) })).filter(c => c.D.length);
-    else { C = []; D.forEach(d => { const k = d.h || d.p, c = C.at(-1); if (!c || c.ph != k && d.p != c.ph) C.push({ n: sh(by[k].n), who: d.t < "2027-01-18" ? 4 : 2, ph: k, D: [d] }); else c.D.push(d); }); }
+    else { C = []; D.forEach(d => { const k = d.h || d.p, c = C.at(-1); if (!c || c.ph != k && d.p != c.ph) C.push({ n: sh(by[k].n), who: peopleOn(d.t) === 2 ? 2 : 5, ph: k, D: [d] }); else c.D.push(d); }); }
     C.forEach((c, k) => { c.k = k + 1; c.z = z(c.ph); c.stops = [...new Set(c.D.map(d => d.p))]; }); return C; };
 
   /* pages */
@@ -238,7 +238,7 @@ const Booklet = x => {
   const opener = c => {
     const stops = c.stops.map(s => `<li class="z-${z(s)}"><span>${esc(sh(by[s].n))}</span><span>${metres(ALT[s])}</span><i data-pg="p-${s}"></i></li>`).join("");
     add("bk-op", `<div class="bk-opt">
-      ${masthead("Chapter " + twoDigits(c.k), span(c.D.map(d => d.t)) + " · " + (c.who == 4 ? "Four of us" : "The two of us"))}
+      ${masthead("Chapter " + twoDigits(c.k), span(c.D.map(d => d.t)) + " · " + (c.who == 5 ? "Five of us" : "The two of us"))}
       ${H(1, "bk-t1", esc(c.n))}<ul>${stops}</ul>
     </div>${pic(c.ph)}`, { z: c.z, bare: 1, tab: c.k, key: "c" + c.k });
   };
@@ -385,12 +385,12 @@ const Booklet = x => {
   };
   const entry = (e, kind, description) => {
     const food = kind === "eat", info = e[6], type = (food ? EATS : STAYS)[info.type][0];
-    const detail = [type, info.area].filter(Boolean).join(" · "), price = money$(food ? e[4] : info.level);
+    const detail = [type, info.area, info.friend && "Friends’ pick"].filter(Boolean).join(" · "), price = money$(food ? e[4] : info.level);
     const stays = !food && links.dates && staysFor(by[e[1]], state.key);
-    const dates = stays && (stays.length ? stays.map(n => a(availability(e, n), dm(n[0]))).join(" · ") : a(availability(e, null), "Check dates"));
+    const dates = info.booked ? a(e[5], "Booked, see the listing") : stays && (stays.length ? stays.map(n => a(availability(e, n), dm(n[0]))).join(" · ") : a(availability(e, null), "Check dates"));
     return `<div class="bk-e${description ? " big" : ""}">
       <p class="bk-name"><b>${venueName(e)}</b>${info.rare ? ico("star") : ""}${price ? `<i>${price}</i>` : ""}</p>
-      <small>${details(esc(detail), dates)}${siteIcon(e)}</small>
+      <small>${details(esc(detail), dates, food && links.names && info.menu && a(info.menu, "Menu"))}${siteIcon(e)}</small>
       ${venuePhotos(e)}
       ${description ? `<p>${esc(description)}</p>` : ""}
     </div>`;
@@ -430,6 +430,8 @@ const Booklet = x => {
     section("Local food", g.eat.map(e => `<div class="bk-e big"><p class="bk-name"><b>${esc(e.n)}</b></p><p>${esc(e.t)}</p></div>`));
     section("Where to eat", EAT.filter(e => e[1] === id).map(e => entry(e, "eat", e[2])), "eat");
     section("Where to sleep", STAY.filter(e => e[1] === id).map(e => entry(e, "sleep", e[3])), "sleep");
+    section("From friends", (FRIENDS[id] || []).flatMap(([group, rows]) => rows.map(([name, note, link]) =>
+      `<div class="bk-e big"><p class="bk-name"><b>${/^(#|https:|$)/.test(link) ? esc(name) : mapName(link, name)}</b></p><p>${esc(note || group)}</p></div>`)));
     return items;
   };
 

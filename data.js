@@ -57,12 +57,12 @@ const PLACES = [
  guide:["Jardín gathers around a flower-lined plaza of bright wooden chairs beneath a grey stone neo-Gothic basilica, with a tiny canyon reserve a few minutes away where scarlet cock-of-the-rock males display every late afternoon. Over the ridge, Jericó pairs steep bookish lanes with traditional leather carriel workshops.","If security tensions flare in the Sierra Nevada in February, these two towns make an effortless fallback."],
  todo:["Take a slow morning coffee on Jardín's main square","Watch the Andean cock-of-the-rock lek at Jardín de Rocas from 15:30","Visit Cueva del Esplendor waterfall by jeep and steep footpath in a group"],
  how:"About 4 hours south-west of Medellín by bus from Terminal del Sur.",tip:"The August 2026 earthquake damaged the interior of Jardín's basilica. Call ahead to check what is open."},
-{id:"barichara",n:"Barichara",c:"Colombia",lat:6.64,lon:-73.22,k:["architecture","hike"],trip:"two",when:"11–15 February",art:"earthtown",
+{id:"barichara",n:"Barichara",c:"Colombia",lat:6.64,lon:-73.22,k:["architecture","hike"],trip:"two",when:"12–15 February",art:"earthtown",
  one:"Whitewashed earth houses and sandstone streets above the old road to Guane.",
  guide:["Masons here still pack damp earth layer by layer inside timber shutters until solid tapia pisada walls emerge, a craft kept alive by a local trade school and applied to new homes today. Paired with white limewash, sage-green doors, clay roof tiles, and ochre sandstone slabs, Barichara is the most architecturally coherent town in Colombia.","Life moves slowly here. Give it two unhurried days to walk the cobbles, look closely at stone joints and timber thresholds, and linger over meals."],
  todo:["Walk the stone Camino Real downhill to Guane and ride back by tuk-tuk or bus","Visit the masonry, carpentry, and earth-building workshops at Escuela Taller","Tour the Taller de Papel paper workshop working with local fique fibre","Watch sunset from the rim overlooking the Suárez canyon"],
  how:"Fly to Bucaramanga, then drive 3 to 3.5 hours south through the Chicamocha canyon.",tip:"Confirm the Pescadero road and water supply before leaving Bucaramanga."},
-{id:"chicamocha",n:"Chicamocha canyon",c:"Colombia",lat:6.79,lon:-73.0,k:["hike","nature"],trip:"two",when:"Thursday 11 February",art:"canyon",
+{id:"chicamocha",n:"Chicamocha canyon",c:"Colombia",lat:6.79,lon:-73.0,k:["hike","nature"],trip:"two",when:"Friday 12 February",art:"canyon",
  one:"An Andean gorge crossed by old mule paths and a cable car between the high plateaux.",
  guide:["The Bucaramanga highway hugs the northern rim before plunging to the river floor and switchbacking out the far wall. The classic hike drops 885 vertical metres from Los Santos to Jordán, a near-deserted stone hamlet on the opposite side of the gorge from Barichara.","Arid, austere, and blistering by midday, the canyon offers cactus, goats, and almost no shade. Start at first light and pre-book your vehicle out of the bottom."],
  todo:["Cross the gorge on the Panachi cable car","Or descend the stone trail to Jordán with a guide if sleeping near Los Santos","Sample Santander's sun-dried cabro (goat) along the rim"],
@@ -92,7 +92,7 @@ const PLACES = [
  guide:["From the El Zaino gate, a two-hour trail threads humid forest, roots, and boulder-strewn coves to Cabo San Juan's twin bays. Howler monkeys announce themselves overhead; spotting endangered cotton-top tamarins takes patience and quiet.","Rip currents turn several dramatic beaches lethal. Swim at sheltered La Piscina, enter Cabo San Juan only under safe flags, and stay strictly out of the surf at Arrecifes."],
  todo:["Queue at El Zaino gate for the 8:00 opening","Walk out to Cabo San Juan and swim at La Piscina","Stop for grilled fish and coconut rice on the hike back"],
  how:"About 1 hour east of Santa Marta by bus or taxi to El Zaino.",tip:"Confirm the 2027 closure dates before setting out. Reopening on 16 February is uncertain. Carry your yellow fever certificate.",fee:"COP 81,000 low season (2026), plus compulsory insurance",src:["Tayrona park guide","https://parquetayrona.org/"],check:1},
-{id:"barranquilla",n:"Barranquilla Carnival",c:"Colombia",lat:10.97,lon:-74.8,k:["culture","architecture"],trip:"two",when:"4–10 February if crowd advice allows",art:"carnival!",
+{id:"barranquilla",n:"Barranquilla Carnival",c:"Colombia",lat:10.97,lon:-74.8,k:["culture","architecture"],trip:"two",when:"4–11 February if crowd advice allows",art:"carnival!",
  one:"A river port where neighbourhood dance troupes take over the avenues at Carnival.",
  guide:["Blending African, indigenous, and Spanish roots, Barranquilla's carnival lives through its folkloric dances: cumbia, congo, mapalé, and garabato. Saturday's Battle of Flowers launches the Vía 40 parades at 11:00, while Sunday's Gran Parada de Tradición strips away pop floats to put traditional troupes front and centre.","Between parades, wander El Prado, a 1920s garden district lined with neoclassical, Moorish, and art deco villas around Burdette Higgins's landmark Hotel El Prado."],
  todo:["Battle of Flowers on Saturday 6 February","Gran Parada de Tradición on Sunday 7 February","Gran Parada de Comparsas on Monday and the mock burial of Joselito on Tuesday","Walk the 1920s villas and gardens of El Prado","Book one unhurried dinner at Manuel"],
@@ -208,11 +208,11 @@ const PLACES = [
  guide:["Use the airport side of Quito for these two nights. Staying close to the terminal avoids crossing the city before a flight."],
  doing:"Before your flight",todo:["Check the hotel shuttle hours","Confirm which terminal pickup point to use","Keep the next morning free for check-in"],
  how:"Allow 2–3 hours by road from Latacunga. On the return from Cuenca, go straight to the hotel.",tip:"Search for Tababela or UIO when reserving a room."},
-{id:"bucaramanga",n:"Bucaramanga",c:"Colombia",lat:7.12,lon:-73.12,k:["architecture"],trip:"two",when:"10–11 February",transit:true,art:"cablecity",
+{id:"bucaramanga",n:"Bucaramanga",c:"Colombia",lat:7.12,lon:-73.12,k:["architecture"],trip:"two",when:"11–12 February",transit:true,art:"cablecity",
  one:"A city of parks and commercial streets on the road south to the Chicamocha canyon.",
  guide:["Sleep in town after the flight. The next morning a driver can take you through the canyon to Barichara without a return trip to the airport.","Arrange a pickup at Palonegro airport and confirm the Pescadero road with the driver. Leave in the morning for the canyon viewpoints."],
  todo:["See the Teatro Santander, designed by the French architect George Carpentier","Sit in the shade of Parque Centenario, beside the theatre","Visit Parque García Rovira, the older civic centre"],
- how:"Fly to Palonegro (BGA) via Bogotá if a nonstop is unavailable.",tip:"If flying in on 9 February, add a night here and rest on the 10th."},
+ how:"Fly direct from Barranquilla to Palonegro (BGA) on Thursday evening, or via Bogotá if that flight changes.",tip:"The flight lands around 20:25, so book the airport pickup and tell the hotel you will arrive late."},
 
 // Optional Colombian stops. Each includes a sample day and the trade-off for this trip.
 {id:"minca",n:"Minca",c:"Colombia",lat:11.143,lon:-74.116,k:["nature","hike","food"],trip:"later",when:"Optional for two · 2–3 nights",check:true,
@@ -332,3 +332,42 @@ const GUIDES = [
 ["My Trip to Colombia","","An independent travel guide to the whole country.","https://mytriptocolombia.com/cartagena-best-hotels-and-best-areas-where-to-stay/"],
 ["Quito Trips safety guide","","Ecuador region by region, updated in December.","https://quitotrips.com/is-ecuador-safe/"]
 ];
+
+// Their restaurants and cafés are in food.js. Other recommendations from friends who know Colombia: place: [[group, [[name, note, link], ...]], ...]
+// link: a page of this guide (#...), a web page (https://...) or a Google Maps search. Addresses were looked up in December 2026.
+const FRIENDS = {
+bogota: [
+["Areas and markets", [
+["Zona G","A few streets with restaurants of every kind, for an evening without a plan.","Zona G, Bogotá, Colombia"],
+["Paloquemao","Shops and restaurants buy here. Take a tour if you can, to taste fruit you will not recognise.","Paloquemao market, Bogotá, Colombia"],
+["Usaquén","An old village inside the city, with many restaurants. The flea market runs on Sundays from 9:00 to about 17:30, so 21 February would fit.","Mercado de las Pulgas de Usaquén, Carrera 6A 119, Bogotá, Colombia"]]],
+["Games and tours", [
+["Tejo","Throw a metal disc at small gunpowder targets, usually with a beer. Try Club de Tejo La 76, Carrera 24 # 76-56.","Club de Tejo La 76, Carrera 24 76-56, Bogotá, Colombia"],
+["Bolirana","A bar game: throw balls into the holes, or the frog's mouth, for points.","Bolirana, Bogotá, Colombia"],
+["Graffiti tour","The city is covered in murals, and each has a story. Several companies run walks, so confirm the time and meeting point.","https://colombia.travel/en/bogota/graffiti-tour-in-bogota"],
+["Other tour companies","Imagine your Bogotá, Parche Bogotá and, for nature trips, Live Happy Col. We could not confirm their current programmes, so ask them directly.",""]]],
+["Also on their list", [
+["Museo del Oro","Gold was used in many ways here, and the museum shows them.","#museo-del-oro"],
+["Monserrate","For the view over the city.","#monserrate"],
+["Zipaquirá Salt Cathedral","A day trip north of the city.","#zipaquira"],
+["Villa de Leyva","A cosy town with good food. Better with a night there than as a day trip.","#villa-de-leyva"]]]
+],
+"santa-marta": [
+["Food", [
+["What to taste","Arepa de huevo, platanitos (fried plantain) and any seafood. It is cheap and very good here.",""]]],
+["Beaches", [
+["Playa Blanca","About 15 minutes by boat from El Rodadero. The ride can be rough. This is not the Playa Blanca near Cartagena.","Playa Blanca, El Rodadero, Santa Marta, Colombia"],
+["Playa Cabo Tortuga","Part of the long beach at Pozos Colorados, about 25 minutes from the old centre by road.","Playa Cabo Tortuga, Pozos Colorados, Santa Marta, Colombia"],
+["Bahía Concha","A wide bay on the edge of Tayrona.","#sight-tayrona-6"],
+["Before you swim","Some beaches on this coast have very strong currents. Stay out of the water there.",""]]]
+],
+tayrona: [
+["Stay longer than a day", [
+["Arrecifes","Cabins, hammocks and camping near the beach. Never swim here: the currents are deadly.","Arrecifes, Parque Tayrona, Santa Marta, Colombia"],
+["Neguanje","Their other suggestion for a night, on the western side of the park. Ask the park what is open before you count on it.","Playa Neguanje, Parque Tayrona, Santa Marta, Colombia"]]],
+["Their beaches", [
+["Cabo San Juan","","#sight-tayrona-1"],
+["Playa Cristal","","#sight-tayrona-5"],
+["Bahía Concha","","#sight-tayrona-6"]]]
+]
+};

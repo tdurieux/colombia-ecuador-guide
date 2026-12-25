@@ -4,9 +4,11 @@ A static travel site: trips, things to do, places, museums, food, hotels and pla
 
 The site opens on Overview. The trip route and elevation profile are at `#home`. Trip includes the itinerary, Today and the Edit trip button. The itinerary shows one chapter at a time. Move between chapters with the photo strip, the arrows, the elevation chart or **Go to a day**. During the trip it opens at today. Each day has a play button for its activity, a sight or the place, and the places in the chapter title have one too. Hour-by-hour plans, with a recording beside each sight, open under the day, and the planning notes sit at the bottom of the page. A link such as `#day-12` or `#day-four-3` opens the right chapter. Guide brings places, activities, restaurants and accommodation together. The map follows Guide filters. In Places the elevation profile uses the current result order, including destinations outside the trip. The route map uses trip dates. Expand it in place or open `#guide/map` directly. The old `#places` link opens Guide. Sort by trip order, country and name, or altitude. Its category links keep the selected destination, for example `#guide/quito` and `#eat/quito`.
 
-Minca, Rincón del Mar, Palomino, Cali and La Guajira have written guides, narrated chapters and sample days. They appear in Guide and on the map. To try one, change the destination of a day in Edit trip. The original itinerary keeps all four in Colombia through 17 January. Only the two staying longer visit Ecuador, in one stretch from 18 January until the return flight on 4 February.
+Minca, Rincón del Mar, Palomino, Cali and La Guajira have written guides, narrated chapters and sample days. They appear in Guide and on the map. To try one, change the destination of a day in Edit trip. The original itinerary keeps the group in Colombia through 17 January: four on 31 December, five from 1 January. Only the two staying longer visit Ecuador, in one stretch from 18 January until the return flight on 4 February.
 
 In `days.js`, `CHAPTERS` and `TREK_CHAPTERS` set where chapters begin, `DAY_LINES` holds the sentence shown for each day and `HIGHLIGHTS` lists the days with a large photo, one or two in each chapter. Days are keyed by place and original date, so the text follows a day moved in Edit trip. Run `node scripts/check-itinerary.mjs` after editing them.
+
+Transport, under Trip, lists every flight, bus, boat and driver in date order with its booking links. Edit the journeys in `LEGS` in `trips.js`. The Booked ticks and booking codes stay on the device and are part of the backup. `#transport-guatape` opens one journey. In `food.js`, `PICKS` holds the short restaurant selection for a city, and `booked: [check-in, check-out]` marks a stay as reserved. A restaurant with `menu` in `food.js` gets a Menu link on its card, in the selection and in the day plan. `menuNote` adds a short remark such as “2024 prices”. `peopleOn(date)` in `days.js` sets how many people travel on each date.
 
 ## Put it online
 
@@ -178,7 +180,7 @@ The key is visible to anyone who opens the site. That is normal for Google Maps,
 
 | File | What is in it |
 | --- | --- |
-| `data.js` | Places, museums and tour guides |
+| `data.js` | Places, museums, tour guides and recommendations from friends (`FRIENDS`) |
 | `days.js` | Daily schedule, group itineraries, optional trek and chapters |
 | `food.js` | Restaurants and hotels, with their kind, price, links and a star for a detour |
 | `venue-locations.js` | Public venue coordinates keyed by destination ID and the exact name from `food.js` |

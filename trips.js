@@ -47,27 +47,28 @@ const DO = [
 
 // Allow for connections through Bogotá in the flight budget.
 const FACTS = {
-four:{start:"Bogotá",end:"Cartagena",people:4,effort:2,flights:3,ph:"cocora",for:["You want the coffee hills and the Caribbean in one trip","You like walking through cities with a local guide","You want two nights on an island"],not:"Take the short palm trail in wet weather. Guatapé is a full day out."},
-two:{start:"Cartagena",end:"Bogotá",people:2,effort:2,flights:8,ph:"quilotoa",for:["You like Andean markets and architecture","You want flexibility around the mountain weather","You prefer a daylight drive through Santander"],not:"Check roads before each mountain trip and skip Carnival if advice to avoid crowds persists."},
+four:{start:"Bogotá",end:"Cartagena",people:5,effort:2,flights:3,ph:"cocora",for:["You want the coffee hills and the Caribbean in one trip","You like walking through cities with a local guide","You want two nights on an island"],not:"Take the short palm trail in wet weather. Guatapé is a full day out."},
+two:{start:"Cartagena",end:"Bogotá",people:2,effort:2,flights:7,ph:"quilotoa",for:["You like Andean markets and architecture","You want flexibility around the mountain weather","You prefer a daylight drive through Santander"],not:"Check roads before each mountain trip and skip Carnival if advice to avoid crowds persists."},
 trek:{start:"Barranquilla",end:"Bogotá",people:2,effort:3,flights:1,ph:"ciudad-perdida",for:["You prefer four days on the trail to Barichara","You can walk for hours in heat and humidity"],not:"An alternative for two only. Confirm safety, insurance and park access before changing the inland route."}
 };
-FACTS.all = {start:"Bogotá",end:"Bogotá",people:2,effort:2,flights:FACTS.four.flights + FACTS.two.flights,ph:"cocora",for:["Four travel together until 17 January","Two fly to Ecuador and back, then travel through Santander","You enjoy architecture, walks and local food"],not:"Leave room for rough seas and changes to mountain roads. The Sierra trek is a separate alternative."};
+FACTS.all = {start:"Bogotá",end:"Bogotá",people:2,effort:2,flights:FACTS.four.flights + FACTS.two.flights,ph:"cocora",for:["Five travel together from 1 to 17 January","Two fly to Ecuador and back, then travel through Santander","You enjoy architecture, walks and local food"],not:"Leave room for rough seas and changes to mountain roads. The Sierra trek is a separate alternative."};
 
 // The optional fifth field identifies tasks specific to one part of the trip.
 const TODO = [
 ["health","Ask a travel clinic about yellow fever now. Check park rules and the ten-day lead time.","2026-12-23","#rosario"],
-["nye","Reserve dinner in Chapinero for New Year’s Eve","2026-12-23","#eat/bogota","four"],
-["air4","Check Bogotá–Pereira, Pereira–Medellín (EOH) and Medellín (MDE)–Cartagena for four","2026-12-23","#trip-four","four"],
-["salento","Reserve Salento 3–7 January and Medellín 7–11 January for four","2026-12-23","#salento","four"],
-["coast","Cartagena for four on 11–13 and 15–17 January, then one room for two on the 17th","2026-12-23","#cartagena","four"],
+["nye","Reserve New Year’s Eve dinner for four at Hotel de la Ópera","2026-12-26","#eat/bogota","four"],
+["table2","Reserve Mesa Franca for five on Saturday 2 January","2026-12-28","https://mesafranca.precompro.com/","four"],
+["air4","Book Bogotá–Pereira and Medellín–Cartagena for five, and choose the way from Salento to Medellín","2026-12-26","#transport","four"],
+["salento","Reserve Salento 3–7 January and Medellín 7–11 January for five","2026-12-23","#salento","four"],
+["coast","Cartagena for five on 11–13 and 15–17 January, then one room for two on the 17th","2026-12-23","#cartagena","four"],
 ["rosario","Island hotel and return boat, 13–15 January","2026-12-26","#rosario","four"],
-["andes","Check flights to Ecuador on 18 January and back on 4 February. Book Latacunga, Cuenca and both Quito airport stays.","2026-12-26","#trip-two","two"],
-["reserve","Hold cancellable Barranquilla rooms for 4–10 February","2026-12-26","#barranquilla","two"],
+["andes","Check flights to Ecuador on 18 January and back on 4 February. Book Latacunga, Cuenca and both Quito airport stays.","2026-12-26","#transport","two"],
+["reserve","Hold cancellable Barranquilla rooms for 4–11 February","2026-12-26","#barranquilla","two"],
 ["insurance","Check altitude, trekking, evacuation and disruption cover","2026-12-28","#plan"],
 ["checkmig","Check Colombia entry formalities for arrival on 31 December","2026-12-29","https://www.migracioncolombia.gov.co/","four"],
 ["finca","Arrange the 5 January finca tour and afternoon driver to Filandia","2026-12-30","#coffee-farm","four"],
-["guatape-bus","Check the early Guatapé bus for four and how to secure the return","2027-01-05","https://www.sotrasanvicente.com/guatape/","four"],
-["cartagena-tour","Confirm the 10:00 Cartagena walk for four on 12 January","2027-01-05","https://www.beyondcolombia.com/tours/free-walking-tour-cartagena-getsemani/","four"],
+["guatape-bus","Check the early Guatapé bus for five and how to secure the return","2027-01-05","https://www.sotrasanvicente.com/guatape/","four"],
+["cartagena-tour","Confirm the 10:00 Cartagena walk for five on 12 January","2027-01-05","https://www.beyondcolombia.com/tours/free-walking-tour-cartagena-getsemani/","four"],
 ["ecuador","Review Ecuador travel advice and road access. Pack US dollars for Ecuador.","2027-01-14","https://www.ecu911.gob.ec/consulta-de-vias/","two"],
 ["santander","Arrange Bucaramanga, the canyon driver and the onward car to Villa de Leyva","2027-01-16","#barichara","two"],
 ["ingapirca","Reserve Ingapirca for Sunday 31 January","2027-01-24","#ingapirca","two"],
@@ -75,7 +76,7 @@ const TODO = [
 ["salmona23","Reserve the Salmona tour for Tuesday 23 February","2027-01-31","#salmona-tour","two"],
 ["reentry","Check Colombia entry formalities for the return from Ecuador","2027-01-31","https://www.migracioncolombia.gov.co/","two"],
 ["sierra","Only for the trek alternative, reconfirm access, security and refunds","2027-02-08","#trip-trek","trek"],
-["canyon","Check Pescadero and water supply in Barichara","2027-02-10","#chicamocha","two"]
+["canyon","Check Pescadero and water supply in Barichara","2027-02-11","#chicamocha","two"]
 ];
 const tasksFor = route => TODO.filter(t => !t[4] || !["four", "two", "trek"].includes(route) || t[4] === route);
 const PACK = {
@@ -88,3 +89,52 @@ const PACK = {
 const SAY = [
 ["How much is it?","¿Cuánto cuesta?"],["The bill, please.","La cuenta, por favor."],["Is this road safe today?","¿Está segura esta vía hoy?"],["Is the road open?","¿Está abierta la vía?"],["Is it better to go by bus or by plane?","¿Es mejor ir en bus o en avión?"],["Can you call me a taxi, please?","¿Me puede pedir un taxi, por favor?"],["The set lunch, please.","El menú del día, por favor."],["I do not eat meat.","No como carne."],["I am allergic to…","Soy alérgico a… / Soy alérgica a…"],["I need a doctor.","Necesito un médico."],["I feel sick from the altitude.","Me siento mal por la altura."],["Leave me alone, thank you.","No, gracias. Déjeme tranquilo."]
 ];
+// A Google Flights search with the route, date and number of adults filled in. It uses the encoding of Google's own links.
+const flightSearch = (from, to, date, people) => {
+  const text = s => [...s].map(c => c.charCodeAt(0)), field = (tag, bytes) => [tag, bytes.length, ...bytes];
+  const airport = (tag, code) => field(tag, [8, 1, ...field(18, text(code))]);
+  const flight = field(26, [...field(18, text(date)), ...airport(106, from), ...airport(114, to)]);
+  const bytes = [8, 28, 16, 2, ...flight, ...Array(people).fill([64, 1]).flat(), 72, 1, 112, 1, 130, 1, 11, 8, ...Array(9).fill(255), 1, 152, 1, 2];
+  return "https://www.google.com/travel/flights/search?hl=en&tfs=" + btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+};
+// Every transfer between places, for the Transport page. Prices were read on 25 December 2026.
+// id, d date, n people, k kinds (the first is the plan, the others are possible), t title, time, tip, by (book before), fly [from, to], links [name, url, or from, to and date for a flight search]; easy = nothing to reserve
+// BnB Colombia prices are for the whole vehicle: a van takes five with luggage, a car takes two. It asks for 18 hours' notice.
+const BNB = "https://bnbcolombia.com/transport/";
+const LEGS = [
+{id:"arrive",d:"2026-12-31",n:4,k:["drive"],t:"El Dorado airport to Casa Villalba",time:"About 35 min",tip:"Four with suitcases need a van or two taxis. Send the driver your flight number and the address from the Airbnb booking.",by:"2026-12-28",links:[["BnB Colombia, van $79",BNB+"bogota"],["Civitatis","https://www.civitatis.com/en/bogota/transfers/"]]},
+{id:"fifth",d:"2027-01-01",n:1,k:["drive"],t:"The fifth traveller joins at Casa Villalba",time:"About 35 min from the airport",tip:"Save the flight number and landing time below. Official airport taxis charge an extra fee on public holidays.",by:"2026-12-30",links:[["BnB Colombia, car $45",BNB+"bogota"],["Civitatis","https://www.civitatis.com/en/bogota/transfers/"]]},
+{id:"to-bog",d:"2027-01-03",n:5,k:["drive"],t:"Casa Villalba to El Dorado airport",time:"About 35 min",tip:"Five people do not fit in one taxi. Book a van the day before, or two cars.",by:"2027-01-01",links:[["BnB Colombia, van $79",BNB+"bogota"],["Civitatis","https://www.civitatis.com/en/bogota/transfers/"]]},
+{id:"bog-pei",d:"2027-01-03",n:5,k:["fly"],t:"Bogotá to Pereira",time:"Morning flight",tip:"Avianca, LATAM, JetSMART and Clic all fly this route. Compare the price with a checked bag.",by:"2026-12-26",fly:["BOG","PEI"],links:[]},
+{id:"pei-salento",d:"2027-01-03",n:5,k:["drive"],t:"Pereira airport to Salento",time:"About 1 h",tip:"Ask Civitatis for a vehicle that takes five and the luggage. Its price is also for the whole vehicle.",by:"2026-12-29",links:[["BnB Colombia, van $182",BNB+"coffee-zone"],["Civitatis, €93","https://www.civitatis.com/en/pereira/transfers/"]]},
+{id:"jeep",d:"2027-01-04",n:5,k:["drive"],t:"Willys jeep from Salento to Cocora and back",time:"30 min each way",tip:"Buy seats on Salento’s main square from about 07:00. Bring cash.",easy:1,links:[]},
+{id:"filandia",d:"2027-01-05",n:5,k:["drive"],t:"Coffee farm and Filandia, with a driver",time:"A day, 45–60 min each way",tip:"The price covers Salento, a coffee farm, Filandia and the way back. Jeeps from the square cost less for each part.",by:"2027-01-02",links:[["BnB Colombia, van $296",BNB+"coffee-zone"]]},
+{id:"salento-medellin",d:"2027-01-07",n:5,k:["drive","bus"],t:"Salento to Medellín by road",time:"5–8 h, door to door by car",tip:"Choose this or the Pereira flight below. Daytrip charges per person, so five cost at least €330. Confirm one vehicle for five.",by:"2026-12-28",alt:"mde07",links:[["Daytrip, from €66 each","https://daytrip.com/en/transfers/salento-co/medellin-co"],["Bus on Busbud","https://www.busbud.com/en/bus-salento-medellin/r/d2f62k-d345rz"],["BnB Colombia, van $978",BNB+"coffee-zone"]]},
+{id:"pei-eoh",d:"2027-01-07",n:5,k:["fly","drive"],t:"Or fly from Pereira to Medellín",time:"4–5 h with both transfers",tip:"Clic flies direct to Olaya Herrera (EOH), inside the city. Check the bag allowance. You also need a van from Salento to Pereira airport, about $182.",by:"2026-12-28",alt:"mde07",fly:["PEI","EOH"],links:[["Clic","https://clicair.co/origen/PEI/"],["Van to the airport",BNB+"coffee-zone"]]},
+{id:"guatape",d:"2027-01-08",n:5,k:["bus","drive"],t:"Medellín to El Peñol and Guatapé, and back",time:"2–3 h each way by bus",tip:"Buses leave Terminal del Norte from 06:00, at COP 25,000 each way per person: COP 250,000 for five. Buy the return as soon as you arrive.",by:"2027-01-05",links:[["Sotrasanvicente","https://www.sotrasanvicente.com/guatape/"],["redBus tickets","https://www.redbus.co/pasajes-de-bus/medellin-a-guatape"],["Daytrip, from €29 each way","https://daytrip.com/en/transfers/medellin-co/guatape-co"],["BnB Colombia, van $491 return",BNB+"medellin"]]},
+{id:"to-mde",d:"2027-01-11",n:5,k:["drive"],t:"Medellín to José María Córdova airport",time:"Allow 1 h, more on a holiday",tip:"This airport (MDE) is outside the city, in Rionegro. Two taxis can be cheaper than a van.",by:"2027-01-08",links:[["BnB Colombia, van $198",BNB+"medellin"],["Civitatis","https://www.civitatis.com/en/medellin/transfers/"]]},
+{id:"mde-ctg",d:"2027-01-11",n:5,k:["fly"],t:"Medellín to Cartagena",time:"1 h 10 direct",tip:"The Monday of a holiday weekend, so book early. LATAM lists 09:15 to 10:25 and 16:55 to 18:05. Take the morning one to see the sunset.",by:"2026-12-26",fly:["MDE","CTG"],links:[["LATAM","https://www.latamairlines.com/co/es/destinos/vuelos-desde-medellin-a-cartagena"],["Avianca","https://www.avianca.com/co/es/vuelos-desde-medellin-a-cartagena"]]},
+{id:"from-ctg",d:"2027-01-11",n:5,k:["drive"],t:"Cartagena airport to the old town",time:"30–45 min with the wait",tip:"Two taxis from the official rank are the simple choice.",easy:1,links:[["BnB Colombia, van $99",BNB+"cartagena"]]},
+{id:"boat-out",d:"2027-01-13",n:5,k:["boat"],t:"Cartagena to Isla Grande",time:"About 1 h afloat",tip:"Book it with the hotel, which decides the pier. Hotel Majagua leaves La Bodeguita at 08:30 and asks you to be there at 08:00. Bring cash for the pier fee.",by:"2026-12-28",links:[["Hotel Majagua","https://www.sanpedrodemajagua.com/habitaciones/"],["Shared boats on Bookaway","https://www.bookaway.com/routes/colombia/cartagena-to-isla-grande-rosario-islands"]]},
+{id:"boat-back",d:"2027-01-15",n:5,k:["boat"],t:"Isla Grande to Cartagena",time:"About 1 h afloat",tip:"Hotel Majagua’s boat returns at about 15:00 and lands at 16:00. The sea can be rough, so the 16th stays free.",by:"2026-12-28",links:[["Hotel Majagua","https://www.sanpedrodemajagua.com/habitaciones/"]]},
+{id:"home3",d:"2027-01-17",n:3,k:["drive"],t:"Hotel to Cartagena airport, for the three flying home",time:"30–45 min",tip:"Ask the hotel for a taxi. With large suitcases, take two.",easy:1,links:[["BnB Colombia, van $99",BNB+"cartagena"]]},
+{id:"ctg-uio",d:"2027-01-18",n:2,k:["fly"],t:"Cartagena to Quito, through Bogotá",time:"8–11 h door to door",tip:"Buy both flights on one ticket, so a delay stays the airline’s problem. Ask the Quito hotel for an airport pickup.",by:"2026-12-28",fly:["CTG","UIO"],links:[]},
+{id:"quito-otavalo",d:"2027-01-22",n:2,k:["drive","bus"],t:"Quito to Otavalo",time:"1 h 40 by car, 2–3 h by bus",tip:"Buses are frequent and need no booking. Travel in daylight.",by:"2027-01-18",links:[["Daytrip, from €20 each","https://daytrip.com/en/transfers/quito-ec/otavalo-ec"]]},
+{id:"otavalo-quito",d:"2027-01-24",n:2,k:["drive"],t:"Otavalo to Quito, with a stop at Cuicocha",time:"3–4 h on the road",tip:"Agree on the lake stop and the waiting time before you pay.",by:"2027-01-20",links:[["Daytrip, from €20 each","https://daytrip.com/en/transfers/otavalo-ec/quito-ec"]]},
+{id:"cotopaxi",d:"2027-01-25",n:2,k:["drive"],t:"Quito to Latacunga, through Cotopaxi",time:"7–9 h with stops",tip:"Ask a guide to drop you in Latacunga with your bags. A plain transfer takes 1 h 40 and skips the park.",by:"2027-01-18",links:[["Daytrip, from €21 each","https://daytrip.com/en/transfers/quito-ec/latacunga-ec"]]},
+{id:"quilotoa",d:"2027-01-26",n:2,k:["drive"],t:"Latacunga to Quilotoa and back",time:"2–3 h each way",tip:"Your Latacunga hotel can arrange a local driver. Check the road that morning.",by:"2027-01-23",links:[]},
+{id:"latacunga-uio",d:"2027-01-28",n:2,k:["drive"],t:"Latacunga to Quito airport",time:"2–3 h",tip:"Sleep in Tababela, next to the airport.",by:"2027-01-24",links:[["Daytrip, from €24 each","https://daytrip.com/en/transfers/latacunga-ec/quito-international-airport-ec"]]},
+{id:"uio-cue",d:"2027-01-29",n:2,k:["fly"],t:"Quito to Cuenca",time:"55 min direct",tip:"",by:"2027-01-05",fly:["UIO","CUE"],links:[["LATAM","https://www.latamairlines.com/us/en/destinations/ecuador/flights-from-quito-to-cuenca"]]},
+{id:"cuenca-days",d:"2027-01-31",n:2,k:["drive"],t:"Drivers for Ingapirca and Cajas",time:"2 h each way on the 31st, 1 h on 1 February",tip:"Ask your Cuenca hotel for one driver for both days. Swap them if the weather says so.",by:"2027-01-27",links:[]},
+{id:"cue-uio",d:"2027-02-03",n:2,k:["fly"],t:"Cuenca to Quito",time:"About 55 min direct",tip:"Take a morning flight, which leaves time to recover from a cancellation.",by:"2027-01-05",fly:["CUE","UIO"],links:[["LATAM","https://www.latamairlines.com/ec/es/destinos/vuelos-desde-cuenca-a-quito"]]},
+{id:"uio-baq",d:"2027-02-04",n:2,k:["fly"],t:"Quito to Barranquilla, through Bogotá",time:"8–11 h door to door",tip:"Carnival makes the leg from Bogotá expensive: Wingo’s lowest fare that day is COP 584,785, against 78,945 from Medellín, before bags. Compare flying on from Quito to Medellín on the 3rd and sleeping near the airport. Those are separate tickets. Through Bogotá, buy one ticket you can change.",by:"2026-12-30",fly:["UIO","BAQ"],links:[["Avianca","https://www.avianca.com/ec/es/vuelos-desde-quito-a-barranquilla"],["Quito to Medellín, 3 Feb",["UIO","MDE","2027-02-03"]],["Wingo from Medellín, 4 Feb","https://www.wingo.com/en/flights-from-medellin-to-barranquilla"]]},
+{id:"baq-bga",d:"2027-02-11",n:2,k:["fly"],t:"Barranquilla to Bucaramanga",time:"1 h 10 direct, leaving around 19:15",tip:"Wingo’s lowest fare that Thursday is COP 160,148 each, before bags. It shows no direct flight on Wednesday the 10th. Check the time before you book.",by:"2026-12-30",fly:["BAQ","BGA"],links:[["Wingo","https://www.wingo.com/en/flights-from-barranquilla-to-bucaramanga"]]},
+{id:"bga-barichara",d:"2027-02-12",n:2,k:["drive"],t:"Bucaramanga to Barichara, through Chicamocha",time:"3–4 h plus stops",tip:"Transportes Ejecutivos lists COP 250,000–310,000 from the airport and quotes by WhatsApp. Ask for a pickup in the city and a stop at the canyon.",by:"2027-02-05",links:[["Transportes Ejecutivos","https://www.transportesejecutivos.com/bucaramanga/aeropuerto-palonegro-a-barichara"],["BnB Colombia, car $336",BNB+"santander"]]},
+{id:"barichara-leyva",d:"2027-02-15",n:2,k:["drive"],t:"Barichara to Villa de Leyva",time:"5–7 h with breaks",tip:"The price is listed for the opposite direction and usually works both ways. Leave in the morning.",by:"2027-02-08",links:[["BnB Colombia, car $303",BNB+"santander"]]},
+{id:"leyva-bogota",d:"2027-02-19",n:2,k:["bus","drive"],t:"Villa de Leyva to Bogotá",time:"4–5 h with traffic",tip:"Check which Bogotá terminal the bus uses before choosing a hotel taxi.",by:"2027-02-16",links:[["Buses on Busbud","https://www.busbud.com/en/bus-villa-de-leyva-bogota/r/d358nf-d2g64p"],["Daytrip, from €45 each","https://daytrip.com/en/transfers/villa-de-leyva-co/bogota-co"],["BnB Colombia, car $303",BNB+"bogota"]]},
+{id:"home2",d:"2027-02-24",n:2,k:["drive"],t:"Bogotá hotel to El Dorado airport",time:"Allow 60–90 min",tip:"Aim to arrive three hours before the flight.",by:"2027-02-22",links:[["BnB Colombia, car $45",BNB+"bogota"]]}
+];
+// Two ways to make the same journey share an "alt" key, and booking one settles both.
+const legDone = (leg, done) => LEGS.some(l => (l === leg || leg.alt && l.alt === leg.alt) && done.has("leg-" + l.id));
+// Journeys that need a reservation, counted once each.
+const legsToBook = () => LEGS.filter((l, i) => !l.easy && (!l.alt || LEGS.findIndex(q => q.alt === l.alt) === i));

@@ -1,6 +1,6 @@
 // One day, drawn: light, altitude and how long each thing takes. Used on the trip, on Today, in the guides and on paper.
 const DayPlan = x => {
-  const { venueUrl, esc, a, gm, full, by, audioLink } = x, enc = encodeURIComponent;
+  const { venueUrl, menuLink, esc, a, gm, full, by, audioLink } = x, enc = encodeURIComponent;
   const mins = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; }, clock = m => String(Math.floor(m / 60) % 24).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"), long = m => m >= 600 ? "" : m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + m % 60 : "");
   const GO = new Set("fly bus drive taxi boat jeep train cable walk hike".split(" "));
   const NAME = { fly: "Flight", bus: "Bus", drive: "By car", taxi: "Taxi", boat: "Boat", jeep: "Jeep", train: "Train", cable: "Cable car", walk: "Walk", hike: "Hike", see: "Visit", museum: "Museum", church: "Church", view: "View", eat: "Meal", coffee: "Coffee", market: "Market", swim: "Swim", relax: "Rest", party: "Festival", shop: "Shopping", sleep: "Sleep", tour: "Tour", check: "To do" };
@@ -50,7 +50,7 @@ const DayPlan = x => {
       links.push(chip(href, g.s.kind || "see", esc(g.s.n.replace(/[:(].*/, "").trim())));
       if (trip) links.push(audioLink(g.id + "/" + g.n, "icon"));
     }
-    for (const e of venues(s, p)) links.push(chip(venueUrl(e), s.k === "sleep" ? "stay" : EATS[e[6].type][1], esc(e[0])));
+    for (const e of venues(s, p)) links.push(chip(venueUrl(e), s.k === "sleep" ? "stay" : EATS[e[6].type][1], esc(e[0])), menuLink(e));
     if (s.q) links.push(chip(gm(s.q), "pin", "Map"));
     const url = s.url || g?.s.url;
     if (url) links.push(chip(url, "web", "Details"));

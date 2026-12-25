@@ -16,8 +16,8 @@ The three fixed points are arrival in Bogotá on 31 December and departures from
 | 18 / 22 / 24 Jan | Quito → Otavalo → Quito | 4 + 2 + 1 |
 | 25 / 28 Jan | Latacunga → Quito airport | 3 + 1 |
 | 29 Jan / 3 Feb | Cuenca → Quito airport | 5 + 1 |
-| 4 Feb | Barranquilla if conditions allow, otherwise extend Cuenca and Quito | 6 |
-| 10 / 11 Feb | Bucaramanga → Barichara | 1 + 4 |
+| 4 Feb | Barranquilla if conditions allow, otherwise extend Cuenca and Quito | 7 |
+| 11 / 12 Feb | Bucaramanga → Barichara | 1 + 3 |
 | 15 / 19 Feb | Villa de Leyva → Bogotá | 4 + 5 |
 
 This adds 38 nights for the pair. The [shared calendar](itinerary-shared.ics) runs through 17 January. The [extension](itinerary-extension.ics) starts on 18 January. Both calendars contain tentative all-day entries. The extension shows the Carnival option. The inland route after Carnival and the Lost City trek are alternatives.
@@ -87,21 +87,21 @@ Keep Ecuador before the February festivals. It gives the pair 17 nights for the 
 
 ## Two back in Colombia · 4–24 February
 
-**Choose the February route by 31 January.** The dates below show where Carnival fits if crowd advice improves. If the warning persists, skip Barranquilla. Stay in Cuenca through 6 February, fly to Quito on the 7th, keep 8–9 February for city museums and laundry, then [fly Quito → Bucaramanga](https://www.avianca.com/ec/es/vuelos-desde-quito-a-bucaramanga) via Bogotá on 10 February. Rejoin the table that night. If Ecuador's weather is worsening, leave on 4 February as planned and use Bogotá for those days instead.
+**Choose the February route by 31 January.** The dates below show where Carnival fits if crowd advice improves. If the warning persists, skip Barranquilla. Stay in Cuenca through 6 February, fly to Quito on the 7th, keep 8–10 February for city museums and laundry, then [fly Quito → Bucaramanga](https://www.avianca.com/ec/es/vuelos-desde-quito-a-bucaramanga) via Bogotá on 11 February. Rejoin the table that night. If Ecuador's weather is worsening, leave on 4 February as planned and use Bogotá for those days instead.
 
 | Date | Sleep | Plan and travel |
 |---|---|---|
-| Thu 4 Feb | Barranquilla | If attending Carnival, [fly Quito → Bogotá → Barranquilla](https://www.avianca.com/ec/es/vuelos-desde-quito-a-barranquilla) on one ticket. Budget 8–11 h for immigration, the connection and transfers. |
+| Thu 4 Feb | Barranquilla | If attending Carnival, [fly Quito → Bogotá → Barranquilla](https://www.avianca.com/ec/es/vuelos-desde-quito-a-barranquilla) on one ticket. Budget 8–11 h for immigration, the connection and transfers. Carnival makes the leg from Bogotá expensive, so compare flying to Medellín on the 3rd and [on to Barranquilla](https://www.wingo.com/en/flights-from-medellin-to-barranquilla) on the 4th, with separate tickets. |
 | Fri 5 Feb | Barranquilla | Delay reserve. Confirm the ticket gate and an exit route back to the hotel. |
 | Sat 6 Feb | Barranquilla | [Battle of Flowers](https://web.tuboleta.com/images/Eventos/Carnaval-Barranquilla-2027/index.html) on Vía 40, scheduled for 11:00. Choose shade, carry little and agree where to meet. |
 | Sun 7 Feb | Barranquilla | [Gran Parada de Tradición](https://carnavaldebarranquilla.org/carnaval-de-barranquilla-2027/) at noon. If choosing just one parade for dance and costumes, choose this one. |
 | Mon 8 Feb | Barranquilla | Slow morning. Rest or see the comparsas. Final decision on the Sierra alternative below. |
-| Tue 9 Feb | Barranquilla | Last Carnival day. If a [nonstop to Bucaramanga](https://www.wingo.com/en/flights-from-barranquilla-to-bucaramanga) works, leave early for the airport, sleep in Bucaramanga and take the 10th off. |
-| Wed 10 Feb | Bucaramanga | Otherwise [fly to Bucaramanga](https://www.avianca.com/co/es/vuelos-desde-barranquilla-a-bucaramanga), allowing a day via Bogotá if needed. No canyon drive after landing. |
-| Thu 11 Feb | Barichara | Morning driver via Chicamocha, 3–4 h plus stops. Take a viewpoint break. The [full park](https://parquesdesantander.com/preguntas-frecuentes-faq/) takes another 5–6 h, so pass unless staying closer. |
-| Fri 12 Feb | Barichara | Churches, earth construction and a prearranged paper or building workshop. |
-| Sat 13 Feb | Barichara | Walk the [Camino Real to Guane](https://colombia.travel/es/barichara/visita-el-museo-arqueologico-y-paleontologico-de-guane) early, about 2–3 h. Return by local bus or taxi. |
-| Sun 14 Feb | Barichara | Free day for heat, road delays or a second village walk. |
+| Tue 9 Feb | Barranquilla | Last Carnival day, with the closing festivities if advice allows. |
+| Wed 10 Feb | Barranquilla | Rest day. Flights out cost more right after Carnival. |
+| Thu 11 Feb | Bucaramanga | [Direct evening flight to Bucaramanga](https://www.wingo.com/en/flights-from-barranquilla-to-bucaramanga), around 19:15. No canyon drive after landing. |
+| Fri 12 Feb | Barichara | Morning driver via Chicamocha, 3–4 h plus stops. Take a viewpoint break. The [full park](https://parquesdesantander.com/preguntas-frecuentes-faq/) takes another 5–6 h, so pass unless staying closer. |
+| Sat 13 Feb | Barichara | Churches, earth construction and a prearranged paper or building workshop. |
+| Sun 14 Feb | Barichara | Walk the [Camino Real to Guane](https://colombia.travel/es/barichara/visita-el-museo-arqueologico-y-paleontologico-de-guane) early, about 2–3 h. Return by local bus or taxi. |
 | Mon 15 Feb | Villa de Leyva | Daylight [one-way driver](https://bnbcolombia.com/transport/santander) via San Gil and Barbosa. Allow 5–7 h with breaks and keep the evening free. |
 | Tue 16 Feb | Villa de Leyva | [Casa Terracota](https://casaterracota.com/tarifas/) and a pottery workshop in Ráquira. |
 | Wed 17 Feb | Villa de Leyva | Plaza Mayor and whitewashed streets before the day visitors arrive. |

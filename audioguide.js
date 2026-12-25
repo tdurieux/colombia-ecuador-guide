@@ -168,7 +168,7 @@ const AudioGuide = (() => {
     const attrs = `data-ag-open="${esc(id)}" data-kind="${kind}" data-title="${esc(title)}"`;
     const label = mode === "hero" ? esc(item.city ? AUDIO.types[item.type].label : item.title || AUDIO.types[item.type].label) : "Listen";
     const hint = `Listen to ${esc(title)} · ${length}`;
-    const caption = `<span${label === "Listen" ? " data-action-label" : ""}>${label}</span>${mode === "hero" ? "" : `<small>${mode === "named" ? `<span class="listen-name">${esc(title)}</span> ` : ""}${length}</small>`}`;
+    const caption = `<span${label === "Listen" ? " data-action-label" : ""}>${label}</span>${mode === "hero" ? "" : `<small>${mode === "named" ? `<span class="listen-name">${esc(title.replace(/\s*\([^)]*\)$/, ""))}</span> ` : ""}${length}</small>`}`;
     const play = `<button type="button" class="listen${mode === "icon" ? " icon-only" : ""}" ${attrs} data-duration="${length}" aria-label="${hint}" title="${hint}">
       <span class="listen-icon">${PLAY}</span>${mode === "icon" ? "" : caption}
     </button>`;

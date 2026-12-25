@@ -367,6 +367,8 @@ main{min-height:100dvh}@media(min-width:1001px), (min-width:740px) and (height >
 .food-media,.food-media .more-photos{position:relative}
 .food-card :is(.more-photos,.food-source){display:inline-flex;align-items:center;gap:4px;font:550 12px/1.35 Archivo,sans-serif;color:var(--sea);white-space:nowrap}
 .food-media:has(.venue-note) .more-photos{position:absolute;bottom:0;right:0}
+.friend-tag{position:absolute;top:8px;left:8px;z-index:1;display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:3px;background:#b8432f;color:#fff;font:600 12px/1.3 Archivo,sans-serif;white-space:nowrap;pointer-events:none}
+.friend-tag .ic{width:13px;height:13px}
 .food-media .more-photos::after{content:"";position:absolute;inset:-4px 0}
 .food-card :is(.more-photos,.food-source) .ic{width:15px;height:15px}
 .cited-word{white-space:nowrap}
@@ -386,6 +388,12 @@ main{min-height:100dvh}@media(min-width:1001px), (min-width:740px) and (height >
 .food-card :is(.fm,.ft) .ic{width:16px;height:16px;margin-top:.17em;color:var(--sea)}
 .food-card .ft{font-variant-numeric:tabular-nums}
 .food-card .fd b{margin-right:4px}
+.food-card .fd{flex-wrap:wrap}
+.food-card .fd>span{flex:1 1 0;min-width:9em}
+.food-menu{display:inline-flex;align-items:center;gap:5px;min-height:24px;color:var(--sea);font-weight:600;text-decoration:none;white-space:nowrap}
+.food-menu:hover{text-decoration:underline}
+.food-card .food-menu .ic{width:16px;height:16px;margin:0}
+.food-menu small{font-weight:400;color:var(--soft)}
 .food-card .fb>p:not([class]){margin-top:4px}
 /* Cards in a row share the photo, title, address, dish and hours tracks.
    Keeping the prose last lets each description end naturally. */
@@ -1258,6 +1266,8 @@ main{min-height:100dvh}@media(min-width:1001px), (min-width:740px) and (height >
   .guide-results .fc .venue-pair{grid-template-columns:1fr;gap:6px}
   .guide-results .fc .pic{aspect-ratio:1.2}
   .guide-results .fc>.food-media{margin-bottom:0}
+  .guide-results .friend-tag{top:0;left:0;gap:3px;padding:3px 5px;border-radius:0 0 3px;font-size:10.5px}
+  .guide-results .friend-tag .ic{width:11px;height:11px}
   .guide-results .food-card .pic{aspect-ratio:1.5}
   .guide-results .food-media .more-photos{position:relative;display:flex;gap:4px;min-height:28px}
   .guide-results .food-title{align-items:flex-start}
@@ -1850,9 +1860,16 @@ body>header,footer,.section-nav,.fbar,.zoomb,.tabs,.skip,.sv,.padd,.food-plan,.m
   .dy>.day-more{grid-area:4/1/5/-1}
   /* The play button shares the line of the hour-by-hour button. */
   .dy>.listen{grid-area:4/1/5/-1;z-index:1;justify-self:end;align-self:start;min-height:46px;max-width:calc(100% - 225px)}
-  .dy>.listen small{display:flex;gap:6px}
-  .listen-name{overflow:hidden;text-overflow:ellipsis}
-  @container journal (width < 470px){.dy>.listen .listen-name{display:none}}
+  /* Only the name of the place gives way when the line is short. */
+  .dy>.listen>[data-action-label]{flex:none}
+  .dy>.listen small{display:flex;flex:0 1 auto;gap:6px;min-width:0}
+  .listen-name{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  @container journal (width < 510px){.dy>.listen .listen-name{display:none}}
+  @container journal (width < 345px){.dy>.listen small{display:none}}
+  @container journal (width < 310px){
+    .dy>.listen{min-width:44px;justify-content:end}
+    .dy>.listen>[data-action-label]{display:none}
+  }
   .dy .day-cover{display:block}
   .day-date{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--soft);font-weight:600}
   .day-date b{background:var(--hot);color:#fff;font-size:12px;line-height:1;padding:4px 7px;border-radius:3px}
@@ -2667,3 +2684,116 @@ a.guide-ref:is(:hover,:focus-visible),.guide-related a:is(:hover,:focus-visible)
   .ag .ag-finish button{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:7px}
 }
 @media (prefers-reduced-motion:reduce){.ag-next img{transition:none}}
+/* Transport: every journey in date order, with where to book it. */
+.leg-head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px clamp(28px,5vw,80px);align-items:start}
+.leg-n{margin-top:22px;font-size:18px}
+.leg-head .bar{margin-top:8px}
+.leg-head .sub{font-size:14.5px;margin-bottom:0}
+.leg-head h2{font-size:20px;letter-spacing:-.015em;margin-bottom:8px}
+.leg-next{border-bottom:1px solid var(--line)}
+.leg-next a{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:14px;align-items:center;min-height:56px;padding-block:8px;border-top:1px solid var(--line);text-decoration:none}
+.leg-next a:hover b{text-decoration:underline;text-underline-offset:3px}
+.leg-next .ic{width:21px;height:21px;color:var(--sea)}
+.leg-next b,.leg-next small{display:block}
+.leg-next b{font-weight:600;line-height:1.3}
+.leg-next small{color:var(--soft);font-size:14px}
+.leg-next time{font-size:14px;font-weight:600;color:var(--sea);white-space:nowrap}
+.leg-all{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--sea)}
+.leg-filter .chip{display:inline-flex;align-items:center;gap:7px}
+.leg-filter .ic{width:17px;height:17px}
+.leg-group{padding-block:26px 14px}
+.leg-group h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;font-size:26px}
+.leg-group h2 small{font:400 17px/1.4 var(--serif);letter-spacing:0;color:var(--soft)}
+.leg-group h2 span{margin-left:auto;font:600 14px/1.4 Archivo,sans-serif;letter-spacing:0;color:var(--soft);font-variant-numeric:tabular-nums}
+/* One compact line per journey. It opens for the tip, the links and your details. */
+.legs{margin-top:10px;border-bottom:1px solid var(--line)}
+.ride{position:relative;display:grid;grid-template-columns:104px minmax(0,1fr) minmax(0,400px) 44px;column-gap:16px;align-items:center;min-height:46px;border-top:1px solid var(--line);scroll-margin-top:calc(var(--hh) + 20px)}
+.ride.same{border-top-color:transparent}
+.ride>time{color:var(--soft);font-size:14px;white-space:nowrap}
+.ride>time b{color:var(--ink);font-size:15.5px;margin-right:3px}
+.ride.same>time{visibility:hidden}
+.ride h3{font-size:16.5px;line-height:1.3;letter-spacing:-.01em}
+.ride h3 button{width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;cursor:pointer}
+.ride h3 button::before{content:"";position:absolute;inset:0}
+.ride h3 button::after,.leg-line::after{content:"";display:inline-block;width:6px;height:6px;margin-left:10px;border:solid var(--soft);border-width:0 1.75px 1.75px 0;translate:0 -3px;rotate:45deg;transition:rotate .18s,translate .18s}
+.ride.open h3 button::after,.ride.open .leg-line::after{rotate:225deg;translate:0 1px}
+.ride h3 button:hover{text-decoration:underline;text-decoration-color:var(--sea);text-underline-offset:4px}
+.ride h3 button:focus-visible{outline:0}
+.ride h3 button:focus-visible::before{outline:3px solid var(--sea);outline-offset:-1px;border-radius:3px}
+.leg-line::after{display:none}
+.leg-line{display:flex;align-items:center;gap:8px;min-width:0;color:var(--soft);font-size:14px;line-height:1.35}
+.leg-line .ic{flex:none;width:17px;height:17px;color:var(--sea)}
+.leg-due{flex:none;font-weight:600;font-variant-numeric:tabular-nums}
+.leg-line i{font-style:normal}
+.leg-due.urgent{color:light-dark(#a33c12,#f3a98b)}
+.leg-time{min-width:0;margin-left:-3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.leg-time::before{content:"· "}
+.leg-tick{position:relative;z-index:1;display:grid;place-items:center;width:44px;height:44px;cursor:pointer}
+.leg-tick input{appearance:none;display:grid;place-items:center;width:22px;height:22px;margin:0;border:1.5px solid var(--sea);border-radius:3px;cursor:pointer}
+.leg-tick:hover input:not(:checked){background:color-mix(in srgb,var(--sea) 18%,transparent)}
+.leg-tick input:focus-visible{outline:3px solid var(--sea);outline-offset:3px}
+.leg-tick input:checked{background:var(--sea)}
+.leg-tick input:checked::before{content:"";width:11px;height:5px;margin-top:-4px;border:solid var(--bg);border-width:0 0 2px 2px;rotate:-45deg}
+.booked h3,.spare h3{color:var(--soft)}
+.booked .leg-time{color:var(--ink)}
+.leg-more{position:relative;z-index:1;grid-column:2/4;display:grid;gap:8px;justify-items:start;padding:2px 0 18px}
+.leg-more[hidden]{display:none}
+.leg-more p{max-width:68ch;font-size:15.5px;line-height:1.5}
+.leg-more .leg-meta{color:var(--soft);font-size:14px}
+.leg-more .leg-offers{display:flex;flex-wrap:wrap;gap:8px;max-width:none;margin-top:2px}
+.leg-offer{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 11px;border:1px solid var(--line);border-radius:3px;background:var(--bg);color:var(--ink);font-size:14px;font-weight:600;line-height:1.2;text-decoration:none}
+.leg-offer b{color:var(--sea);font-weight:650;font-variant-numeric:tabular-nums}
+.leg-offer .ic{flex:none;width:13px;height:13px;color:var(--soft)}
+.leg-offer:hover{border-color:var(--sea)}
+.leg-offer:hover .ic{color:var(--sea)}
+.leg-ref{width:min(100%,340px);min-height:42px;margin-top:2px;padding:0 12px;border:1px solid var(--line);border-radius:3px;background:var(--bg);color:var(--ink);font-size:15px}
+.leg-ref::placeholder{color:var(--soft);opacity:1;font-weight:400}
+.ride.found{box-shadow:-3px 0 0 var(--sea)}
+@media(max-width:860px){
+  .leg-head{grid-template-columns:minmax(0,1fr)}
+  .leg-next li:nth-child(n+4){display:none}
+  .leg-next a{min-height:50px;padding-block:6px}
+  .leg-filter{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(50% - 50vw);padding-inline:calc(50vw - 50%);scrollbar-width:none}
+  .leg-filter .chip{flex:none}
+  .ride{grid-template-columns:50px minmax(0,1fr) 44px;column-gap:8px;padding-block:6px}
+  .leg-group{padding-top:14px}
+  .leg-group h2{font-size:23px}
+  .leg-group h2 small{order:1;flex-basis:100%;font-size:15.5px}
+  .ride>time{grid-row:1/3;align-self:center;font-size:13px;line-height:1.4}
+  .ride>time b{display:block;margin:0;font-size:14.5px;line-height:21px}
+  .ride.open>time,.ride.open .leg-tick{align-self:start}
+  .ride h3{align-self:end;font-size:16px}
+  .ride h3 button::after{display:none}
+  .leg-line::after{display:block;flex:none;margin:0 4px 0 auto}
+  .leg-line i{display:none}
+  .leg-line{grid-column:2;grid-row:2;align-self:start;gap:6px;margin-top:2px;font-size:13.5px}
+  .leg-line .ic{width:16px;height:16px}
+  .leg-tick{grid-column:3;grid-row:1/3;margin-right:-11px}
+  .leg-more{grid-column:2/4;padding:8px 0 10px}
+  .leg-offer{min-height:44px;padding-inline:10px}
+  .leg-ref{width:100%;min-height:44px;font-size:16px}
+}
+/* Our restaurant selection, above the full list. */
+.picks{margin-top:22px;padding:22px clamp(16px,2.4vw,30px) 18px;background:var(--card);border:1px solid var(--line);border-radius:3px}
+.picks>h3{font-size:22px;letter-spacing:-.02em;color:var(--sea)}
+.picks>.sub{margin:6px 0 14px}
+.picks>ol+.sub{margin:14px 0 0;font-size:15px}
+.picks li{display:grid;grid-template-columns:170px minmax(0,1fr);gap:6px 22px;padding:15px 0;border-top:1px solid var(--line)}
+.picks li>div:last-child{display:grid;gap:5px;justify-items:start}
+.pick-when b,.pick-when span{display:block}
+.pick-when span{color:var(--soft);font-size:14.5px;line-height:1.4}
+.picks h4{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0;font-size:18px;line-height:1.3}
+.picks .fm{font-size:14.5px;color:var(--soft)}
+.picks .ft{display:flex;gap:7px;font-size:14.5px;line-height:1.45;color:var(--soft)}
+.picks .ft .ic{flex:none;width:16px;height:16px;margin-top:3px}
+.picks .lks:empty{display:none}
+.pick-friend{display:inline-flex;align-items:center;gap:4px;color:light-dark(#b8432f,#f0937f);font-size:13px;font-weight:600}
+.pick-friend .ic{width:13px;height:13px}
+@media(max-width:640px){.picks li{grid-template-columns:minmax(0,1fr)}}
+/* A booked stay */
+.booked-tag{display:flex;align-items:center;gap:6px;margin-bottom:8px;color:var(--sea);font-weight:600;font-size:15px}
+.booked-tag .ic,.stay-searches .ours .ic{width:16px;height:16px}
+.stay-searches .ours>span{display:inline-flex;align-items:center;gap:5px;color:var(--sea);font-size:14px;font-weight:600}
+.ov-quick:has(a:nth-child(4)){grid-template-columns:repeat(4,1fr)}
+@media(max-width:1099px){.ov-quick:has(a:nth-child(4)){grid-template-columns:repeat(2,1fr);row-gap:22px}.ov-quick a:nth-child(3){border-left:0;padding-left:0}}
+@media(max-width:739px){.ov-quick:has(a:nth-child(4)){grid-template-columns:1fr;row-gap:0}}
