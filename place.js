@@ -83,6 +83,7 @@ const PlacePage = x => {
       const L = Plan.steps(i);
       if (L.length) planned.push({ t: Plan.title(i), date: Plan.label(Plan.date(i)), L, ...Plan.extra(i) });
     });
+    if (!planned.length && !g.days.length) return "";
     const entries = planned.length ? planned : g.days.map(d => ({
       t: d.n, L: own(p.id, d.steps), rain: d.rain, cost: d.cost
     }));
@@ -159,10 +160,12 @@ const PlacePage = x => {
   function html(p, defer) {
     const g = G(p.id), z = zoneOf(p.id), E = EAT.filter(e => e[1] == p.id), S = STAY.filter(e => e[1] == p.id), GD = GUIDES.filter(e => e[1] == p.id), D = DO.filter(d => d[2] == p.id), M = MUSEUMS.filter(m => m.p == p.id && !g?.sights.some(s => s.m == m.id));
     const alternatives = PLACES.filter(q => q.option?.compare === p.id);
-    const sources = g?.src || (p.option && [...p.option.src,
+    const scheduled = Plan.days.some((d, i) => d.p === p.id && Plan.steps(i).length);
+    // Sights cite g.src by position, so the sources of an optional stop follow them.
+    const sources = (g || p.option) && [...(g?.src || []), ...(p.option ? [...p.option.src,
       ["France Diplomatie · Colombia regional safety advice","https://www.diplomatie.gouv.fr/fr/information-par-pays/colombie/conseils-aux-voyageurs-securite"],
-      ["Belgian Foreign Affairs · Colombia travel advice","https://diplomatie.belgium.be/fr/pays/colombie/voyager-en-colombie-conseils-aux-voyageurs/derniere-mise-jour-en-colombie"]]);
-    const tab = [["p-why", "Story"], ["p-do", p.doing || "What to do"], g?.walks.length && ["p-walk", "Walks"], (g || p.option) && ["p-days", !p.option && Plan.days.some(d => d.p == p.id) ? "Your days" : "A day here"], (E.length || g) && ["p-eat", "Eat"], (S.length || nights(p)) && ["p-stay", "Sleep"], FRIENDS[p.id] && ["p-friends", "From friends"], ["p-tips", "Practical"]].filter(Boolean);
+      ["Belgian Foreign Affairs · Colombia travel advice","https://diplomatie.belgium.be/fr/pays/colombie/voyager-en-colombie-conseils-aux-voyageurs/derniere-mise-jour-en-colombie"]] : [])].filter((s, i, all) => i < (g?.src.length || 0) || all.findIndex(q => q[1] === s[1]) === i);
+    const tab = [["p-why", "Story"], ["p-do", p.doing || "What to do"], g?.walks.length && ["p-walk", "Walks"], (g?.days.length || p.option || (g && scheduled)) && ["p-days", !p.option && Plan.days.some(d => d.p == p.id) ? "Your days" : "A day here"], (E.length || g) && ["p-eat", "Eat"], (S.length || nights(p)) && ["p-stay", "Sleep"], FRIENDS[p.id] && ["p-friends", "From friends"], ["p-tips", "Practical"]].filter(Boolean);
     const essay = typeof PLACE_ESSAYS !== "undefined" && PLACE_ESSAYS[p.id];
     const story = guideProse(essay?.intro || g?.story || p.guide);
     const intro = `<div class="pp z-${z.id}">${cover(p.id, p.n, essay?.lead || p.one, [["#guide", "Guide"]], null)}<div class="w">${glance(p, g)}</div>
@@ -170,7 +173,7 @@ const PlacePage = x => {
 <section id="p-why"><div class="w"><h2 class="sr">Story</h2>${p.check ? `<p class="warn" style="margin-bottom:24px">Check conditions before you go: ${p.c == "Ecuador" ? "roads and weather change daily this season." : "ask your hotel or operator about safety and roads."}</p>` : ""}<div class="story guide-prose">${story}</div>${essay && GuideLinks.get(p.id) ? "" : gallery(p)}${placeEssay(essay,p)}</div></section>`;
     const sections = () => `${g ? `<section id="p-do" class="sights scrolly"><div class="w">${sights(p, g)}</div></section>` : `<section id="p-do"><div class="w"><h2>${p.doing || "What to do"}</h2><ul class="ok" style="margin-top:16px">${p.todo.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div></section>`}
 ${g?.walks.length ? `<section class="tint" id="p-walk"><div class="w"><h2>${g.walks.length > 1 ? "Walks" : "The walk"}</h2>${g.walks.map(w => walk(g, w)).join("")}</div></section>` : ""}
-${p.option ? optionDay(p) : ""}
+${p.option && !(g && scheduled) ? optionDay(p) : ""}
 ${g ? days(p, g) : ""}
 ${E.length || g ? `<section class="tint" id="p-eat"><div class="w"><h2>What to eat, and where</h2>${g ? `<div class="dishes">${g.eat.map(e => `<div><h3>${esc(e.n)}</h3><p>${esc(e.t)}</p></div>`).join("")}</div>` : ""}${picks(p.id)}${E.length ? `<div class="fgrid">${E.slice().sort((q, r) => (r[6].rare || 0) - (q[6].rare || 0) || (r[6].friend || 0) - (q[6].friend || 0)).map(eatCard).join("")}</div>` : ""}</div></section>` : ""}
 ${S.length || nights(p) ? `<section id="p-stay"><div class="w"><h2>Where to sleep</h2>${book(p)}<div class="fgrid" style="margin-top:18px">${S.slice().sort((q, r) => (r[6].rare || 0) - (q[6].rare || 0)).map(stayCard).join("")}</div></div></section>` : ""}

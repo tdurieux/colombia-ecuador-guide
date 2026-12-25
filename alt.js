@@ -21,7 +21,7 @@ const Profile = (() => {
   // every stop in order, with its place on the time axis (in days)
   const cache = {};
   function stops(r) { if (cache[r]) return cache[r]; const by = Object.fromEntries(PLACES.map(p => [p.id, p])), out = []; let t = 0;
-    ROUTES[r].days.forEach((d, i) => { const n = len(DAY[r][i]), L = d[2]; L.forEach((id, k) => { const at = t + n * (k + .5) / L.length; out.push({ id, i, k: out.length, name: by[id].n, m: ALT[id] ?? 0, at, date: add(DAY[r][i][0], Math.floor(n * (k + .5) / L.length)), fly: k == 0 && /plane|fly|flight/i.test(d[4]) }); }); t += n; });
+    ROUTES[r].days.forEach((d, i) => { const n = len(DAY[r][i]), L = d[2]; L.forEach((id, k) => { const at = t + n * (k + .5) / L.length; out.push({ id, i, from: t, k: out.length, name: by[id].n, m: ALT[id] ?? 0, at, date: add(DAY[r][i][0], Math.floor(n * (k + .5) / L.length)), fly: k == 0 && /plane|fly|flight/i.test(d[4]) }); }); t += n; });
     out.days = t; out.start = day(DAY[r][0][0]); return cache[r] = out; }
 
   // a smooth line through the stops that never rises or dips more than they do
@@ -50,11 +50,56 @@ const Profile = (() => {
     }).join("");
   }
 
+  // the plane of a flight, drawn around 0,0: on the line and in the key
+  const badge = (turn = 45) => `<g class="plane"><circle r="9.5"/><g transform="rotate(${turn}) scale(.56) translate(-12 -12)">${ICONS.fly}</g></g>`;
+
+  // The Trip page: one column for each chapter, as wide as its card below, so a chapter's heights stand
+  // on its own picture. The figure is the highest stop of the chapter. o.chapters holds each chapter's first day.
+  function strip(S, o, W, H) {
+    const N = o.chapters.length, col = W / N, head = 24, foot = 6, top = Math.max(...S.map(s => s.m), 2600);
+    const from = o.chapters.map(i => S.find(s => s.i === i).from), colAt = v => Math.max(0, from.findLastIndex(f => f <= v));
+    const X = v => { const k = colAt(v); return (k + (v - from[k]) / ((from[k + 1] ?? S.days) - from[k])) * col; };
+    const Y = m => H - foot - m / top * (H - foot - head), n = v => v.toFixed(1);
+    const P = smooth([[0, S[0].m], ...S.map(s => [s.at, s.m]), [S.days, S.at(-1).m]].map(([a, m]) => [X(a), Y(m)]));
+    const crest = (x, w) => Math.min(...P.filter(p => Math.abs(p[0] - x) < w / 2).map(p => p[1]));
+    // the cards have 4 px on each side, so the land ends where the first and last pictures end
+    const line = P.map(([x, y]) => n(Math.max(4, Math.min(W - 4, x))) + " " + n(y)).join("L"), id = "ps" + Math.random().toString(36).slice(2, 7);
+    const cols = from.map((_, k) => {
+      const own = S.filter(s => colAt(s.at) === k), high = own.reduce((a, s) => s.m > a.m ? s : a), flat = own.every(s => metres(s.m) === metres(high.m));
+      const text = metres(high.m), w = text.length * 6.6 + 6, mid = flat ? (k + .5) * col : X(high.at);
+      const x = Math.max(k * col + w / 2 + 2, Math.min((k + 1) * col - w / 2 - 2, mid));
+      const y = Math.min(crest(x, w), Y(high.m)) - 11;
+      return { own, label: `<text x="${n(x)}" y="${n(y)}" text-anchor="middle" data-col="${k}">${text}</text>` };
+    });
+    // a plane where a flight joins two stops. It climbs or descends with the line and stands in for a dot too close to it.
+    const planes = S.filter(s => s.fly && s.k).map(s => {
+      const x = X(s.from), j = P.findIndex(p => p[0] >= x), a = P[j - 1], b = P[j], up = s.m - S[s.k - 1].m;
+      return { x, y: a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0] || 1), turn: Math.abs(up) < 300 ? 45 : up > 0 ? 15 : 75 };
+    });
+    const clear = s => planes.every(p => Math.hypot(p.x - X(s.at), p.y - Y(s.m)) > 14);
+    // the climate bands, in the colours of the map: strong in the open chapter, pale in the others
+    const bands = ZONES.filter(z => z.from < top).map(z => { const a = Y(Math.min(z.to, top)), b = z.from ? Y(z.from) : H; return `<rect class="z-${z.id}" width="100%" y="${n(a)}" height="${n(b - a + .5)}"/>`; }).join("");
+    const contours = Array.from({ length: Math.ceil(W / 320) }, (_, i) => `<image href="map/contours.svg" x="${i * 320}" y="${H - 320}" width="320" height="320" opacity=".5"/>`).join("");
+    return { X, Y, crest, html: `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+      <clipPath id="${id}"><path d="M4 ${H}L${line}L${W - 4} ${H}Z"/></clipPath>
+      <g clip-path="url(#${id})"><g class="land">${bands}</g>${cols.map((_, k) => `<svg class="open" data-col="${k}" x="${n(k * col + 4)}" width="${n(col - 8)}" height="${H}">${bands}</svg>`).join("")}${contours}</g>
+      <path class="rg" d="M${line}"/>
+      ${cols.map((c, k) => `<g class="arrivals" data-col="${k}">${c.own.filter((s, i) => s.id !== c.own[i - 1]?.id && clear(s)).map(s => `<circle cx="${n(X(s.at))}" cy="${n(Y(s.m))}" r="4"/>`).join("")}</g>${c.label}`).join("")}
+      ${planes.map(p => `<g transform="translate(${n(p.x)} ${n(p.y)})">${badge(p.turn)}</g>`).join("")}
+    </svg>` };
+  }
+
   // the big one. o: { hover(stop) for a preview, pick(stop) while dragging, done() on release, names, axis }
   function mount(el, r, o = {}) {
-    const S = Array.isArray(r) ? places(r) : stops(r); let cur = o.at ?? -1, W = 0, H = 0, X, Y; el.classList.add("prof"); el.tabIndex = 0; el.setAttribute("role", "slider"); el.setAttribute("aria-label", Array.isArray(r) ? "Elevation of places in the guide. Use the arrow keys to move between places." : "Altitude along the trip. Use the arrow keys to move from stop to stop"); el.setAttribute("aria-valuemin", 1); el.setAttribute("aria-valuemax", S.length);
-    const say = s => `${s.number || s.date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}, ${s.name}, ${metres(s.m)}`;
+    const S = Array.isArray(r) ? places(r) : stops(r); let cur = o.at ?? -1, W = 0, H = 0, X, Y, crest, open = -1; el.classList.add("prof"); el.tabIndex = 0; el.setAttribute("role", "slider"); el.setAttribute("aria-label", Array.isArray(r) ? "Elevation of places in the guide. Use the arrow keys to move between places." : "Altitude along the trip. Use the arrow keys to move from stop to stop"); el.setAttribute("aria-valuemin", 1); el.setAttribute("aria-valuemax", S.length);
+    const say = s => `${s.number || s.date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}, ${s.name}, ${metres(s.m)}${s.fly ? ", arrive by plane" : ""}`;
     const draw = () => { W = el.clientWidth; H = el.clientHeight; if (!W || !H) return;
+      if (o.chapters) {
+        const s = strip(S, o, W, H); ({ X, Y, crest } = s);
+        el.innerHTML = s.html + '<div class="cu" hidden><i></i><b></b></div>';
+        show(open); mark(cur);
+        return;
+      }
       // The compact guide puts its readout in the legend row.
       const head = parseFloat(getComputedStyle(el).getPropertyValue("--profile-head")) || (o.names ? 34 : 30);
       const base = o.axis === false ? 4 : 24, L = 0, top = Math.max(...S.map(s => s.m), 2600); X = v => L + v / S.days * (W - L); Y = m => H - base - m / top * (H - base - head);
@@ -116,14 +161,16 @@ const Profile = (() => {
       </svg><div class="cu" hidden><i></i><b></b></div>`;
       mark(cur);
     };
+    const show = k => { open = k; el.querySelectorAll("[data-col]").forEach(e => e.classList.toggle("on", +e.dataset.col === k)); };
     const mark = i => { cur = i; const s = S[i], c = el.querySelector(".cu"); if (!c) return; c.hidden = !s; if (!s) { if (o.readout) o.readout.textContent = ""; el.setAttribute("aria-valuenow", 1); el.setAttribute("aria-valuetext", "No stop chosen"); return; } el.setAttribute("aria-valuenow", i + 1); el.setAttribute("aria-valuetext", say(s));
-      const x = X(s.at), y = Y(s.m); c.style.transform = `translate(${x}px,0)`; c.style.setProperty("--y", y + "px"); c.className = "cu z-" + zoneAt(s.m).id; const b = c.querySelector("b"); b.textContent = `${s.number || s.date.toLocaleDateString("en-GB", { day: "numeric", month: "short" })} · ${short(s.name)} · ${metres(s.m)}`;
+      const x = X(s.at), y = Y(s.m); c.style.transform = `translate(${x}px,0)`; c.style.setProperty("--y", y + "px"); c.className = "cu z-" + zoneAt(s.m).id; const b = c.querySelector("b"); b.textContent = `${s.number || s.date.toLocaleDateString("en-GB", { day: "numeric", month: "short" })} · ${o.chapters && s.fly ? "Fly to " : ""}${short(s.name)} · ${metres(s.m)}`;
       if (o.readout) o.readout.textContent = b.textContent;
-      const w = b.offsetWidth; b.style.transform = `translate(${Math.min(Math.max(-w / 2, 4 - x), W - 4 - w - x)}px,0)`; };
-    const near = e => { const v = (e.clientX - el.getBoundingClientRect().left) / W * S.days; return S.reduce((a, s) => Math.abs(s.at - v) < Math.abs(S[a].at - v) ? s.k : a, 0); };
+      const w = b.offsetWidth; b.style.transform = `translate(${Math.min(Math.max(-w / 2, 4 - x), W - 4 - w - x)}px,0)`;
+      if (crest) c.style.setProperty("--crest", crest(Math.min(Math.max(x, 4 + w / 2), W - 4 - w / 2), w) + "px"); };
+    const near = e => { const x = e.clientX - el.getBoundingClientRect().left; return S.reduce((a, s) => Math.abs(X(s.at) - x) < Math.abs(X(S[a].at) - x) ? s.k : a, 0); };
     let held = false, keep = -1;
     const choose = i => { o.hover?.(null); if (i === cur && held === true) return; el.querySelector(".trace")?.classList.remove("trace"); mark(i); keep = i; o.pick?.(S[i]); };
-    el.addEventListener("pointerdown", e => { if (e.button) return; held = "new"; keep = cur; el.setPointerCapture(e.pointerId); choose(near(e)); held = true; });
+    el.addEventListener("pointerdown", e => { if (e.button || o.chapters && e.pointerType === "touch") return; held = "new"; keep = cur; el.setPointerCapture(e.pointerId); choose(near(e)); held = true; });
     el.addEventListener("pointermove", e => { if (held) choose(near(e)); else if (e.pointerType === "mouse" || e.pointerType === "pen") {
       const i = near(e);
       if (i !== cur) mark(i);
@@ -133,7 +180,7 @@ const Profile = (() => {
     el.addEventListener("pointerleave", () => { if (!held) { mark(keep); o.hover?.(null); } });
     el.addEventListener("keydown", e => { const n = { ArrowRight: cur + 1, ArrowUp: cur + 1, ArrowLeft: cur - 1, ArrowDown: cur - 1, Home: 0, End: S.length - 1 }[e.key]; if (n == null) return; e.preventDefault(); choose(Math.min(S.length - 1, Math.max(0, n))); o.done?.(); });
     const ro = new ResizeObserver(() => { if (el.clientWidth != W || el.clientHeight != H) draw(); }); ro.observe(el); keep = cur;
-    return { stops: S, preview(i) { if (!held) mark(i ?? keep); }, set(i) { keep = i; mark(i); }, stop() { ro.disconnect(); }, draw };
+    return { stops: S, near: e => S[near(e)], open: show, preview(i) { if (!held) mark(i ?? keep); }, set(i) { keep = i; mark(i); }, stop() { ro.disconnect(); }, draw };
   }
-  return { mount, mini, stops, short, smooth, reset: r => { delete cache[r]; } };
+  return { mount, badge, mini, stops, short, smooth, reset: r => { delete cache[r]; } };
 })();

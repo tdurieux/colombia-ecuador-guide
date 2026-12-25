@@ -1,8 +1,49 @@
 // The printed guide: real pages, laid out like a small travel book. Loaded only when you open it.
-// It follows your plan. Pages are 210 × 297 mm; the folded booklet puts two of them, at 71 %, on each side of an A4 sheet.
+// It follows your plan. Every page is laid out at 210 × 297 mm. The A5 editions have their own layout and larger type,
+// because they print at 71 %: two pages side by side on each face of an A4 sheet.
+// The phrasebook at the back. The polite "usted" suits everyone you meet. "co" and "ec" mark words of one country.
+const PHRASES = [
+  [["First words", [
+    ["Good morning", "Buenos días"], ["Good afternoon, good evening", "Buenas tardes, buenas noches"], ["Please. Thank you very much.", "Por favor. Muchas gracias."],
+    ["Excuse me. (to ask, to pass)", "Disculpe. Con permiso."], ["I speak a little Spanish.", "Hablo un poco de español."], ["Do you speak English?", "¿Habla inglés?"],
+    ["I do not understand.", "No entiendo."], ["More slowly, please.", "Más despacio, por favor."], ["Can you write it down?", "¿Me lo puede escribir?"]]],
+  ["What people say to you", [
+    ["How can I help you? (in shops)", "A la orden."], ["Come in, go ahead.", "Siga."], ["How are things?", "¿Qué más?", "co"], ["You are welcome.", "Con mucho gusto."],
+    ["Straight on, then right, two blocks.", "Derecho, a la derecha, dos cuadras."], ["Soon, or much later", "Ahorita"], ["Shall I add the tip?", "¿Desea incluir el servicio?", "co"]]],
+  ["Paying", [
+    ["How much is it?", "¿Cuánto cuesta?"], ["Can I pay by card?", "¿Puedo pagar con tarjeta?"], ["Do you have change?", "¿Tiene cambio?"], ["Where is there a cash machine?", "¿Dónde hay un cajero?"], ["I am only looking, thank you.", "Solo estoy mirando, gracias."]]]],
+  [["At the table", [
+    ["A table for two, please.", "Una mesa para dos, por favor."], ["What do you recommend?", "¿Qué me recomienda?"], ["The set lunch, please.", "El menú del día, por favor."],
+    ["I do not eat meat or fish.", "No como carne ni pescado."], ["I am allergic to peanuts, to seafood.", "Tengo alergia al maní, a los mariscos."], ["Without ice, without chilli", "Sin hielo, sin ají"], ["The bill, please.", "La cuenta, por favor."]]],
+  ["On the road", [
+    ["Two tickets to…, please.", "Dos pasajes para…, por favor."], ["When does the last bus leave?", "¿A qué hora sale el último bus?"], ["Does this bus go to…?", "¿Este bus va a…?"], ["I get off here, please.", "Me bajo aquí, por favor."],
+    ["Can you call me a taxi?", "¿Me puede pedir un taxi?"], ["Is this road safe today?", "¿Es segura esta vía hoy?"], ["Is the road open?", "¿Está abierta la vía?"], ["How long does it take?", "¿Cuánto se demora?"], ["Where does the path start?", "¿Dónde empieza el sendero?"], ["Is it safe to swim here?", "¿Es seguro nadar aquí?"]]],
+  ["At the hotel", [
+    ["I have a booking for two nights.", "Tengo una reserva para dos noches."], ["Is there hot water?", "¿Hay agua caliente?"], ["Another blanket, please.", "Otra cobija, por favor."], ["Can I leave my bags here?", "¿Puedo dejar aquí mi equipaje?"]]],
+  ["If something is wrong", [
+    ["Help! Call an ambulance.", "¡Auxilio! Llame a una ambulancia."], ["I need a doctor.", "Necesito un médico."], ["I feel ill from the altitude.", "Me siento mal por la altura."], ["It hurts here.", "Me duele aquí."],
+    ["Where is there a pharmacy?", "¿Dónde hay una farmacia?"], ["I have been robbed.", "Me robaron."], ["I have lost my passport.", "Perdí mi pasaporte."], ["No, thank you. Leave me alone.", "No, gracias. Déjeme en paz."]], "help"]]
+];
+const SOUNDS = [["ll, y", "as y in yes"], ["j, ge, gi", "as a strong h"], ["h", "silent"], ["ñ", "as ny in canyon"], ["z, ce, ci", "as s"], ["que, qui", "as ke, ki"]];
+const NUMBERS = "1 uno 2 dos 3 tres 4 cuatro 5 cinco 6 seis 7 siete 8 ocho 9 nueve 10 diez 20 veinte 30 treinta 40 cuarenta 50 cincuenta 60 sesenta 70 setenta 80 ochenta 90 noventa 100 cien 1000 mil".split(" ");
+const MENU = [
+  ["On most menus", [
+    ["Menú del día", "set lunch: soup, a main dish and juice. In Ecuador, ask for the almuerzo"], ["Res, cerdo, pollo", "beef, pork, chicken"], ["Pescado, mariscos", "fish, seafood"], ["Trucha", "trout, from the mountain rivers and ponds"], ["A la plancha", "grilled on a hot plate"],
+    ["Patacón", "green plantain, flattened and fried twice"], ["Maduro", "ripe plantain, fried and sweet"], ["Yuca", "cassava, boiled or fried"], ["Fríjoles", "beans"], ["Maní", "peanut"], ["Ají", "chilli sauce, usually served apart"]]],
+  ["In Colombia", [
+    ["Ajiaco", "chicken soup with three kinds of potato, corn, cream and capers"], ["Arepa", "flat maize cake. De huevo: fried with an egg inside"], ["Bandeja paisa", "beans, rice, minced beef, pork crackling, egg, plantain. Enough for two"], ["Buñuelo", "fried ball of cheese dough"], ["Cabrito", "young goat. Pepitoria, beside it, is rice with offal"],
+    ["Calentado", "breakfast of last night’s beans and rice"], ["Changua", "milk and egg soup, for breakfast"], ["Hormigas culonas", "toasted ants"], ["Mondongo", "tripe soup"], ["Mote de queso", "yam and cheese soup"], ["Posta negra", "beef in a dark, sweet sauce"], ["Sancocho", "meat or fish soup with plantain and yuca"]], "co"],
+  ["In Ecuador", [
+    ["Bizcochos", "flaky biscuits, eaten with queso de hoja, a string cheese"], ["Carne colorada", "pork or beef, red from achiote seed"], ["Choclo, habas", "white corn on the cob, broad beans"], ["Chugchucaras", "fried pork, crackling, corn and plantain"],
+    ["Cuy", "guinea pig, roasted whole"], ["Encebollado", "tuna and yuca soup with onion"], ["Hornado", "pork, roasted whole"], ["Humita", "steamed corn cake with cheese"], ["Llapingachos", "potato and cheese cakes"], ["Locro de papa", "potato and cheese soup with avocado"], ["Mote", "boiled hominy corn. Mote pillo: with egg"], ["Seco", "a stew with rice, despite the name “dry”"]], "ec"],
+  ["To drink", [
+    ["Tinto", "small black coffee, not red wine", "co"], ["Aromática", "herb tea"], ["Aguapanela", "hot cane-sugar drink, often with cheese", "co"], ["Canelazo", "hot cinnamon drink with cane spirit. Sin alcohol: without"], ["Guarapo", "sugar-cane juice, sometimes fermented"],
+    ["Jugo en agua, en leche", "fruit juice made with water, with milk"], ["Lulo", "sharp green-orange fruit", "co"], ["Naranjilla", "sharp green-orange fruit", "ec"], ["Maracuyá, mora", "passion fruit, blackberry"], ["Guanábana", "soursop, white and creamy"], ["Agua sin gas, con gas", "still water, sparkling water"]]]
+];
 const Booklet = x => {
-  const { a, gm, venueUrl, availability, esc, by, full, staysFor, PP, DP, done, framed } = x;
+  const { a, gm, venueUrl, availability, esc, by, full, staysFor, PP, DP, framed } = x;
   const day = s => new Date(s + "T12:00"), fmt = (s, o) => day(s).toLocaleDateString("en-GB", o), dm = s => fmt(s, { day: "numeric", month: "short" }), sh = n => Profile.short(n), z = id => zoneOf(id).id, G = id => GUIDE[id];
+  const a5 = () => state.paper !== "a4";
   const first = t => { const m = /^.*?[.!?](?=\s|$)/.exec(t); return m && m[0].length > 40 ? m[0] : /^.*?[.!?](?=\s|$).*?[.!?](?=\s|$)/.exec(t)?.[0] || t; };
   const H = (n, c, t) => `<div role="heading" aria-level="${n}" class="${c}">${t}</div>`, pic = (id, c = "", w = 1920) => `<div class="bk-art ${c}"><img src="art/${id}.svg" alt="">${shot(id, w, sh(by[id].n))}</div>`, draw = (kind, zone, seed, c = "", key = "", name = "", w = 960) => `<div class="bk-art ${c}">${Art.draw("sight", kind || "view", zone, Art.hash(seed))}${key ? shot(key, w, name) : ""}</div>`;
   // Keep the original sight index across section changes. Reserve each sight photo
@@ -105,7 +146,23 @@ const Booklet = x => {
 
   /* pages */
   let root, pages = []; const mm = v => v * 96 / 25.4;
-  const add = (cls, html, o = {}) => { const p = document.createElement("div"); p.className = "bk-p " + cls; p.innerHTML = html; p.meta = o; if (o.z) p.classList.add("z-" + o.z); root.append(p); pages.push(p); return p; };
+  // The texts mix straight and curly apostrophes. Print only the curly ones,
+  // and keep a number on the same line as its unit.
+  const curl = el => {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) {
+      const old = w.currentNode.data;
+      const text = old.replace(/(?<=[\p{L}\d])'(?=\p{L})|^'(?=s\b)|(?<=s)'(?=\s)/gu, "’").replace(/(?<=\d) (?=(?:mm|cm|m|km|kg|h|min|°C)(?![\p{L}\d]))/gu, "\u00a0");
+      if (text !== old) w.currentNode.data = text;
+    }
+    // The page number comes after the whole word: "Barichara's p. 6".
+    for (const link of el.querySelectorAll(".guide-ref")) {
+      const next = link.nextSibling, own = next?.nodeType === 3 && /^’s\b/.exec(next.data)?.[0];
+      if (own) { link.append(own); next.data = next.data.slice(own.length); link.normalize(); }
+    }
+    return el;
+  };
+  const add = (cls, html, o = {}) => { const p = document.createElement("div"); p.className = "bk-p " + (a5() ? "a5 " : "") + cls; p.innerHTML = html; curl(p); p.meta = o; if (o.z) p.classList.add("z-" + o.z); root.append(p); pages.push(p); return p; };
   const low = e => Math.max(0, ...[...e.querySelectorAll(":scope>*,:scope>.bk-s2>*,:scope>.bk-s2>*>*")].map(q => q.getBoundingClientRect().bottom)), foot = b => b.getBoundingClientRect().bottom - parseFloat(getComputedStyle(b).paddingBottom) + 1;
   const over = b => b.getBoundingClientRect().bottom > b.closest(".bk-p").getBoundingClientRect().bottom + 1 || low(b) > foot(b);
   // Each back cover carries a summit survey from the region.
@@ -165,12 +222,15 @@ const Booklet = x => {
     return front(S, ids.length, note, days ? travelDates(days) : "", false);
   };
 
-  const mapSpread = (chapters, profile, el) => {
+  // In a guide to the places, the contents is the key to the map. A trip lists chapters
+  // in its contents, so its map keeps a numbered list of destinations.
+  const mapSpread = (chapters, profile, el, index) => {
     const stops = [...new Set(chapters.flatMap(c => c.stops))].map(id => by[id]);
     const area = [...new Set(stops.map(p => p.c))].sort().map(esc).join(" &amp; ");
     const rows = stops.map((p,i) => `<li class="z-${z(p.id)}"><span>${twoDigits(i+1)}</span>${mapName(full(p), sh(p.n))}</li>`).join("");
     const islands = stops.some(p => p.id === "galapagos");
-    add(stops.length > 28 ? "bk-atlas compact" : "bk-atlas", `${H(2, "bk-atlas-title", "Destinations")}
+    if (index) index(chapters);
+    else add(stops.length > 28 ? "bk-atlas compact" : "bk-atlas", `${H(2, "bk-atlas-title", "Destinations")}
       <p>Map of ${area}</p>
       ${profile}
       <ol style="--rows:${Math.ceil(stops.length/2)}">${rows}</ol>
@@ -181,8 +241,7 @@ const Booklet = x => {
         (p,n) => mapName(full(p), twoDigits(n), sh(p.n)), state.map);
     };
     page.drawMap();
-    // These three pages need no pagination or cross-references. Let the
-    // reader use them while we measure the chapters. Folded sheets need
+    // Let the reader use the first three pages while we measure the chapters. Folded sheets need
     // the back cover and the final page count before they can be paired.
     if (state.paper !== "fold") {
       const view = el.querySelector(".bk-view");
@@ -215,6 +274,8 @@ const Booklet = x => {
     const grid = column(C.slice(0, split)) + (wide ? "" : column(C.slice(split)));
     add("bk-toc bk-index" + (wide ? " wide" : dense ? " compact" : ""), `<div class="bk-in">
       ${H(2, "bk-h1", "Contents")}<div class="bk-index-grid">${grid}</div><ul class="bk-toc2"></ul>
+      <p class="bk-leg">${ZONES.map(q => `<span class="z-${q.id}"><i></i>${q.n}, ${q.from ? "from " + metres(q.from) : "sea level"}</span>`).join("")}</p>
+      ${C.length > 1 && C.some(c => c.ph === "galapagos") ? "<small>Galápagos is shown closer to the mainland at the same scale.</small>" : ""}
     </div>`);
   };
   const contents = C => {
@@ -251,7 +312,10 @@ const Booklet = x => {
   const paragraphs = texts => texts.map(t => `<p>${esc(t)}</p>`).join("");
   // Reserve three digits before measuring the columns. Bind the real
   // folios only after every chapter has found its final page.
-  const reserveFolio = (link, target) => {
+  // A chapter does not refer to its own first page.
+  const reserveFolio = city => (link, target) => {
+    if (target.id === city) return false;
+    link.classList.add("z-" + z(target.city));
     link.dataset.bkTarget = target.id;
     link.dataset.bkjump = "888";
     return true;
@@ -260,6 +324,7 @@ const Booklet = x => {
   const stop = (id, c, tail) => {
     const p = by[id], g = G(id), o = p.option, essay = PLACE_ESSAYS[id];
     const meta = { z: z(id), tab: c.k, head: sh(p.n), city: id };
+    if (a5()) return stopA5(id, c, tail, meta);
     const S = g?.sights || [];
     const three = S.length && id === c.ph && c.stops.length && state.pics === "draw" && !placesOnly();
     const art = three ? `<div class="bk-tri">${S.map((s, i) => i)
@@ -289,7 +354,7 @@ const Booklet = x => {
       </div>`, { ...meta, key: "p-" + id });
 
     const body = page.querySelector(".bk-in");
-    GuideLinks.annotate(page, GuideLinks.get(id), ".bk-place p,.bk-history p,.bk-essay-text p", reserveFolio);
+    GuideLinks.annotate(page, GuideLinks.get(id), ".bk-place p,.bk-history p,.bk-essay-text p", reserveFolio(id));
     if (over(body)) page.classList.add("compact");
     if (over(body)) page.classList.add("long");
     // A longer future essay or wider substitute font can still use the normal paginator.
@@ -298,7 +363,8 @@ const Booklet = x => {
       columns("c2 bk-reading", "History &amp; architecture", esc(meta.head), [...sections, refs], meta);
     }
     const notes = g
-      ? [["Good to know", p.tip], ["Getting there", p.how], ["Safety", g.safe], ["Getting around", g.around], ["Weather", g.climate.t]]
+      ? [["Good to know", p.tip], ["Getting there", p.how], ["Safety", g.safe], ["Getting around", g.around], ["Weather", g.climate.t],
+         ["Planning", (o || p.transit) && p.guide.join(" ")]]
       : [["Getting there", p.how], ["Safety", o?.safe], ["Planning", p.guide.join(" ")],
          ...(o ? [] : [["At this stop", p.todo.join(" ")], ["Good to know", p.tip]])];
     const extra = [];
@@ -314,8 +380,8 @@ const Booklet = x => {
         extra.push(`<div class="bk-it">${row}</div>`);
       }
     }
-    if (!g) {
-      if (extra.length) columns("c2", "Local tips", esc(meta.head), extra, meta);
+    // Optional stops suggest one day, with or without a list of sights.
+    const sampleDay = () => {
       if (o) {
         add("bk-stop", `<div class="bk-opening">${pic(id)}<div class="bk-place">
           <span>Suggested times · ${esc(p.n)}</span>${H(2,"bk-t2",esc(o.title))}<p>${esc(p.tip)}</p>
@@ -326,13 +392,77 @@ const Booklet = x => {
             <div class="bk-l"><p><b>Places to visit</b>${p.todo.map(esc).join("<br>")}</p></div>
           </div></div>`, { z:z(id), tab:c.k, head:sh(p.n) });
       }
+    };
+    if (!g) {
+      if (extra.length) columns("c2", "Local tips", esc(meta.head), extra, meta);
+      sampleDay();
       return;
     }
     sights(id, { ...meta, destination: id }, tail, extra);
+    sampleDay();
+  };
+  // The A5 chapter: a photo page facing the practical text, then the sights,
+  // then the restaurants and hotels together on pages of their own.
+  const ratios = new Map();
+  const measurePhotos = ids => Promise.all(ids.flatMap(id => Photos.printList(id)).map(p => new Promise(done => {
+    if (ratios.has(p[0])) return done();
+    const img = new Image();
+    img.onload = () => { ratios.set(p[0], img.naturalWidth / img.naturalHeight); done(); };
+    img.onerror = done;
+    setTimeout(done, 5000);
+    img.src = p[0];
+  })));
+  const stopA5 = (id, c, tail, meta) => {
+    const p = by[id], g = G(id), o = p.option, essay = PLACE_ESSAYS[id];
+    // A guide to the places opens each one on a left-hand page.
+    if (tail && pages.length % 2 === 0) notes({});
+    const art = pic(id), src = /data-u="([^"]+)"/.exec(art)?.[1];
+    // Only an upright photo has the pixels for a whole page.
+    const tall = src && ratios.get(src) < .95;
+    const intro = paragraphs(essay.intro);
+    const plate = add("bk-plate" + (tall ? " tall" : ""), `${art}<div class="bk-card">
+      <small>${esc(p.c)} · ${metres(ALT[id])}</small>
+      ${H(2, "bk-t2", mapName(full(p), p.n.replace(/ \(.*\)/, "")))}
+      <p class="bk-lede">${esc(essay.lead)}</p>
+      ${o ? `<p class="bk-when">${esc(p.when)}</p>` : ""}
+      ${tall ? "" : `<div class="bk-introduction">${intro}</div>`}
+    </div>`, { ...meta, key: "p-" + id, bare: 1 });
+    const text = plate.querySelector(".bk-introduction");
+    const moved = tall || plate.querySelector(".bk-card").getBoundingClientRect().bottom > plate.getBoundingClientRect().bottom - mm(18);
+    if (moved) text?.remove();
+    GuideLinks.annotate(plate, GuideLinks.get(id), "p", reserveFolio(id));
+    curl(plate);
+    const row = (label, text) => text ? `<div class="bk-it"><p><b>${label}</b> ${esc(text)}</p></div>` : "";
+    const sec = (title, rows) => rows.length ? [H(3, "bk-gt bk-sec", title), ...rows] : [];
+    const practical = (g
+      ? [row("Getting there", p.how), row("Getting around", g.around), row("Weather", g.climate.t), row("Safety", g.safe), row("Good to know", p.tip),
+         row("Planning", (o || p.transit) && p.guide.join(" "))]
+      : [row("Getting there", p.how), row("Safety", o?.safe), row("Planning", p.guide.join(" ")),
+         ...(o ? [] : [row("At this stop", p.todo.join(" ")), row("Good to know", p.tip)])]).filter(Boolean);
+    if (tail && g) practical.push(...g.tips.map(t => `<div class="bk-it"><p>${esc(t)}</p></div>`));
+    const items = [
+      ...(moved ? essay.intro.map(t => `<p class="bk-pp">${esc(t)}</p>`) : []),
+      ...sec("History &amp; architecture", essay.sections.map(([title, text]) =>
+        `<section>${H(4, "bk-h3", esc(title))}<p class="bk-pp">${esc(text)}</p></section>`)),
+      `<p class="bk-refs"><b>Sources</b> ${essay.sources.map(([label, url]) => a(url, esc(label))).join("; ")}</p>`,
+      ...sec("Practical", practical)
+    ];
+    if (o) items.push(...sec(esc(o.title), [`<div class="bk-it"><p>${esc(p.tip)}</p></div>`,
+      ...o.steps.map(s => `<div class="bk-wp"><b>${esc(s.at)}</b><p>${esc(s.t)}</p></div>`),
+      row("Places to visit", p.todo.join(" ")),
+      `<p class="bk-refs"><b>Further reading</b> ${o.src.map(([name, url]) => a(url, esc(name))).join("; ")}</p>`]));
+    const m = { ...meta, destination: id, opening: "History & architecture" };
+    const { items: visits, places } = g ? sightItems(id, tail) : { items: [], places: [] };
+    if (visits.length) items.push(...sec("What to see", visits));
+    // A handful of addresses does not need a page of its own.
+    const apart = places.length >= 8;
+    if (!apart) items.push(...places);
+    columns("c2 bk-essay", "", "", items, m, g ? facts(p) : "");
+    if (apart) columns("c2 bk-addr", "", "", places, { ...m, opening: "Where to eat" });
   };
   const sightFacts = facts => facts.length ? `<dl class="bk-facts">${facts.map(([label, text]) =>
     `<div><dt>${esc(label)}</dt><dd>${esc(text)}</dd></div>`).join("")}</dl>` : "";
-  const sights = (id, m, tail, extra) => {
+  const sightItems = (id, tail) => {
     const S = G(id).sights, para = (t, k) => `<p class="bk-pp${!k && t.length > 170 ? " prose" : ""}">${k ? `<b>${k}</b> ` : ""}${esc(t)}</p>`;
     // Use the original index for images and stories, even when a museum moves to Do.
     const items = [], museums = [];
@@ -351,7 +481,7 @@ const Booklet = x => {
       const figure = `<div class="bk-figure"><div class="bk-sgp">${sightPic(id, i, "", 960)}</div>
         ${caption ? `<small class="bk-caption">${esc(caption)}</small>` : ""}</div>`;
       const story = [];
-      const lead = !museum && number === 1;
+      const lead = !museum && number === 1 && !a5();
       const wide = isPanorama(photo);
       const ratio = wide ? ` style="--photo-ratio:${photo[3]}/${photo[6]}"` : "";
       const plate = `<div data-guide="${id}/${i}" class="bk-sv${lead ? " bk-feature" : ""}${wide ? " bk-wide" : ""}"${ratio}>${heading}${figure}${sightFacts(F)}</div>`;
@@ -359,14 +489,22 @@ const Booklet = x => {
       else story.push(plate);
       story.push(
         ...(notes ? [para(notes.opening, esc(notes.heading))] : []),
-        ...(v ? [...v.story.map(t => para(t)), para(v.intent, notes ? esc(notes.focus) : "The idea")] : [para(s.t)]),
+        ...(v?.story?.length ? [...v.story.map(t => para(t)), ...(v.intent ? [para(v.intent, notes ? esc(notes.focus) : "The idea")] : [])] : [para(s.t)]),
         ...(notes ? [para(notes.detail)] : []),
         ...[s.look, ...(v?.look || [])].filter(Boolean).slice(0, 3).map((t, x) => x ? `<p class="bk-pp nx2">${esc(t)}</p>` : para(t, "Look for")), `<small class="bk-hours">${esc([s.open, s.fee, s.time].filter(Boolean).join(" · "))}</small>`);
       if (museum) museums.push({ key: s.m, story });
       else items.push(...story);
     });
-    if (tail) items.push(...more(id, museums));
-    else if (museums.length) items.push(H(3, "bk-gt bk-sec", "What to do"), ...museums.flatMap(m => m.story));
+    let places = [];
+    if (tail) {
+      const rest = more(id, museums);
+      items.push(...rest.items);
+      places = rest.places;
+    } else if (museums.length) items.push(H(3, "bk-gt bk-sec", "What to do"), ...museums.flatMap(m => m.story));
+    return { items, places, feature };
+  };
+  const sights = (id, m, tail, extra) => {
+    const { items, feature } = sightItems(id, tail);
     const tips = tail ? G(id).tips.map(t => `<div class="bk-it"><p>${esc(t)}</p></div>`) : [];
     if (extra.length || tips.length) items.push(H(3, "bk-gt bk-sec", "Local tips"), ...extra, ...tips);
     columns("c2", "What to see", esc(sh(by[id].n)), items, m, feature);
@@ -374,7 +512,7 @@ const Booklet = x => {
   const money$ = n => n ? "$".repeat(n) : "";
   // Illustrative dish photos belong only in the website galleries.
   const venuePhotos = e => {
-    if (state.pics === "draw") return "";
+    if (state.pics === "draw" || a5()) return "";
     const photos = Photos.get("venue/" + e[0]).filter(p => ["venue", "hotel", "area"].includes(p[4]));
     if (!photos.length) return "";
     const images = photos.map(([url, , source, , kind], i) => {
@@ -396,10 +534,11 @@ const Booklet = x => {
     </div>`;
   };
   const more = (id, museums) => {
-    const g = G(id), items = [];
-    const section = (name, rows, key) => {
+    // A5 keeps the addresses apart, so they can start on a new page.
+    const g = G(id), items = [], places = a5() ? [] : items;
+    const section = (name, rows, key, list = places) => {
       const ref = key ? ` data-ref="${key}-${id}"` : "";
-      if (rows.length) items.push(`<div role="heading" aria-level="3" class="bk-gt bk-sec"${ref}>${name}</div>`, ...rows);
+      if (rows.length) list.push(`<div role="heading" aria-level="3" class="bk-gt bk-sec"${ref}>${name}</div>`, ...rows);
     };
     const effort = ["", "Easy", "Moderate", "Hard"];
     const activity = (type, name, q, facts, opening) => `<div class="bk-activity">
@@ -426,13 +565,13 @@ const Booklet = x => {
         const [first, ...rest] = w.route.map(step);
         return [activity("Walk", w.n, w.q || w.route[0]?.ll?.join(",") || full(by[id]), [w.h, effort[w.grade], w.start && "Start: " + w.start], first || ""), ...rest];
       })
-    ], "do");
+    ], "do", items);
     section("Local food", g.eat.map(e => `<div class="bk-e big"><p class="bk-name"><b>${esc(e.n)}</b></p><p>${esc(e.t)}</p></div>`));
     section("Where to eat", EAT.filter(e => e[1] === id).map(e => entry(e, "eat", e[2])), "eat");
     section("Where to sleep", STAY.filter(e => e[1] === id).map(e => entry(e, "sleep", e[3])), "sleep");
     section("From friends", (FRIENDS[id] || []).flatMap(([group, rows]) => rows.map(([name, note, link]) =>
       `<div class="bk-e big"><p class="bk-name"><b>${/^(#|https:|$)/.test(link) ? esc(name) : mapName(link, name)}</b></p><p>${esc(note || group)}</p></div>`)));
-    return items;
+    return { items, places };
   };
 
   const kind = k => /^(fly|bus|drive|taxi|boat|jeep|train|cable)$/.test(k) ? "go" : /eat|coffee|market/.test(k) ? "eat" : /sleep|relax|check/.test(k) ? "off" : "do";
@@ -460,7 +599,7 @@ const Booklet = x => {
     const entries = visit ? DP.venues(s, p) : [];
     return `<li class="k-${kind(s.k)}"><p class="bk-tm"><b>${s.at}</b>${lasts(s.min)}${entries.map(siteIcon).join("")}${ico(s.k)}</p><p class="bk-tt">${stepText(s, entries)}</p>${s.why ? `<p class="bk-w">${esc(s.why)}</p>` : ""}</li>`;
   };
-  const dayBox = d => { const e = document.createElement("div"); e.className = "bk-d z-" + z(d.p); e.innerHTML = `<div class="bk-dh"><b>${+d.t.slice(8)}</b><div><p>${fmt(d.t, { weekday: "long" })}, ${fmt(d.t, { month: "long" })}</p>${H(3, "bk-dt", esc(d.n))}<p class="bk-dm"><span>${ico("pin")}${mapName(full(by[d.p]), sh(by[d.p].n))}, ${metres(ALT[d.p])}</span>${d.way ? `<span>${ico(/plane|fly|flight/i.test(d.way) ? "fly" : /boat/i.test(d.way) ? "boat" : "drive")}${esc(d.way)}</span>` : ""}${d.h ? `<span>${ico("sleep")}${mapName("Hotels in " + full(by[d.h]), sh(by[d.h].n))}</span>` : ""}</p></div></div>${d.L.length ? `${bar(d.L)}<ol class="bk-ss">${d.L.map(s => dayStep(s, d.p)).join("")}</ol>` : `<div class="bk-free"><p>A free day. Write your own.</p></div>`}${d.rain || d.cost ? `<div class="bk-df">${d.rain ? `<p>${ico("rain")}<span>${esc(d.rain)}</span></p>` : ""}${d.cost ? `<p>${ico("money")}<span>${esc(d.cost)}</span></p>` : ""}</div>` : ""}`; e.day = d; return e; };
+  const dayBox = d => { const e = document.createElement("div"); e.className = "bk-d z-" + z(d.p); e.innerHTML = `<div class="bk-dh"><b>${+d.t.slice(8)}</b><div><p>${fmt(d.t, { weekday: "long" })}, ${fmt(d.t, { month: "long" })}</p>${H(3, "bk-dt", esc(d.n))}<p class="bk-dm"><span>${ico("pin")}${mapName(full(by[d.p]), sh(by[d.p].n))}, ${metres(ALT[d.p])}</span>${d.way ? `<span>${ico(/plane|fly|flight/i.test(d.way) ? "fly" : /boat/i.test(d.way) ? "boat" : "drive")}${esc(d.way)}</span>` : ""}${d.h ? `<span>${ico("sleep")}${mapName("Hotels in " + full(by[d.h]), sh(by[d.h].n))}</span>` : ""}</p></div></div>${d.L.length ? `${bar(d.L)}<ol class="bk-ss">${d.L.map(s => dayStep(s, d.p)).join("")}</ol>` : `<div class="bk-free"><p>A free day. Write your own.</p></div>`}${d.rain || d.cost ? `<div class="bk-df">${d.rain ? `<p>${ico("rain")}<span>${esc(d.rain)}</span></p>` : ""}${d.cost ? `<p>${ico("money")}<span>${esc(d.cost)}</span></p>` : ""}</div>` : ""}`; e.day = d; return curl(e); };
   // two days on a page when they fit; words about journeys and meals go first. What is left becomes a picture
   let seenK = []; const dayPages = (D, m, C) => { let i = 0; while (C && i < D.length) { const c = C.find(c => c.D.includes(D[i])), b = add("bk-days t1 t2 t3", '<div class="bk-in"></div>', { ...m, tab: c.k, z: z(D[i].p), head: c.n }).firstChild; for (; i < D.length; i++) { b.append(dayBox(D[i])); if (over(b) && b.children.length > 1) { b.lastChild.remove(); break; } } b.insertAdjacentHTML("beforeend", '<div class="bk-dots"></div>'); } while (i < D.length) { const p = add("bk-days", '<div class="bk-in"></div>', { ...m, z: z(D[i].p) }), b = p.firstChild; let n = 0;
       b.append(dayBox(D[i])); n = 1; if (over(b)) b.classList.add("t1"); if (over(b)) b.classList.add("t2");
@@ -483,7 +622,7 @@ const Booklet = x => {
     flow(cls, title, lead, items, m, feature);
     const last = pages.at(-1).querySelector(".bk-cols");
     const halfEmpty = last.lastElementChild?.getBoundingClientRect().right < last.getBoundingClientRect().left + last.clientWidth / 2;
-    if (pages.length - start > 1 && (last.children.length <= 5 || halfEmpty)) {
+    if (!a5() && pages.length - start > 1 && (last.children.length <= 5 || halfEmpty)) {
       // Only trade space for a tighter setting if it saves a page.
       const original = pages.splice(start);
       original.forEach(p => p.remove());
@@ -497,7 +636,7 @@ const Booklet = x => {
     if (m.destination) {
       const chapter = pages.slice(start);
       chapter.forEach(p => finishColumns(p.querySelector(".bk-cols"), p === chapter.at(-1)));
-      runningHeads(chapter);
+      runningHeads(chapter, m.opening);
     }
   };
   const finishColumns = (cols, last) => {
@@ -510,7 +649,7 @@ const Booklet = x => {
     const first = cols.firstElementChild;
     const lead = cols.previousElementSibling?.matches(".bk-feature");
     const alone = !cols.querySelector(".bk-sec") && cols.querySelectorAll(".bk-sv").length === (lead ? 0 : 1);
-    if (!lead && alone && first.matches(".bk-sv") && cols.children.length > 1) {
+    if (!a5() && !lead && alone && first.matches(".bk-sv") && cols.children.length > 1) {
       first.classList.add("bk-feature");
       cols.before(first);
       if (!fits()) {
@@ -518,7 +657,7 @@ const Booklet = x => {
         cols.prepend(first);
       }
     }
-    if (alone && cols.previousElementSibling?.matches(".bk-feature")) {
+    if (!a5() && alone && cols.previousElementSibling?.matches(".bk-feature")) {
       body.classList.add("bk-roomy");
       if (!fits()) body.classList.remove("bk-roomy");
     }
@@ -526,7 +665,7 @@ const Booklet = x => {
       cols.style.columnFill = "balance";
       if (!fits()) cols.style.columnFill = "";
     }
-    if (depth() > mm(29) && !body.classList.contains("bk-roomy")) {
+    if (!a5() && depth() > mm(29) && !body.classList.contains("bk-roomy")) {
       cols.classList.add("bk-relaxed");
       if (!fits()) cols.classList.remove("bk-relaxed");
     }
@@ -544,8 +683,18 @@ const Booklet = x => {
   };
   // A page can open with a restaurant on the left and a hotel on the right.
   // Read column fragments after pagination, including paragraphs split in two.
-  const runningHeads = chapter => {
-    let section = "What to see", subject = "";
+  const runningHeads = (chapter, section = "What to see") => {
+    // A5 has one plain head on a page: the place on the left, the section on the right.
+    if (a5()) {
+      chapter.forEach((p, i) => {
+        const cols = p.querySelector(".bk-cols"), titles = cols.querySelectorAll(":scope>.bk-sec");
+        // A page that opens with a section title needs no head repeating it.
+        p.section = !i || cols.firstElementChild?.matches(".bk-sec") ? "" : (titles[0]?.textContent || section);
+        if (titles.length) section = titles[titles.length - 1].textContent;
+      });
+      return;
+    }
+    let subject = "";
     for (const p of chapter) {
       const cols = p.querySelector(".bk-cols");
       const midpoint = cols.getBoundingClientRect().left + cols.clientWidth / 2;
@@ -575,7 +724,7 @@ const Booklet = x => {
   const flow = (cls, title, lead, items, m, feature) => {
     let page, cols;
     const next = first => {
-      const header = first ? `<div class="bk-sh${m.destination ? " bk-locator" : ""}">${H(2, "bk-t2", title)}${lead ? `<p>${lead}</p>` : ""}</div>` : "";
+      const header = first && title ? `<div class="bk-sh${m.destination ? " bk-locator" : ""}">${H(2, "bk-t2", title)}${lead ? `<p>${lead}</p>` : ""}</div>` : "";
       page = add("bk-dir " + cls, `<div class="bk-in">${header}${first ? feature : ""}<div class="bk-cols"></div></div>`, m);
       cols = page.querySelector(".bk-cols");
     };
@@ -598,9 +747,10 @@ const Booklet = x => {
           seen = new Set();
         }
         if (node.matches(".bk-pp,.bk-wp,.bk-it,.bk-activity,section"))
-          GuideLinks.annotate(node, subject, node.matches(".bk-pp") ? null : "p", reserveFolio, seen);
+          GuideLinks.annotate(node, subject, node.matches(".bk-pp") ? null : "p", reserveFolio(m.city), seen);
       }
     }
+    nodes.forEach(curl);
     let hold = [], at = 0;
     const accept = item => {
       if (item.matches(".bk-gh,.bk-sv,.bk-gt")) hold.push(item);
@@ -647,15 +797,27 @@ const Booklet = x => {
     }
   };
   const directory = ids => { const has = ids.filter(id => EAT.some(e => e[1] == id) || STAY.some(e => e[1] == id));
-    columns("c4", "Eat", "In the order of the trip. A star means: worth a detour. The dollar signs compare prices. Check opening days and prices for your dates.", [...has.flatMap(id => { const L = EAT.filter(e => e[1] == id).sort((q, s) => (s[6].rare || 0) - (q[6].rare || 0)); return L.length ? [`<div class="bk-gh z-${z(id)}">${mapName(full(by[id]), sh(by[id].n))}</div>`, ...L.map(e => entry(e, "eat"))] : []; }), '<div class="bk-gt">Sleep</div>', ...has.flatMap(id => { const L = STAY.filter(e => e[1] == id).sort((q, s) => (s[6].rare || 0) - (q[6].rare || 0)); return L.length ? [`<div class="bk-gh z-${z(id)}">${mapName(full(by[id]), sh(by[id].n))}</div>`, ...L.map(e => entry(e, "sleep"))] : []; })], { key: "eat", head: "Eat and sleep" }); };
+    columns(a5() ? "c2" : "c4", "Eat", "In the order of the trip. A star means: worth a detour. The dollar signs compare prices. Check opening days and prices for your dates.", [...has.flatMap(id => { const L = EAT.filter(e => e[1] == id).sort((q, s) => (s[6].rare || 0) - (q[6].rare || 0)); return L.length ? [`<div class="bk-gh z-${z(id)}">${mapName(full(by[id]), sh(by[id].n))}</div>`, ...L.map(e => entry(e, "eat"))] : []; }), '<div class="bk-gt">Sleep</div>', ...has.flatMap(id => { const L = STAY.filter(e => e[1] == id).sort((q, s) => (s[6].rare || 0) - (q[6].rare || 0)); return L.length ? [`<div class="bk-gh z-${z(id)}">${mapName(full(by[id]), sh(by[id].n))}</div>`, ...L.map(e => entry(e, "sleep"))] : []; })], { key: "eat", head: "Eat and sleep" }); };
 
-  const bands = ids => add("bk-bands", `${ZONES.slice().reverse().map(q => { const L = [...new Set(ids)].filter(i => z(i) == q.id); return `<div class="z-${q.id}"><div>${H(3, "bk-t2", q.n)}<p>${q.id == "cold" ? "Above 3,000 m" : q.from ? `${q.from.toLocaleString("en-US")}–${q.to.toLocaleString("en-US")} m` : "Sea to 1,000 m"}<br>${q.t}</p></div><div><p>${q.wear}</p><small>${esc(L.map(i => sh(by[i].n)).join(", "))}</small></div></div>`; }).join("")}`, { key: "wear", bare: 1 });
-  const lists = () => { add("bk-chk", `<div class="bk-in"><div class="bk-sh">${H(2, "bk-t2", "Book and bring")}</div><div class="bk-s2 even"><ul>${tasksFor(state.key).map(t => `<li><i class="bk-box${done.has(t[0]) ? " on" : ""}"></i><div><b>${esc(t[1])}</b><small>By ${dm(t[2])}</small></div></li>`).join("")}</ul><div>${Object.entries(PACK).map(([k, L]) => `${H(3, "bk-h3", k)}<ul>${L.map(t => `<li><i class="bk-box"></i><div>${esc(t)}</div></li>`).join("")}</ul>`).join("")}</div></div></div>`, { key: "list", head: "Book and bring" });
-    add("bk-say", `<div class="bk-in">
-      ${H(2, "bk-t2", "Say it in Spanish")}
-      <div class="bk-languages"><span>English</span><span lang="es">Español</span></div>
-      <dl>${SAY.map(([e, s]) => `<div><dt>${esc(e)}</dt><dd lang="es">${esc(s)}</dd></div>`).join("")}</dl>
-    </div>`, { key: "say", head: "Say it in Spanish" });
+  // Two facing pages of phrases, and one page to read a menu. The menu goes first when the next page is a right-hand one.
+  const phrasebook = ids => {
+    const here = new Set(ids.map(id => by[id].c === "Ecuador" ? "ec" : "co"));
+    const local = L => L.filter(item => !item[2] || here.has(item[2]));
+    const group = ([title, L, mark = ""]) => `<section class="${mark}">${H(3, "bk-h3", title)}
+      <dl>${local(L).map(([en, es]) => `<div><dt>${esc(en)}</dt><dd lang="es">${esc(es)}</dd></div>`).join("")}</dl></section>`;
+    const sounds = `<dl class="bk-sounds">${SOUNDS.map(([k, v]) => `<div><dt lang="es">${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+      <p class="bk-hint">Stress the vowel with an accent. Without one, stress the last syllable but one, or the last if the word ends in a consonant other than n or s.</p>`;
+    const thousands = here.has("co") ? "Colombian prices run to thousands, with a point: 45.000 is cuarenta y cinco mil." : "";
+    const dollars = here.has("ec") ? "Ecuador uses US dollars." : "";
+    const numbers = `<ol class="bk-numbers">${NUMBERS.flatMap((n, i) => i % 2 ? [] : `<li><b>${n}</b><span lang="es">${NUMBERS[i + 1]}</span></li>`).join("")}</ol>
+      <p class="bk-hint">${[thousands, dollars].filter(Boolean).join(" ")}</p>`;
+    const say = () => {
+      add("bk-say", `<div class="bk-in">${H(2, "bk-t2", "Say it in Spanish")}${sounds}${PHRASES[0].map(group).join("")}${numbers}</div>`, { key: "say", head: "Say it in Spanish" });
+      add("bk-say", `<div class="bk-in">${PHRASES[1].map(group).join("")}</div>`, { head: "Say it in Spanish" });
+    };
+    const menu = () => add("bk-menu", `<div class="bk-in">${H(2, "bk-t2", "Read the menu")}<div class="bk-dishes">${MENU.filter(([, , only]) => !only || here.has(only)).map(([title, L, only]) =>
+      `${H(3, only === "ec" && here.has("co") ? "bk-h3 new" : "bk-h3", title)}${local(L).map(([es, en]) => `<p><b lang="es">${esc(es)}</b> ${esc(en)}</p>`).join("")}`).join("")}</div></div>`, { key: "menu", head: "Read the menu" });
+    for (const page of pages.length % 2 ? [say, menu] : [menu, say]) page();
   };
   const help = r => {
     const number = (country, n) => `<div><span>${country}</span><b>${n}</b></div>`;
@@ -711,7 +873,7 @@ const Booklet = x => {
       const thumb = illustrated ? `<img src="${esc(url)}" alt="">` : "";
       return `<div class="bk-e"><p>${thumb}<b>${a(source, esc(name))}</b></p><small>${a(licence, esc(credit))}</small></div>`;
     });
-    columns(illustrated ? "c2 bk-cr illustrated" : "c4 bk-cr", "Photos", "Sights and destinations from Wikimedia Commons, resized to JPEG. Select a title for the original or a credit for its licence. Food and lodging photos link directly to their sources.", entries, { key: "pics", head: "Photos" });
+    columns(illustrated ? "c2 bk-cr illustrated" : a5() ? "c3 bk-cr" : "c4 bk-cr", "Photos", "Sights and destinations from Wikimedia Commons, resized to JPEG. Select a title for the original or a credit for its licence. Food and lodging photos link directly to their sources.", entries, { key: "pics", head: "Photos" });
   };
   // Sort by the names printed in the contents. Leave the planner's visit order intact.
   const collator = new Intl.Collator("es", { sensitivity: "base" });
@@ -724,8 +886,8 @@ const Booklet = x => {
     const ids = new Set(days ? days.map(d => d.p) : state.pick);
     return guidePlaces.filter(p => ids.has(p.id)).map(p => p.id);
   };
-  const guide = async (days, tell, me, el) => { const ids = chosen(days); if (!ids.length) return; const C = ids.map((id, i) => ({ k: i + 1, n: sh(by[id].n), ph: id, z: z(id), stops: [id], D: [] })); const jacket = coverPlaces(ids, days); mapSpread(C, jacket.profile, el); placeIndex(C);
-    for (const c of C) { tell(c.n); await wait(); if (me !== run) return; stop(c.ph, c, 1); } bands(ids); lists(); help(ids.some(id => by[id].c == "Ecuador") ? "all" : "four"); thanks(); while (fill()) notes({}); back(jacket); };
+  const guide = async (days, tell, me, el) => { const ids = chosen(days); if (!ids.length) return; const C = ids.map((id, i) => ({ k: i + 1, n: sh(by[id].n), ph: id, z: z(id), stops: [id], D: [] })); const jacket = coverPlaces(ids, days); mapSpread(C, jacket.profile, el, placeIndex);
+    for (const c of C) { tell(c.n); await wait(); if (me !== run) return; stop(c.ph, c, 1); } phrasebook(ids); help(ids.some(id => by[id].c == "Ecuador") ? "all" : "four"); thanks(); while (fill()) notes({}); back(jacket); };
 
   /* put it together */
   const wait = () => new Promise(r => setTimeout(r));
@@ -749,13 +911,16 @@ const Booklet = x => {
     // Final font metrics must be available before measuring column breaks.
     const faces = ["800 40px Archivo", "400 12px Archivo", "600 12px Archivo", '400 16px "Source Serif 4"'];
     await Promise.allSettled(faces.map(face => document.fonts.load(face)));
+    if (a5() && state.pics !== "draw") await measurePhotos(by[key] ? [key] : D ? [...new Set([...chosen(D), ...D.map(d => d.p)])] : chosen(D));
     if (me !== run) return;
     if (by[key]) place(by[key]); else if (state.mode == "places" || key == "choice") await guide(D, tell, me, el); else { const r = key, C = chapters(r, D), seen = new Set, jacket = cover(r, D); mapSpread(C, jacket.profile, el); contents(C); calendar(D);
       if (slim) dayPages(D, { head: "Day by day" }, C); else for (const c of C) { tell(c.n); await wait(); if (me !== run) return; if (pages.length % 2 == 0 && pages.length > 4) notes({ tab: c.k - 1, z: C[c.k - 2].z }); opener(c); for (const s of c.stops) { if (!seen.has(s)) { seen.add(s); stop(s, c); } } dayPages(c.D, { tab: c.k, z: c.z, head: c.n }); }
-      const ids = [...new Set(D.flatMap(d => [d.p, d.h]).filter(Boolean))]; if (!slim) directory(ids); bands(ids); lists(); help(r); thanks(); while (fill()) notes({}); back(jacket); }
+      const ids = [...new Set(D.flatMap(d => [d.p, d.h]).filter(Boolean))]; if (!slim) directory(ids); phrasebook(ids); help(r); thanks(); while (fill()) notes({}); back(jacket); }
     if (me !== run) return;
     /* folios, tabs and page numbers */
     const at = {}; if (slim && !by[key] && state.mode == "short") { const C = chapters(key, D); pages.forEach((p, i) => p.querySelectorAll(".bk-d").forEach(e => { const c = C.find(c => c.D.some(d => d.t == e.day.t)); at["c" + c.k] ??= i + 1; })); } pages.forEach((p, i) => { if (p.meta.key) at[p.meta.key] ??= i + 1; if (p.meta.key2) at[p.meta.key2] ??= i + 1; }); const n = Math.max(1, ...pages.map(p => p.meta.tab || 0));
+    // The first pages may already be on screen, outside root.
+    const all = q => pages.flatMap(p => [...p.querySelectorAll(q)]);
     const contentsPage = pages.findIndex(p => p.classList.contains("bk-toc")) + 1;
     pages.forEach((p, i) => {
       const m = p.meta;
@@ -765,13 +930,18 @@ const Booklet = x => {
       if (m.bare || !i || i === pages.length - 1) return;
       const back = contentsPage && i + 1 !== contentsPage
         ? `<a href="#bk-page-${contentsPage}" data-bkjump="${contentsPage}">Contents</a>` : "";
-      p.insertAdjacentHTML("beforeend", `<div class="bk-fo"><b>${i + 1}</b><span>${esc(m.head || "")}</span>${back}</div>`);
+      if (p.matches(".a5")) {
+        // The page number itself leads back to the contents.
+        p.insertAdjacentHTML("beforeend", `<div class="bk-fo">${back.replace(">Contents<", ` aria-label="Page ${i + 1}, back to the contents"><b>${i + 1}</b><`) || `<b>${i + 1}</b>`}</div>`);
+        const head = m.z && m.key !== 0 ? i % 2 || p.section === undefined ? m.head : p.section : "";
+        if (head) p.insertAdjacentHTML("beforeend", `<div class="bk-head">${esc(head)}</div>`);
+      } else p.insertAdjacentHTML("beforeend", `<div class="bk-fo"><b>${i + 1}</b><span>${esc(m.head || "")}</span>${back}</div>`);
     });
-    root.querySelectorAll("[data-ref]").forEach(el => {
+    all("[data-ref]").forEach(el => {
       at[el.dataset.ref] = Number(el.closest(".bk-p").id.slice(8));
     });
-    const T2 = root.querySelector(".bk-toc2"); if (T2) T2.innerHTML = [["eat", "Where to eat"], ["sleep", "Where to sleep"], ["wear", "What to wear"], ["list", "Book and bring"], ["say", "Say it in Spanish"], ["sos", "Emergency"], ["pics", "Photos"]].filter(([k]) => at[k]).map(([k, t]) => `<li><span>${t}</span><i data-pg="${k}"></i></li>`).join("");
-    root.querySelectorAll("[data-pg]").forEach(e => { const num = at[e.dataset.pg];
+    const T2 = all(".bk-toc2")[0]; if (T2) T2.innerHTML = [["eat", "Where to eat"], ["sleep", "Where to sleep"], ["say", "Say it in Spanish"], ["menu", "Read the menu"], ["sos", "Emergency"], ["pics", "Photos"]].filter(([k]) => at[k]).sort(([p], [q]) => at[p] - at[q]).map(([k, t]) => `<li><span>${t}</span><i data-pg="${k}"></i></li>`).join("");
+    all("[data-pg]").forEach(e => { const num = at[e.dataset.pg];
       if (!num) {
         if (e.dataset.label) e.textContent = "–";
         return;
@@ -788,7 +958,7 @@ const Booklet = x => {
     // destination or put a museum in the activities section.
     const folios = new Map();
     pages.forEach((page, i) => {
-      if (page.matches(".bk-essay")) folios.set(page.meta.city, i+1);
+      if (page.matches(".bk-essay,.bk-plate") && !folios.has(page.meta.city)) folios.set(page.meta.city, i+1);
       for (const mark of page.querySelectorAll("[data-guide]"))
         if (!folios.has(mark.dataset.guide)) folios.set(mark.dataset.guide, i+1);
     });
@@ -807,17 +977,17 @@ const Booklet = x => {
     const L = pages; root.remove(); return L; }
 
   /* on screen: spreads you can leaf through; on paper: pages, or sheets to fold */
-  let state = { key: "all", mode: "places", pics: "photo", paper: "a4", map: "ink", pick: [] }, style, run = 0, ready = null; try { const map = localStorage.getItem("bkmap"); if (["ink","graphite","coast","relief"].includes(map)) state.map = map; state.paper = localStorage.getItem("bkpaper") || "a4"; state.mode = localStorage.getItem("bkmode") || "places"; state.pick = JSON.parse(localStorage.getItem("bkpick") || "null") || []; } catch {} if (!state.pick.length) state.pick = tripPlaces();
-  // Only the folded edition needs groups of four. Keep these notes out of
+  let state = { key: "all", mode: "places", pics: "photo", paper: "cut", map: "ink", pick: [] }, style, run = 0, ready = null; try { const map = localStorage.getItem("bkmap"); if (["ink","graphite","coast","relief"].includes(map)) state.map = map; const paper = localStorage.getItem("bkpaper"); if (["cut","fold","a4"].includes(paper)) state.paper = paper; state.mode = localStorage.getItem("bkmode") || "places"; state.pick = JSON.parse(localStorage.getItem("bkpick") || "null") || []; } catch {} if (!state.pick.length) state.pick = tripPlaces();
+  // Only the A5 editions need groups of four. Keep these notes out of
   // the source pages so switching paper never changes a section reference.
-  const printedPages = fold => {
+  const printedPages = () => {
     const L = pages.slice();
-    if (fold && L.length % 4) {
+    if (a5() && L.length % 4) {
       const back = L.pop();
       while (L.length % 4 !== 3) {
         const p = document.createElement("div"), n = L.length + 1;
-        p.className = "bk-p bk-notes " + (n % 2 ? "odd" : "even");
-        p.innerHTML = noteBody + `<div class="bk-fo"><b>${n}</b><span>Notes</span></div>`;
+        p.className = "bk-p a5 bk-notes " + (n % 2 ? "odd" : "even");
+        p.innerHTML = noteBody + `<div class="bk-fo"><b>${n}</b></div>`;
         p.id = "bk-page-" + n;
         L.push(p);
       }
@@ -838,12 +1008,24 @@ const Booklet = x => {
     });
     return s;
   };
-  const arrange = el => {
-    const v = el.querySelector(".bk-view"), fold = state.paper == "fold";
+  // The book to cut reads as spreads on screen. Only the printer gets its sheets.
+  const arrange = (el, printing = false) => {
+    const v = el.querySelector(".bk-view"), fold = state.paper == "fold", cut = state.paper == "cut";
     if (!pages.length) return;
-    const L = printedPages(fold), N = L.length;
+    const L = printedPages(), N = L.length;
     const out = [];
-    if (fold) {
+    if (cut && printing) {
+      // Each A4 sheet holds two leaves. The right one is upside down, so both spines
+      // lie on the straight factory edges and the hand-cut edge is always the outer one.
+      // The right-hand pile, turned around, continues where the left-hand pile ends.
+      const half = N / 2;
+      for (let i = 0; i < half; i += 2) {
+        const front = sheet([L[i], L[half+i]]), back = sheet([L[half+i+1], L[i+1]]);
+        front.lastChild.classList.add("turn");
+        back.firstChild.classList.add("turn");
+        out.push(front, back);
+      }
+    } else if (fold) {
       for (let i = 0; i < N / 4; i++) {
         out.push(sheet([L[N-1-2*i], L[2*i]], `Sheet ${i+1}, front`));
         out.push(sheet([L[2*i+1], L[N-2-2*i]], `Sheet ${i+1}, back`));
@@ -854,19 +1036,22 @@ const Booklet = x => {
       out.push(sheet([L[N-1]]));
     }
     v.replaceChildren(...out);
-    v.classList.toggle("fold", fold);
+    v.classList.toggle("fold", fold || printing);
+    v.classList.toggle("cut", printing);
     size(el);
-    style ||= document.head.appendChild(document.createElement("style"));
-    style.textContent = `@media print{@page{size:${fold ? "297mm 210mm" : "210mm 297mm"};margin:0}}`;
+    if (printing) return;
+    style ||= document.body.appendChild(document.createElement("style"));
+    // It has to follow style.css, which is linked in the body and sets page margins of its own.
+    style.textContent = `@media print{@page{size:${a5() ? "297mm 210mm" : "210mm 297mm"};margin:0}}`;
     const info = el.querySelector(".bk-info");
-    info.innerHTML = `<b>${N} pages · ${N / (fold ? 4 : 2)} sheets</b> <span>${fold ? "Print double-sided, flip on the short edge, then fold and staple the stack." : "Print double-sided on A4."} Use 100% scale, no margins and background graphics.</span>`;
-    if (fold && N > 72) info.insertAdjacentHTML("beforeend", "<span>For a thinner booklet, print each part of the trip separately.</span>");
+    info.innerHTML = `<b>${N} pages · ${N / (a5() ? 4 : 2)} A4 sheets</b> <span>${cut ? "Print double-sided and flip on the short edge. Lay a ruler along the marks at the top and bottom of each sheet and cut a few sheets at a time. Turn the right-hand pile around and put it under the left-hand pile. Bind on the uncut edge." : fold ? "Print double-sided, flip on the short edge, then fold and staple the stack." : "Print double-sided on A4."} Use 100% scale, no margins and background graphics.</span>`;
+    if (fold && N > 72) info.insertAdjacentHTML("beforeend", "<span>This is too thick to staple. Choose the A5 book to cut and bind.</span>");
     const jump = el.querySelector("[data-bksection]");
     jump.innerHTML = '<option value="">Jump to…</option>';
     L.forEach((p, i) => {
       const heading = p.querySelector('[role="heading"]');
-      const name = !i ? "Front cover" : i === N-1 ? "Back cover" : p.meta?.key === "wear" ? "What to wear" :
-        p.matches(".bk-stop") && placesOnly() ? p.meta.head :
+      const name = !i ? "Front cover" : i === N-1 ? "Back cover" : 
+        p.matches(".bk-plate") || p.matches(".bk-stop") && placesOnly() ? p.meta.head :
         p.matches(".bk-days") ? dm(p.querySelector(".bk-d").day.t) + " · " + heading.textContent :
         p.matches(".bk-map") ? "Map" : p.matches(".bk-atlas,.bk-toc,.bk-stop,.bk-op,.bk-cal") || p.meta?.key || p.querySelector(".bk-sh") ? heading?.textContent : "";
       if (name) jump.add(new Option(`${i+1} · ${name}`, i+1));
@@ -890,12 +1075,21 @@ const Booklet = x => {
     const scale = Math.min(1, (v.clientWidth - 2) / mm(two ? 420 : 210));
     v.style.setProperty("--s", scale.toFixed(5));
   };
+  const forPrinter = on => {
+    const el = document.querySelector(".bk-page");
+    if (!el || state.paper !== "cut" || el.querySelector("[data-bksection]").disabled) return;
+    const y = scrollY;
+    arrange(el, on);
+    if (!on) scrollTo({ top: y, behavior: "instant" });
+  };
+  addEventListener("beforeprint", () => forPrinter(true));
+  addEventListener("afterprint", () => forPrinter(false));
   const onSize = () => { const el = document.querySelector(".bk-page"); el && size(el); };
   const picker = () => { return `<div class="w bk-pick"><div class="row"><b id="bkn">${state.pick.length} places</b>${[["trip", "Only our trip"], ["Colombia", "All of Colombia"], ["Ecuador", "All of Ecuador"], ["all", "Everything"], ["none", "None"]].map(([k, t]) => `<button type="button" class="chip" data-bkset="${k}">${t}</button>`).join("")}<button type="button" class="btn" data-bkgo>Make the booklet</button></div>${countries.map(([t, L]) => `<fieldset><legend>${t}</legend>${L.map(id => `<label class="z-${z(id)}"><input type="checkbox" value="${id}"${state.pick.includes(id) ? " checked" : ""}><i></i>${esc(sh(by[id].n))}</label>`).join("")}</fieldset>`).join("")}</div>`; };
   const html = key => { state.key = key; if (by[key] && state.mode == "short") state.mode = "places"; const o = (v, t, c) => `<option value="${v}"${v == c ? " selected" : ""}>${esc(t)}</option>`; return `<div class="bk-page"><section class="first"><div class="w">
       <h1>The booklet</h1>
       <p class="lead">Choose a trip or a place, then print your guide or save it as a PDF.</p>
-    </div></section><div class="bk-bar0"><div class="w"><label>Trip or place<select data-bk="key"><optgroup label="Trips">${Object.entries(ROUTES).map(([k, r]) => o(k, r.s, key)).join("")}</optgroup>${countries.map(([country, ids]) => `<optgroup label="${esc(country)}">${ids.map(id => o(id, sh(by[id].n), key)).join("")}</optgroup>`).join("")}<optgroup label="Your choice">${o("choice", "Choose the places", key)}</optgroup></select></label>${key == "choice" ? "" : `<label>Include<select data-bk="mode">${o("places", "Guide to the places", state.mode)}${o("all", "Guide and day plan", state.mode)}${by[key] ? "" : o("short", "Day plan only, short", state.mode)}</select></label>`}<label>Pictures<select data-bk="pics">${o("photo", "Real photos", state.pics)}${o("compact", "Smaller PDF", state.pics)}${o("draw", "Drawings", state.pics)}</select></label><label>Paper<select data-bk="paper">${o("a4", "A4 pages", state.paper)}${o("fold", "Folded A5 booklet", state.paper)}</select></label>
+    </div></section><div class="bk-bar0"><div class="w"><label>Trip or place<select data-bk="key"><optgroup label="Trips">${Object.entries(ROUTES).map(([k, r]) => o(k, r.s, key)).join("")}</optgroup>${countries.map(([country, ids]) => `<optgroup label="${esc(country)}">${ids.map(id => o(id, sh(by[id].n), key)).join("")}</optgroup>`).join("")}<optgroup label="Your choice">${o("choice", "Choose the places", key)}</optgroup></select></label>${key == "choice" ? "" : `<label>Include<select data-bk="mode">${o("places", "Guide to the places", state.mode)}${o("all", "Guide and day plan", state.mode)}${by[key] ? "" : o("short", "Day plan only, short", state.mode)}</select></label>`}<label>Pictures<select data-bk="pics">${o("photo", "Real photos", state.pics)}${o("compact", "Smaller PDF", state.pics)}${o("draw", "Drawings", state.pics)}</select></label><label>Paper<select data-bk="paper">${o("cut", "A5 book, cut and bind", state.paper)}${o("fold", "A5 booklet, fold", state.paper)}${o("a4", "A4 pages", state.paper)}</select></label>
     ${by[key] ? "" : `<label>Map<select data-bk="map">${o("ink","Ink atlas",state.map)}${o("relief","White relief",state.map)}${o("graphite","Graphite",state.map)}${o("coast","Coastal relief",state.map)}</select></label>`}
     <label class="bk-sections">Preview<select data-bksection disabled><option>Jump to…</option></select></label>
     ${framed ? '<p class="bk-live">Printing works on the live site.</p>' : `<button type="button" class="btn" data-bkprint>${ico("print")}Print</button>`}
@@ -1003,7 +1197,7 @@ const Booklet = x => {
       }
       return;
     }
-    const k = e.target.dataset?.bk; if (!k) return; const el = e.target.closest(".bk-page"); if (k == "key") { location.hash = "booklet-" + e.target.value; return; } state[k] = e.target.value; if (k == "mode") try { localStorage.setItem("bkmode", state.mode); } catch {} if (k == "paper") { try { localStorage.setItem("bkpaper", state.paper); } catch {} if (!el.querySelector("[data-bksection]").disabled) arrange(el); } else mount(el); });
+    const k = e.target.dataset?.bk; if (!k) return; const el = e.target.closest(".bk-page"); if (k == "key") { location.hash = "booklet-" + e.target.value; return; } const wasA5 = a5(); state[k] = e.target.value; if (k == "mode") try { localStorage.setItem("bkmode", state.mode); } catch {} if (k == "paper") { try { localStorage.setItem("bkpaper", state.paper); } catch {} if (wasA5 !== a5()) mount(el); else if (!el.querySelector("[data-bksection]").disabled) arrange(el); } else mount(el); });
   document.addEventListener("click", e => {
     const link = e.target.closest("[data-bkjump]");
     if (link) {

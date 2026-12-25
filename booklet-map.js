@@ -99,5 +99,5 @@ const BookletMap = (box, stops, numberLink, style = "ink") => {
       ${graphite ? '<circle cx="16" cy="33" r="15.7" stroke-width=".5" stroke-dasharray=".5 1"/><circle cx="16" cy="33" r="10.5" stroke-width=".35" stroke-dasharray="1 1"/>' : ""}
       <path d="M0 33h32M16 17v32" stroke-width=".55"/><path d="M16 17v16" stroke-width="2"/></g></svg>`}
     <span>${ratio(scale)}</span>
-    <span class="bk-scale-fold">${ratio(Math.round(scale*Math.SQRT2/10000)*10000)}</span>`;
+    <span class="bk-scale-fold">${ratio(Math.round(scale*Math.SQRT2/(ink ? .98 : 1)/10000)*10000)}</span>`;
 };

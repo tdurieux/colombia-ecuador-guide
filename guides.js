@@ -2055,5 +2055,320 @@ const GUIDE = {
     ["Galapagosislands.info: El Chato Tortoise Reserve (November 2026)","https://galapagosislands.info/visitor-sites/el-chato/"],
     ["Galapagos Insiders: Kicker Rock geology and tours","https://galapagosinsiders.com/travel-blog/kicker-rock-galapagos-islands/"]
   ]
+},
+"latacunga": {
+  story: [],
+  sights: [
+    {"n":"Parque Vicente León and the Town Hall","lead":"Latacunga builds with pumice. The arcades around this square show how a pale, light volcanic stone can carry a whole civic centre.","t":"The square has a marble monument to the philanthropist Vicente León, unveiled in 1925. The Town Hall on its edge was designed by the Portuguese architect Raúl María Pereira and built between 1910 and 1936. Its walls and columns are cut pumice, left without plaster. The cathedral on the south side was rebuilt after the earthquake of 1797.","look":"On the Calle General Maldonado side of the Town Hall, find the change in the colour of the stone. It marks the two building campaigns.","open":"Square always open; Town Hall offices Mon–Fri 8:00–17:00; cathedral around mass","fee":"Free","time":"45 minutes","q":"Parque Vicente León, Latacunga, Ecuador","ll":[-0.9337,-78.6151],"kind":"square","url":"https://acrq.org/paul-garcia-lanas/la-edificacion-mas-grande-del-mundo-construida-y-ornamentada-con-piedra-pomez/","s":[1,2]},
+    {"n":"Monserrat mills","lead":"Jesuit flour mills from 1736 stand where two rivers meet. Their stone vaults now hold a small museum and the city’s cultural centre.","t":"Channels brought river water to the millstones that ground grain from the highlands. The buildings survived volcanic mudflows and earthquakes in part. They passed to the Casa de la Cultura in 1959, which added a theatre, a library and rooms for pre-Inca ceramics and festival objects.","look":"Stand by the river side and follow the line of the old water channel into the vaults.","open":"Reported Tue–Sat 8:00–12:00 and 14:00–18:00; confirm locally","fee":"About USD 0.50 reported; confirm at the door","time":"1 hour","q":"Casa de la Cultura Molinos de Monserrat, Latacunga, Ecuador","ll":[-0.9347,-78.6184],"kind":"museum","url":"https://ec.viajandox.com/latacunga/molinos-de-monserrat-A2892","s":[3,2]},
+    {"n":"Casa de los Marqueses de Miraflores","lead":"A baroque house with carved stone and quiet courtyards. It reopened in February 2025 as the city museum.","t":"The marquises of Miraflores built the house in adobe and volcanic stone in the first half of the 18th century. People who planned the uprising of 1809 met here. The rooms show about 300 archaeological pieces, religious art and the heavy costumes of the Mama Negra festival.","look":"Compare the carved doorway with the plain adobe walls beside it. Then look for the embroidery on the Mama Negra costumes.","open":"Mon–Fri 8:00–17:00; closed at weekends. Arrive before 15:00 and bring your passport","fee":"No charge listed for small groups; ask at the door","time":"1 hour","q":"Casa de los Marqueses de Miraflores, Latacunga, Ecuador","ll":[-0.9308,-78.6151],"kind":"museum","url":"https://www.gob.ec/gadmcl/tramites/visitas-guiadas-inmuebles-patrimoniales-municipales-gadm-canton-latacunga","s":[4,5,6]},
+    {"n":"Hacienda Tilipulo","lead":"A pumice estate in the fields north-west of town, once a Jesuit textile workshop. It is the city’s heritage house that opens at weekends.","t":"The complex dates from about 1720. Forced labourers wove woollen cloth here before it passed to the marquises of Miraflores in 1763. Local patriots later used it for secret meetings. The city bought it in 1979. Arched galleries surround a wide courtyard and a chapel.","look":"In the courtyard, find the stone sundial and the water filter carved from pumice.","open":"Mon–Fri 8:00–17:00, Sat–Sun 9:00–16:00; bring your passport","fee":"No charge listed for small groups; ask at the door","time":"1 hour, plus 15 minutes by taxi each way","q":"Hacienda Tilipulo, Latacunga, Ecuador","ll":[-0.8955,-78.6584],"kind":"building","url":"https://www.gob.ec/gadmcl/tramites/visitas-guiadas-inmuebles-patrimoniales-municipales-gadm-canton-latacunga","s":[4,7]},
+    {"n":"Santo Domingo church","lead":"Two towers were added to steady this church after repeated earthquakes. The square in front recalls the fight for independence.","t":"The Dominicans began the church in the 17th century. Paintings by the friar Enrique Mideros cover much of the interior. The convent next door served as a royalist barracks, which local patriots attacked on 11 November 1820.","look":"Stop at the carved stone fountain in the small square before you go in.","open":"Square always open; church around mass, hours not published","fee":"Free","time":"30 minutes","q":"Iglesia de Santo Domingo, Latacunga, Ecuador","ll":[-0.9315,-78.6156],"kind":"church","s":[8]},
+    {"n":"Saquisilí market","lead":"On Thursdays this small town becomes a market. Each square sells something different, from potatoes to sheep.","t":"Farmers from villages across the province come to trade, so this is a working market more than a craft market. Seven or eight squares take part. You drive north to the airport on Thursday 28 January, so it can be a stop on the way.","look":"Walk from the animal market to the grain square and count how many kinds of potato and corn you pass.","open":"Thursday from early morning until about 13:00; best 7:00–10:00","fee":"Free; carry small coins","time":"1.5–2 hours","q":"Parque Central, Saquisilí, Ecuador","ll":[-0.8388,-78.6664],"kind":"market","url":"https://www.expreso.ec/actualidad/siete-plazas-dan-vida-comercial-saquisili-53602.html","wiki":["Saquisilí"],"s":[9,10]}
+  ],
+  walks: [],
+  days: [],
+  eat: [
+    {"n":"Chugchucaras","t":"Fried pork with crackling, hominy, toasted corn, ripe plantain, potatoes and small empanadas. One plate is often enough for two."},
+    {"n":"Allullas","t":"Small, crumbly biscuits made with lard and baked through the morning."},
+    {"n":"Queso de hoja","t":"Fresh salted cheese wrapped in an achira leaf. Eat it with allullas and coffee."}
+  ],
+  around: "The four sights in the centre are within about 15 minutes of each other on foot. Take a taxi to Tilipulo and Saquisilí, and agree the waiting time first.",
+  climate: {"lo":9,"hi":20,"rain":2,"t":"Mornings are often clear and mild. Nights are cold, and showers are common in the afternoon."},
+  safe: "The UK does not advise against travel to Latacunga (December 2026). It warns that volcanic mudflows from Cotopaxi would threaten the town, so check the volcano and El Niño alerts each morning. Watch your pockets at the market.",
+  tips: [
+    "Visit the city museum on Wednesday 27 January if you keep it as your spare day. It is closed at weekends.",
+    "On Thursday 28 January, leave early and stop at the Saquisilí market before you drive to Tababela.",
+    "Carry small dollar notes and coins. Stalls rarely change a twenty."
+  ],
+  src: [
+    ["UK travel advice · Ecuador","https://www.gov.uk/foreign-travel-advice/ecuador/safety-and-security"],
+    ["ACRQ · The pumice Town Hall","https://acrq.org/paul-garcia-lanas/la-edificacion-mas-grande-del-mundo-construida-y-ornamentada-con-piedra-pomez/"],
+    ["Frommer’s · Latacunga","https://www.frommers.com/destinations/latacunga/things-to-do/"],
+    ["ViajandoX · Monserrat mills","https://ec.viajandox.com/latacunga/molinos-de-monserrat-A2892"],
+    ["City of Latacunga · Visits to heritage buildings","https://www.gob.ec/gadmcl/tramites/visitas-guiadas-inmuebles-patrimoniales-municipales-gadm-canton-latacunga"],
+    ["La Gaceta · The house reopens, February 2025","https://lagaceta.com.ec/casa-de-los-marqueses-reabre-sus-puertas-con-una-nueva-infraestructura-cultural/"],
+    ["La Prensa · Casa de los Marqueses","https://laprensa.com.ec/casa-de-los-marqueses-arte-viva-de-latacunga/"],
+    ["Al Día · City culture office, January 2026","https://aldiaonline.net/?p=215446"],
+    ["OpenStreetMap · Santo Domingo","https://www.openstreetmap.org/way/632359818"],
+    ["Expreso · Seven squares of trade in Saquisilí","https://www.expreso.ec/actualidad/siete-plazas-dan-vida-comercial-saquisili-53602.html"],
+    ["Wikipedia · Saquisilí","https://en.wikipedia.org/wiki/Saquisil%C3%AD"]
+  ]
+},
+"tababela": {
+  story: [],
+  sights: [
+    {"n":"Oyambaro pyramid","lead":"A small pyramid in the fields marks one end of a line that helped measure the shape of the Earth.","t":"In 1736 a French expedition measured a line of about 12 km across this plain. It was the base for their survey of the meridian near the equator. The first markers were torn down in a dispute over the inscriptions and rebuilt in the 19th century. The other end of the line, Caraburo, is now inside the airport grounds.","look":"Read the plaque from the France–Amérique committee, then look north towards the airport, where the line ended.","open":"In daylight; nobody is on duty","fee":"Free","time":"30 minutes, about an hour with the drive","q":"Pirámide de Oyambaro, Yaruquí, Ecuador","ll":[-0.2034,-78.3284],"kind":"monument","url":"https://www.yaruqui.gob.ec/web/contenido/item/turismo","wiki":["es:Misión geodésica francesa"],"s":[1,2]},
+    {"n":"Puembo square and church","lead":"The easiest outing before a flight: a village square, a church from 1608 and somewhere to eat.","t":"The church of Santiago el Mayor keeps 17th-century carvings, silver candlesticks and an old stone font. The square is calm in the late afternoon and has cafés and simple restaurants.","look":"If the church is open, find the stone font. Then sit on the square with a scoop of helado de paila.","open":"Square always open; church Tue–Fri 15:00–18:00, Sat 9:00–12:00, reported in 2024","fee":"Free","time":"1–1.5 hours","q":"Iglesia Santiago Apóstol de Puembo, Puembo, Ecuador","ll":[-0.1765,-78.3578],"kind":"church","url":"https://www.expreso.ec/buenavida/puembo-parroquia-encanto-capital-ecuador-turismo-214422.html","wiki":["es:Puembo"],"s":[3]},
+    {"n":"El Chaquiñán rail trail","lead":"The railway closed and the path stayed. Walk the quiet Puembo end, through dry valley plants and old cuttings.","t":"The trail follows the former railway bed for about 20 km between Cumbayá and Puembo. Because trains used it, the slope is gentle. A short walk out and back from the Puembo gate fits in an afternoon.","look":"Watch for hummingbirds in the flowering trees, and for cut stone left from the railway.","open":"Daily 6:00–18:00","fee":"Free","time":"1.5–2 hours for a short walk","q":"Guardianía del Chaquiñán, Puembo, Ecuador","ll":[-0.1701,-78.3765],"kind":"trail","url":"https://www.elcomercio.com/actualidad/quito/chaquinan-sendero-ecologico-identidad-quitena/","s":[4]},
+    {"n":"El Quinche sanctuary","lead":"One of Ecuador’s great pilgrimage churches stands over a busy highland square, 20 minutes from your hotel.","t":"The present church was built between 1905 and 1928 after earthquakes ruined the older one. It holds a small cedar Virgin carved by Diego de Robles in the 16th century and brought here in 1604. Pilgrims walk to it from Quito each November.","look":"Look at the side walls. Painted plaques thank the Virgin for cures, journeys and exams.","open":"Daily around mass, about 6:30–19:30; confirm locally","fee":"Free","time":"1 hour, about 2 with the drive","q":"Santuario de El Quinche, El Quinche, Ecuador","ll":[-0.1111,-78.2961],"kind":"church","url":"https://ec.viajandox.com/quito/santuario-de-el-quinche-A111","wiki":["es:Santuario de El Quinche"],"s":[5,6]},
+    {"n":"Wiwa Quito wildlife refuge","lead":"The former Quito zoo now cares for rescued native animals, including Andean bears and condors.","t":"The site in the warm Guayllabamba valley changed its name and purpose in June 2026. Many animals come from trafficking seizures. It needs a real half day, so choose it only if you reach the hotel before lunch.","look":"Take the ravine path for the Andean bear habitat.","open":"Tue–Sun 9:00–17:00, last entry 16:00; closed Mon","fee":"Adults USD 8, children USD 6, seniors USD 4 (2026)","time":"2 hours, about 3 with the drive","q":"Wiwa Quito, Guayllabamba, Ecuador","ll":[-0.071,-78.3583],"kind":"wildlife","url":"https://wiwaquito.org/","s":[7,8]}
+  ],
+  walks: [],
+  days: [],
+  eat: [
+    {"n":"Yahuarlocro","t":"Potato and lamb soup, with avocado, onion and fried blood on the side."},
+    {"n":"Hornado","t":"Roast pork with crackling, hominy, potato cakes and a sharp onion relish."},
+    {"n":"Helado de paila","t":"Fruit sorbet spun by hand in a chilled metal pan. Try it on Puembo’s square."}
+  ],
+  around: "There is little to reach on foot near the airport hotels. Ask the hotel for a driver by the hour and agree the waiting time.",
+  climate: {"lo":11,"hi":20,"rain":3,"t":"It is milder than central Quito. Expect cloud and frequent rain in late January and February."},
+  safe: "The UK does not advise against travel to this area (December 2026). Ecuador declared a 90-day El Niño emergency on 13 December 2026, and volcanic ash can also delay flights. Check with the airline and use the hotel’s taxi.",
+  tips: [
+    "If you arrive late in the afternoon, choose only Oyambaro or Puembo.",
+    "Confirm the shuttle time and the terminal pickup point the evening before your flight.",
+    "The market at Saquisilí is on your road from Latacunga on Thursday 28 January."
+  ],
+  src: [
+    ["UK travel advice · Ecuador","https://www.gov.uk/foreign-travel-advice/ecuador"],
+    ["Yaruquí parish · What to visit","https://www.yaruqui.gob.ec/web/contenido/item/turismo"],
+    ["Wikipedia · French Geodesic Mission","https://es.wikipedia.org/wiki/Misi%C3%B3n_geod%C3%A9sica_francesa"],
+    ["Expreso · Five places to visit in Puembo","https://www.expreso.ec/buenavida/puembo-parroquia-encanto-capital-ecuador-turismo-214422.html"],
+    ["El Comercio · El Chaquiñán","https://www.elcomercio.com/actualidad/quito/chaquinan-sendero-ecologico-identidad-quitena/"],
+    ["ViajandoX · El Quinche","https://ec.viajandox.com/quito/santuario-de-el-quinche-A111"],
+    ["Wikipedia · El Quinche sanctuary","https://es.wikipedia.org/wiki/Santuario_de_El_Quinche"],
+    ["Wiwa Quito · Hours and tickets","https://wiwaquito.org/"],
+    ["Destination Quito · Wiwa Quito","https://destinationquito.com/news/wiwa-quito-wildlife-refuge"]
+  ]
+},
+"bucaramanga": {
+  story: [],
+  sights: [
+    {"n":"Teatro Santander","lead":"A theatre by a French architect, saved from demolition and reopened in 2019. The outside alone is worth the short walk.","t":"George Carpentier lived in Bucaramanga from 1928 to 1932 while he built it. The theatre later became a cinema and then stood empty. Citizens fought to protect it in 2007. The restored hall has 912 seats and a curtain by the Santander artist Beatriz González.","look":"Compare the plain geometric front with the older houses around Parque Centenario.","open":"Outside at any time; inside for shows, and on some Sundays at 10:00 with a booked tour","fee":"Free outside; tours were free in 2026","time":"20 minutes outside","q":"Teatro Santander, Bucaramanga, Colombia","ll":[7.1212,-73.124],"kind":"building","url":"https://www.teatrosantanderbga.com/sobre-el-teatro","wiki":["es:Teatro Santander"],"s":[1,2]},
+    {"n":"Centro Cultural del Oriente","lead":"A former Jesuit school with long arcades around green courtyards, next to the theatre.","t":"The building went up between 1899 and 1912, with a pause for the War of a Thousand Days. It became a national monument in 1995. Today it has exhibitions and a tourist desk. A small military museum upstairs explains the battle of Palonegro, fought in 1900 where the airport is now.","look":"From the upper gallery, look down at the courtyard and follow the rhythm of the arches.","open":"Mon–Fri 8:00–18:30, Sat 8:00–17:30; military museum Mon–Fri 8:00–12:00 and 14:00–17:00","fee":"Free","time":"45 minutes","q":"Centro Cultural del Oriente, Bucaramanga, Colombia","ll":[7.1221,-73.1239],"kind":"building","url":"https://colombia.travel/es/bucaramanga/visita-el-centro-cultural-del-oriente","s":[3,4]},
+    {"n":"Museo Casa de Bolívar","lead":"Thick earth walls, a cool courtyard and rare Guane textiles, in the house where Bolívar stayed in 1828.","t":"Simón Bolívar lived here for about 70 days while he followed the convention at Ocaña. The colonial house is built of rammed earth and was restored in 2019. It shows Guane ceramics and woven cloth, a good introduction before the canyon and Barichara. Parque García Rovira is two minutes away.","look":"Look at the depth of the window openings. They show how thick a rammed-earth wall has to be.","open":"Mon–Fri 8:00–12:00 and 15:00–18:00, Sat 8:00–12:00; closed Sun","fee":"About COP 6,000 reported in 2025; bring cash","time":"1 hour with the square","q":"Museo Casa de Bolívar, Bucaramanga, Colombia","ll":[7.1168,-73.1286],"kind":"museum","url":"https://imct.gov.co/restaurado-el-museo-casa-de-bolivar/","s":[5,4]},
+    {"n":"Museo de Arte Moderno","lead":"A free museum in an old house, with sculpture in the garden and a clear view of the region’s artists.","t":"Local artists founded it in 1985, and it opened to the public in 1989. The collection has about 500 works. Temporary shows fill two galleries, and the garden is a shady place to pause.","look":"Go through to the back garden and see the modern sculpture against the low walls of the house.","open":"Tue–Fri 9:00–12:00 and 14:30–19:00, Sat 10:00–18:00, Sun 9:00–12:00; closed Mon","fee":"Free","time":"45 minutes","q":"Museo de Arte Moderno de Bucaramanga, Bucaramanga, Colombia","ll":[7.1201,-73.1169],"kind":"museum","url":"https://museodeartemodernodebucaramanga.com/v2026/","s":[6,7]},
+    {"n":"Old town of Girón","lead":"White walls, dark doors and small stone bridges, below the airport hill. This is the best stop if you only have one morning.","t":"Girón was founded in 1631 and moved to its present site in 1638. Its colonial centre has been protected since 1959. The basilica on the main square was finished in 1883. Old stone bridges cross the stream at the edge of the centre.","look":"On Calle 29, look under the bridges at the rough stones set in lime mortar.","open":"Streets always open; basilica most of the day around mass","fee":"Free","time":"1.5 hours","q":"Basílica San Juan Bautista, Girón, Colombia","ll":[7.0678,-73.1699],"kind":"village","url":"https://portales.vanguardia.com/especiales-vanguardia/contenido/giron-un-lugar-de-turismo-y-experiencias/giron-identidad-cultura-y-patrimonio.html","wiki":["es:Girón (Colombia)"],"s":[8,9]},
+    {"n":"Eloy Valenzuela Botanical Garden","lead":"Tall trees and orchids beside a river, on the way out of the city towards the canyon.","t":"The garden opened in 1990 and covers 7.5 hectares in Floridablanca. It is named after an 18th-century botanist from Girón. One section shows plants from the dry Chicamocha canyon, which you cross later the same day.","look":"Find the canyon plants. Compare their small, tough leaves with the broad heliconias by the water.","open":"Tue–Sun about 8:00–16:30; closed Mon, or Tue after a Monday holiday","fee":"COP 3,000–5,000 reported; confirm at the gate","time":"1 hour","q":"Jardín Botánico Eloy Valenzuela, Floridablanca, Colombia","ll":[7.0685,-73.0899],"kind":"park","url":"https://www.vanguardia.com/area-metropolitana/floridablanca/2026/10/09/jardin-botanico-eloy-valenzuela-la-historia-detras-de-este-paraiso-natural/","wiki":["es:Jardín botánico Eloy Valenzuela"],"s":[10,11]}
+  ],
+  walks: [],
+  days: [],
+  eat: [
+    {"n":"Mute santandereano","t":"A thick soup of white corn, chickpeas, tripe, pork and potato."},
+    {"n":"Cabro con pepitoria","t":"Goat with rice cooked with offal and egg. Ask what is in it before you order."},
+    {"n":"Obleas","t":"Thin wafers with arequipe, a milk caramel. Floridablanca is known for them."}
+  ],
+  around: "The theatre, the cultural centre and Casa de Bolívar are close enough to walk by day. Use a taxi or an app for Girón and Floridablanca, and book the airport pickup before you land.",
+  climate: {"lo":18,"hi":28,"rain":1,"t":"February is one of the drier months, with warm days and pleasant evenings."},
+  safe: "The UK does not advise against travel to Bucaramanga (December 2026). Street theft is the main risk. Keep to busy streets in the centre by day and take a booked car after dark.",
+  tips: [
+    "You land at about 20:25 and leave the next morning. Choose either two stops in the centre from 8:30, or Girón.",
+    "The botanical garden is the easiest stop on the road south.",
+    "If you want a quiet street for a late arrival, look for a hotel in Cabecera."
+  ],
+  src: [
+    ["UK travel advice · Colombia by region","https://www.gov.uk/foreign-travel-advice/colombia/regional-risks"],
+    ["Teatro Santander · About the theatre","https://www.teatrosantanderbga.com/sobre-el-teatro"],
+    ["Vanguardia · Free city tours, February 2026","https://www.vanguardia.com/area-metropolitana/bucaramanga/2026/02/06/recorra-bucaramanga-gratis-vuelven-los-cinco-circuitos-turisticos-asi-puede-inscribirse/"],
+    ["Colombia Travel · Centro Cultural del Oriente","https://colombia.travel/es/bucaramanga/visita-el-centro-cultural-del-oriente"],
+    ["City of Bucaramanga · Tourist information","https://imct.gov.co/puntos-de-informacion-turistica/"],
+    ["City of Bucaramanga · The restored museum","https://imct.gov.co/restaurado-el-museo-casa-de-bolivar/"],
+    ["Museo de Arte Moderno · Hours","https://museodeartemodernodebucaramanga.com/v2026/"],
+    ["Museo de Arte Moderno · About","https://museodeartemodernodebucaramanga.com/v2026/sobre-nosotros/"],
+    ["Vanguardia · Girón’s heritage","https://portales.vanguardia.com/especiales-vanguardia/contenido/giron-un-lugar-de-turismo-y-experiencias/giron-identidad-cultura-y-patrimonio.html"],
+    ["Wikipedia · Girón","https://es.wikipedia.org/wiki/Gir%C3%B3n_(Colombia)"],
+    ["Vanguardia · The garden’s history, October 2026","https://www.vanguardia.com/area-metropolitana/floridablanca/2026/10/09/jardin-botanico-eloy-valenzuela-la-historia-detras-de-este-paraiso-natural/"],
+    ["The Colombia Guide · Bucaramanga","https://www.thecolombiaguide.com/city/bucaramanga/things-to-do/"]
+  ]
+},
+"minca": {
+  story: [],
+  sights: [
+    {"n":"Hacienda La Victoria","lead":"A coffee mill from 1892 still runs its old machines with water from the mountain.","t":"English owners founded the estate in 1892. Water moves the coffee cherries through the mill and turns the machinery. The tour takes about 50 minutes and ends with two cups of coffee. Bird walks start at 6:00 and 16:00 and need a booking.","look":"Follow the belts from the water turbine to the pulping machines and see how one source of power drives several jobs.","open":"Coffee tours daily 9:00–16:30","fee":"COP 40,000 with two coffees; bird walk COP 120,000 each, minimum two people","time":"1.5–2 hours","q":"Hacienda La Victoria, Minca, Colombia","ll":[11.1232,-74.0955],"kind":"farm","url":"https://www.fincalavictoria1892.com/","s":[2,3]},
+    {"n":"El Dorado bird reserve","lead":"Cloud forest high above Minca, with birds that live on this mountain range and nowhere else.","t":"The bird charity ProAves created the reserve in 2006 to protect the Santa Marta parakeet. The mountains stand apart from the Andes, so many species developed only here. The road is steep and rough. A night at the lodge gives you dawn and dusk, the best hours for birds.","look":"Be at the hummingbird feeders at first light, then listen for small groups of parakeets in the treetops.","open":"Daily, only with a booking at least 24 hours ahead","fee":"Not published; ask for the day or night price when you book","time":"Half a day from dawn, or one night","q":"Reserva El Dorado ProAves, Minca, Colombia","ll":[11.1041,-74.0695],"kind":"wildlife","url":"https://proaves.org/en/proaves-el-dorado-reserve/","s":[4,5]},
+    {"n":"Marinka waterfalls","lead":"Two falls in the forest, with cold pools at the bottom and an uphill walk to earn them.","t":"The falls are on private land above the village. The lower pool is deeper and has changing rooms and a café. A short path climbs to the upper fall, which is often quieter.","look":"From the upper level, watch the stream narrow between the rocks before it drops.","open":"Daily from about 9:00; ask about closing time","fee":"About COP 16,000–22,000 in cash","time":"1.5–2 hours, plus 60–90 minutes each way on foot","q":"Cascadas de Marinka, Minca, Colombia","ll":[11.1171,-74.1179],"kind":"waterfall","url":"https://colombia.io/es/destinos/minca","s":[6,7]},
+    {"n":"Pozo Azul","lead":"The easiest swim from the village: a chain of clear pools in the shade.","t":"The pools are on the road to La Victoria, so the two make a simple half day. Families from Santa Marta come at weekends and on holidays. Go early on a weekday.","look":"Walk past the first pool to the smaller cascade above it.","open":"Daily about 9:00–16:00; confirm locally","fee":"About COP 5,000–8,000 in cash","time":"1–2 hours with the walk","q":"Pozo Azul, Minca, Colombia","ll":[11.134,-74.1028],"kind":"river","url":"https://colombia.io/es/destinos/minca","s":[6,7]},
+    {"n":"Los Pinos viewpoint","lead":"Climb above the waterfalls for a view from the forest to the sea.","t":"The ridge looks over Santa Marta and the lagoons of the Ciénaga Grande. Cloud often covers it by early afternoon. Walkers can visit Marinka on the way down.","look":"On a clear morning, trace the coast from the city to the pale line of the lagoons.","open":"In daylight; best before 11:00","fee":"About COP 5,000 in cash","time":"Half a day on foot, or 1.5 hours by motorbike taxi","q":"Mirador Los Pinos, Minca, Colombia","ll":[11.1064,-74.1093],"kind":"viewpoint","s":[8,6]},
+    {"n":"Sunrise from Cerro Kennedy","lead":"Sleep high and cold, wake before dawn and see snow peaks above the tropics.","t":"The ridge rises to about 2,850 metres. At sunrise it faces Colombia’s two highest peaks, both over 5,700 metres. The army has a base on the summit, so visitors stop at the viewpoints below. Most people go by 4×4 with a guide and sleep in a simple lodge.","look":"Watch the first light reach the snow, then turn round and find the Caribbean behind you.","open":"In daylight; the summit is closed to visitors","fee":"No ticket found; pay the driver, guide and lodge","time":"One night","q":"Cerro Kennedy, Minca, Colombia","ll":[11.1125,-74.0344],"kind":"peak","s":[9,10]}
+  ],
+  walks: [],
+  days: [],
+  eat: [
+    {"n":"Cayeye","t":"Mashed green banana with butter and salty grated cheese. It is the usual breakfast on this coast."},
+    {"n":"Sierra Nevada coffee","t":"Try a cup made from beans grown on the slopes above the village."},
+    {"n":"Arepa de huevo","t":"A corn pocket fried twice, with an egg inside."}
+  ],
+  around: "You can cross the village on foot in ten minutes. Everything else is uphill. Agree the price before you get on a motorbike taxi, and book a 4×4 for El Dorado and Cerro Kennedy.",
+  climate: {"lo":19,"hi":27,"rain":1,"t":"January and February are the driest months. Nights are cold above 1,500 metres."},
+  safe: "Armed groups compete for control of the Sierra Nevada. An armed strike shut businesses in Santa Marta and disrupted the coast road for about two days in September 2026. France advises a guide for any walk in the foothills. Check the road and the trails with your lodge before you leave Santa Marta, and travel by day.",
+  tips: [
+    "Bring cash in small notes from Santa Marta. Do not count on a cash machine in the village.",
+    "Go to the pools and falls on a weekday morning.",
+    "Pack insect repellent, and a fleece for the higher lodges."
+  ],
+  src: [
+    ["France Diplomatie · Colombia regional safety advice","https://www.diplomatie.gouv.fr/fr/information-par-pays/colombie/conseils-aux-voyageurs-securite"],
+    ["Noticias RCN · The September 2026 armed strike in Santa Marta","https://www.noticiasrcn.com/colombia/presidente-de-la-espriela-anuncia-traslados-de-integrantes-de-las-acsn-tras-paro-armado-en-santa-marta-1064048"],
+    ["Finca La Victoria · Tours and prices","https://www.fincalavictoria1892.com/"],
+    ["Museo Minca · Coffee history","https://museominca.org/cafe/"],
+    ["ProAves · El Dorado Reserve","https://proaves.org/en/proaves-el-dorado-reserve/"],
+    ["Conservation Co · Bookings","https://conservation.co/reservar/"],
+    ["Colombia.io · Minca, October 2026","https://colombia.io/es/destinos/minca"],
+    ["Cielo Travel · Minca, September 2026","https://cielo.travel/es/minca-colombia/"],
+    ["Visit My Colombia · Minca","https://visitmycolombia.com/en/visit-minca-a-jungle-and-mountain-getaway-on-the-caribbean-coast/"],
+    ["Magic Tour Colombia · Minca, August 2026","https://magictourcolombia.com/es/minca-santa-marta-guia-completa"],
+    ["Wikivoyage · Minca","https://en.wikivoyage.org/wiki/Minca"]
+  ]
+},
+"palomino": {
+  story: [],
+  sights: [
+    {"n":"River float on the Río Palomino","lead":"Drift from the foothills towards the sea in a tube, with forest on both banks.","t":"The river comes down from the snow of the Sierra Nevada. A guide takes you to the start, and you walk 30–45 minutes before the float. In February the water can be low, so you may walk some parts. The upper valley belongs to Kogui communities. Do not go past the usual starting point.","look":"On a clear morning, look back upriver. The mountains rise straight behind the palms.","open":"In daylight; start between 8:00 and 11:00","fee":"About COP 60,000–120,000 with guide, life jacket and transport (2026)","time":"3–4 hours","q":"Río Palomino, Palomino, Colombia","ll":[11.2586,-73.5681],"kind":"river","url":"https://colombia.io/en/destinations/palomino","s":[1,2]},
+    {"n":"Palomino beach","lead":"A long, wild beach for walking at sunrise. On clear mornings, snow peaks appear behind the palms.","t":"The beach is open to the full Caribbean swell. Strong currents make swimming dangerous on most days, and there are no lifeguards. Stay near the lodges and leave before dusk.","look":"Soon after sunrise, turn your back to the sea and look south for the white line of the Sierra Nevada.","open":"Always open; go only in daylight","fee":"Free","time":"1–2 hours","q":"Playa de Palomino, Palomino, Colombia","ll":[11.2556,-73.5563],"kind":"beach","url":"https://colombia.io/en/destinations/palomino","s":[1,3]},
+    {"n":"Quebrada Valencia","lead":"A forest path leads to water that falls down a staircase of smooth rock.","t":"The entrance is on the coast road, 25–30 minutes west of Palomino. The walk takes 20–30 minutes each way and crosses the stream. There is less water in February than after the rains. Go on a weekday morning, before families fill the pools.","look":"From the lower pool, look up and count the steps the stream has cut in the rock.","open":"In daylight; closing time not published","fee":"About COP 5,000 in cash","time":"2–3 hours with the journey","q":"Quebrada Valencia, Santa Marta, Colombia","ll":[11.2418,-73.7993],"kind":"waterfall","s":[2,1]},
+    {"n":"Taironaka and the Río Don Diego","lead":"Old Tairona terraces beside a green river, with a small museum and a Kogui ceremonial house.","t":"The private site is at kilometre 56 of the coast road. A guided path climbs stone terraces and circular house platforms, then ends at a small archaeological museum. You can swim in the river or book a tube or kayak. Ask before you photograph Kogui people.","look":"Look at the round stones in the terrace walls and the channels that carry the rain away.","open":"Daily 9:00–16:00","fee":"COP 65,000 with guide and museum, COP 125,000 with lunch","time":"2–3 hours","q":"Taironaka, Santa Marta, Colombia","ll":[11.2321,-73.7017],"kind":"ruin","url":"https://www.riodondiego.co/taironaka","s":[4,5]}
+  ],
+  walks: [],
+  days: [],
+  eat: [
+    {"n":"Fried fish with coconut rice","t":"The everyday lunch by the beach, with green plantain and lime."},
+    {"n":"Arroz de camarón","t":"Rice cooked with small local shrimp."},
+    {"n":"Corozo juice","t":"A tart red drink made from a palm fruit."}
+  ],
+  around: "The village stretches 1.5 km from the main road to the beach. Walk it by day or take a motorbike taxi. Buses between Santa Marta and Riohacha stop on the main road.",
+  climate: {"lo":23,"hi":31,"rain":1,"t":"January and February are dry, with a steady wind from the sea."},
+  safe: "France warns of violent robberies in Palomino. Avoid empty paths and beaches. Armed groups are active nearby, and an armed strike disrupted the Santa Marta to Riohacha road in September 2026. Check the road on the day, travel in daylight and use a local guide.",
+  tips: [
+    "Bring cash from Santa Marta or Riohacha. The cash machines here are unreliable.",
+    "Cancel the float after heavy rain in the mountains, even if the beach is sunny.",
+    "Ask your operator what share of the price reaches the Kogui community."
+  ],
+  src: [
+    ["Noticias RCN · The September 2026 armed strike in Santa Marta","https://www.noticiasrcn.com/colombia/presidente-de-la-espriela-anuncia-traslados-de-integrantes-de-las-acsn-tras-paro-armado-en-santa-marta-1064048"],
+    ["Colombia.io · Palomino, November 2026","https://colombia.io/en/destinations/palomino"],
+    ["Along Dusty Roads · Palomino, January 2026","https://www.alongdustyroads.com/posts/palomino-colombia-travel-guide"],
+    ["France Diplomatie · Colombia regional safety advice","https://www.diplomatie.gouv.fr/fr/information-par-pays/colombie/conseils-aux-voyageurs-securite"],
+    ["Taironaka · Day visits","https://www.riodondiego.co/taironaka"],
+    ["Taironaka · Prices","https://www.taironaka.com/pasadia/"]
+  ]
+},
+"la-guajira": {
+  story: [],
+  sights: [
+    {"n":"Riohacha seafront and pier","lead":"Meet the weavers before the desert. Wayuu women sell their bags along the promenade.","t":"The pier dates from 1937 and runs far out over the water. Weavers from several associations set up along the seafront each day. Part of the promenade was being rebuilt in 2026.","look":"Ask to compare a bag made with one thread and one made with two. The single thread takes much longer and gives a finer pattern.","open":"Always open; stalls about 8:00–18:00","fee":"Free; bring cash for the bags","time":"1–1.5 hours","q":"Muelle Turístico, Riohacha, Colombia","ll":[11.5559,-72.909],"kind":"street","s":[1,2]},
+    {"n":"Los Flamencos sanctuary","lead":"Glide towards flamingos in a wooden canoe with a pole or a sail, and no motor.","t":"The sanctuary protects shallow lagoons near Camarones, about 20 km from Riohacha. Local Wayuu and Afro-Colombian guides take you out on the water. The number of flamingos changes with the salt and the water level, so ask before you go.","look":"Watch how the boatman keeps his distance. The birds should keep feeding as you pass.","open":"Daily 7:00–16:00; everyone must leave by 17:00","fee":"No park fee; canoe and guide about COP 30,000 each for groups of three or more","time":"2–3 hours","q":"Santuario Los Flamencos, Camarones, Colombia","ll":[11.4038,-73.0937],"kind":"wildlife","url":"https://www.parquesnacionales.gov.co/nuestros-parques/sff-los-flamencos/","wiki":["es:Santuario de fauna y flora los Flamencos"],"s":[3,4]},
+    {"n":"Manaure salt flats","lead":"Sea, sun and wind make the salt here. On some days the ponds turn pink.","t":"Seawater dries in shallow ponds until only the salt is left. Indigenous people traded salt on this coast before the Spanish came, and Wayuu families still harvest it. This is a place of work. Go with a local guide, stay on the paths and do not climb the salt piles.","look":"Bend down at the edge of a pond and look for square crystals forming in the water.","open":"In daylight, with a guide","fee":"Usually included in a desert tour; ask about the community fee","time":"1–1.5 hours","q":"Salinas de Manaure, Manaure, Colombia","ll":[11.7756,-72.4591],"kind":"workshop","url":"https://puntagallinastours.com/en/destinations/manaure-salt-flats","s":[5,6]},
+    {"n":"Plaza Colombia, Uribia","lead":"The last town before the desert was drawn as an eight-sided plan. Stand in the middle and see it.","t":"Uribia was founded in 1935 on a Wayuu settlement. Eight streets leave the central square like spokes. Drivers stop here for water, fuel and food before the paved road ends.","look":"Stand by the obelisk and turn slowly. Each street runs straight out to the desert.","open":"Always open; shops are busiest in the morning","fee":"Free","time":"45 minutes","q":"Plaza Colombia, Uribia, Colombia","ll":[11.715,-72.2661],"kind":"square","wiki":["es:Uribia"],"s":[7]},
+    {"n":"Pilón de Azúcar","lead":"Climb a windy hill above Cabo de la Vela, with desert on one side and turquoise water on the other.","t":"Cabo de la Vela is Jepirra in Wayuunaiki, the place where the spirits of the dead travel. The hill is sacred, so stay on the path and speak quietly near the shrine. The climb takes 15–20 minutes. A small beach lies below.","look":"From the top, follow the curve of the beach and see where the orange sand meets the dark rock.","open":"In daylight; best early or late","fee":"No ticket found; small community road fees may apply","time":"1.5 hours with a swim","q":"Pilón de Azúcar, Cabo de la Vela, Colombia","ll":[12.236,-72.1412],"kind":"peak","wiki":["Cabo de la Vela"],"s":[8]},
+    {"n":"Taroa dunes","lead":"High sand dunes drop straight into the Caribbean, near the northern tip of the continent.","t":"The dunes are near Punta Gallinas. Getting there takes a day of rough tracks and sometimes a short boat crossing. There is no shade, no shop and no phone signal.","look":"Stand on the sharp edge at the top and watch the wind carry sand down towards the waves.","open":"In daylight, with a guided 4×4 trip; best before 10:00 or after 15:00","fee":"Included in a Punta Gallinas tour; shared trips from about COP 900,000 for three days (2026)","time":"2 hours","q":"Dunas de Taroa, Uribia, Colombia","ll":[12.4346,-71.6094],"kind":"beach","s":[9,10]},
+    {"n":"Punta Gallinas lighthouse","lead":"South America ends here. A plain light tower on bare rock marks its northernmost point.","t":"The lighthouse has worked since 1989. Small Wayuu communities live around the bay and host travellers in simple lodges with hammocks. Most groups arrive for sunset and stay the night.","look":"Walk to the edge of the rocks. There is no more land to the north on this continent.","open":"In daylight, with a guided trip; you cannot climb the tower","fee":"Included in a Punta Gallinas tour","time":"1 hour","q":"Faro de Punta Gallinas, Uribia, Colombia","ll":[12.4578,-71.6656],"kind":"viewpoint","wiki":["Punta Gallinas"],"s":[11]},
+    {"n":"Macuira National Park","lead":"Mist from the sea waters a small green forest in the middle of the desert.","t":"The hills reach 864 metres and catch the damp wind at night. Streams and trees appear within a few kilometres of the sand. The park lies on Wayuu land. You must book, register in Nazareth and walk with a Wayuu guide. The cloud forest at the top is closed to visitors.","look":"Notice the exact point where cactus gives way to moss and running water.","open":"In daylight with a booking; no nights inside the park","fee":"No park fee; pay the guide and insurance","time":"A full day, on a trip of four or five days","q":"Parque Nacional Natural Macuira, Nazareth, Colombia","ll":[12.1386,-71.3323],"kind":"park","url":"https://www.parquesnacionales.gov.co/nuestros-parques/pnn-macuira/","wiki":["es:Parque nacional natural Macuira"],"s":[12,13]}
+  ],
+  walks: [],
+  days: [],
+  eat: [
+    {"n":"Friche","t":"Goat fried and stewed with onion, garlic and pepper. The Wayuu serve it on important days."},
+    {"n":"Arroz con camarón","t":"Rice cooked in a broth of dried shrimp."},
+    {"n":"Chivo asado","t":"Grilled goat with plantain or yuca."}
+  ],
+  around: "Do not drive yourself north of Uribia. The tracks have no signs, little fuel and no reliable phone signal. Choose an established operator with a Wayuu guide.",
+  climate: {"lo":23,"hi":32,"rain":1,"t":"January and February are dry and very sunny. The trade wind is strong and carries dust."},
+  safe: "France says Riohacha, Cabo de la Vela and Punta Gallinas are possible with a serious agency, and warns of fatal accidents on the tracks. Robberies have been reported on the roads around Uribia, Manaure and the cape. Stay away from the Venezuelan border and travel only in daylight. An armed strike also disrupted the road from Santa Marta in September 2026, so check it before you leave.",
+  tips: [
+    "Take out all your cash in Riohacha.",
+    "Ask before you photograph anyone, and do not enter a settlement without an invitation.",
+    "Carry at least 3 litres of water a day each, a scarf for the dust and a head torch."
+  ],
+  src: [
+    ["Noticias RCN · The September 2026 armed strike in Santa Marta","https://www.noticiasrcn.com/colombia/presidente-de-la-espriela-anuncia-traslados-de-integrantes-de-las-acsn-tras-paro-armado-en-santa-marta-1064048"],
+    ["Kronos · The showcase of Wayuu art, March 2026","https://kronoscolombia.com/la-vitrina-del-arte-wayuu/"],
+    ["Cambio · Works on the promenade","https://cambiocolombia.com/pais/articulo/2025/6/obras-del-gran-malecon-de-riohacha-arrancan-el-1-de-julio-segun-la-gobernacion-de-la-guajira"],
+    ["National Parks · Los Flamencos","https://www.parquesnacionales.gov.co/nuestros-parques/sff-los-flamencos/"],
+    ["Wikipedia · Los Flamencos","https://en.wikipedia.org/wiki/Los_Flamencos_Sanctuary"],
+    ["Punta Gallinas Tours · Manaure, October 2026","https://puntagallinastours.com/en/destinations/manaure-salt-flats"],
+    ["Adventures on V · Manaure, October 2026","https://adventuresonv.com/guias/salinas-de-manaure-mar-rosado/"],
+    ["Wikipedia · Uribia","https://es.wikipedia.org/wiki/Uribia"],
+    ["Wikipedia · Cabo de la Vela","https://en.wikipedia.org/wiki/Cabo_de_la_Vela"],
+    ["Ecoturismo Colombia · La Guajira, June 2026","https://www.ecoturismocolombia.com.co/2026/06/guajira/la-guajira-guia-de-turismo-que-hacer-como-llegar-y-presupuesto/"],
+    ["Punta Gallinas Tours · Three-day route","https://puntagallinastours.com/en/tour/punta-gallinas-3-days"],
+    ["Wikipedia · Punta Gallinas","https://en.wikipedia.org/wiki/Punta_Gallinas"],
+    ["National Parks · Macuira","https://www.parquesnacionales.gov.co/nuestros-parques/pnn-macuira/"],
+    ["Wikipedia · Serranía de Macuira","https://en.wikipedia.org/wiki/Serran%C3%ADa_de_Macuira"]
+  ]
+},
+"rincon-del-mar": {
+  story: [],
+  sights: [
+    {"n":"The village beach","lead":"Fishing boats, palms and shallow water, with the sunset straight ahead.","t":"The beach faces west into a sheltered gulf, so the sea is usually calm. Fishermen land their catch here in the morning. For quieter sand, walk to Playa Balsillas in the south or Playa Tranquila in the north, in company and by day.","look":"Early in the morning, watch the nets come in and ask what was caught.","open":"Always open","fee":"Free","time":"2–3 hours","q":"Playa de Rincón del Mar, San Onofre, Colombia","ll":[9.7696,-75.6427],"kind":"beach","url":"https://www.eltiempo.com/cultura/gente/rincon-del-mar-sucre-playas-tranquilas-manglares-y-turismo-comunitario-en-el-caribe-colombiano-3507868","s":[2,3]},
+    {"n":"Mangroves with Mundo Verde","lead":"A quiet canoe takes you through tunnels of roots that the village has helped to restore.","t":"The community group Mundo Verde cleans and replants the mangroves behind the houses. Guides paddle the narrow channels, then lead a short walk in dry forest where sloths live. The price supports their work.","look":"Look up into the forks of the trees. A sleeping sloth looks like a brown nest. Never touch or feed it.","open":"By arrangement; best 7:00–9:00 or before sunset","fee":"About COP 40,000–50,000 each in cash (2026)","time":"1.5–2 hours","q":"Mundo Verde, Rincón del Mar, San Onofre, Colombia","ll":[9.7719,-75.6431],"kind":"forest","url":"https://visitmycolombia.com/es/explorar-los-manglares-de-rincon-del-mar-una-aventura-entre-canales-fauna-y-playa/","s":[4,5]},
+    {"n":"Tintipán and Múcura islands","lead":"Clear water and white sand, less than an hour by boat from the village.","t":"The San Bernardo islands are part of the same national park as the Rosario islands. Tintipán is larger and has mangroves inside. Múcura is small and has beach hotels. Day boats usually stop at both and return before the afternoon waves build.","look":"As the boat slows near Tintipán, look over the side for the change from dark seagrass to pale sand.","open":"Boats leave about 8:00–10:00 and return by about 15:00","fee":"Boat about COP 70,000–80,000, plus the COP 11,000 park fee and insurance (2026)","time":"6 hours","q":"Isla Tintipán, Archipiélago de San Bernardo, Colombia","ll":[9.7944,-75.8431],"kind":"island","url":"https://www.parquesnacionales.gov.co/nuestros-parques/pnn-corales-del-rosario-y-de-san-bernardo/","wiki":["es:Archipiélago de San Bernardo"],"s":[6,3]},
+    {"n":"Santa Cruz del Islote","lead":"Several hundred people live on an island of about one hectare. Visit it as a village, not a show.","t":"Fishermen settled here in the 19th century and built up a coral bank with stone, shells and wood. Houses now reach the edge on every side. Go with a resident guide. Skip the pen where visitors handle sharks and turtles.","look":"Notice how the lanes work as kitchen, playground and front room at once. Ask before you take a photo.","open":"In daylight, during island boat trips","fee":"About COP 10,000 in cash for the local guide","time":"45 minutes, within the island trip","q":"Santa Cruz del Islote, Archipiélago de San Bernardo, Colombia","ll":[9.7861,-75.8589],"kind":"village","wiki":["Santa Cruz del Islote"],"s":[7,8,5]},
+    {"n":"Bird island and glowing plankton","lead":"Watch hundreds of birds come home at sunset, then see the water light up around your hands.","t":"Boats leave late in the afternoon for a small mangrove island where pelicans, frigatebirds and herons spend the night. After dark they continue to a calm lagoon with plankton that glows when the water moves. The darker the night, the better. In January 2027 the new moon is on the 7th, so 13–15 January has some moonlight early in the night.","look":"Keep your hands still, then move your fingers slowly. The light follows them.","open":"About 17:30–20:00, if the sea is calm","fee":"About COP 50,000–60,000 each (2026)","time":"2.5 hours","q":"Isla Cabruna, San Onofre, Colombia","ll":[9.7422,-75.6848],"kind":"wildlife","url":"https://www.centrodebuceorincondelmar.com/tour-en-las-islas","s":[9,3]}
+  ],
+  walks: [],
+  days: [],
+  eat: [
+    {"n":"Mote de queso","t":"A thick yam soup with cubes of salty cheese. It is the dish of this region."},
+    {"n":"Fried fish with coconut rice","t":"Made with the morning catch, with green plantain and lime."},
+    {"n":"Cocadas","t":"Chewy coconut sweets sold in the lanes."}
+  ],
+  around: "Walk everywhere in the village. Boats leave from the beach. From Cartagena, arrange one car to the door, or take a bus to San Onofre and a local taxi for the last part.",
+  climate: {"lo":23,"hi":32,"rain":1,"t":"January is dry and hot, with a breeze from the sea."},
+  safe: "France advises against travel to the south of Sucre. Rincón del Mar is in the north, but there have been problems nearby. In March 2026 gunmen fired at a candidate’s car on the road between Berrugas and the village. Ask your host about the situation, arrive by day with a known driver and wear a life jacket on every boat.",
+  tips: [
+    "Bring enough cash from Cartagena. Boats and small kitchens often take only cash.",
+    "Pay for a boat trip only after you have seen the sea that morning.",
+    "Take one trip with the community group. It keeps money in the village."
+  ],
+  src: [
+    ["France Diplomatie · Colombia regional safety advice","https://www.diplomatie.gouv.fr/fr/information-par-pays/colombie/conseils-aux-voyageurs-securite"],
+    ["El Tiempo · The attack near Rincón del Mar, March 2026","https://www.eltiempo.com/colombia/otras-ciudades/habla-gerardo-luis-ruiz-candidato-por-la-camara-especialde-paz-de-sucre-que-fue-blanco-de-un-atentado-el-pasado-miercoles-3538151"],
+    ["El Tiempo · Community tourism in Rincón del Mar","https://www.eltiempo.com/cultura/gente/rincon-del-mar-sucre-playas-tranquilas-manglares-y-turismo-comunitario-en-el-caribe-colombiano-3507868"],
+    ["Visit My Colombia · Rincón del Mar, November 2026","https://visitmycolombia.com/es/visita-rincon-del-mar-playas-islas-y-el-buen-vivir-de-la-costa-caribena/"],
+    ["Visit My Colombia · The mangroves, December 2026","https://visitmycolombia.com/es/explorar-los-manglares-de-rincon-del-mar-una-aventura-entre-canales-fauna-y-playa/"],
+    ["Mi Viaje por Colombia · Rincón del Mar, August 2026","https://miviajeporcolombia.com/rincon-del-mar/"],
+    ["National Parks · Corales del Rosario y de San Bernardo","https://www.parquesnacionales.gov.co/nuestros-parques/pnn-corales-del-rosario-y-de-san-bernardo/"],
+    ["La Nación · Santa Cruz del Islote, July 2026","https://www.lanacion.com.ar/lifestyle/la-isla-mas-sobrepoblada-del-mundo-esta-en-sudamerica-viven-unas-800-personas-en-001-km-y-recibe-nid31072026/"],
+    ["Wikipedia · Santa Cruz del Islote","https://en.wikipedia.org/wiki/Santa_Cruz_del_Islote"],
+    ["Centro de Buceo Rincón del Mar · Island tours","https://www.centrodebuceorincondelmar.com/tour-en-las-islas"]
+  ]
+},
+"cali": {
+  story: [],
+  sights: [
+    {"n":"San Antonio hill and chapel","lead":"Start here. Low tiled houses climb to a small brick chapel, and the whole city opens below.","t":"The chapel dates from 1747 and is a national monument. The streets below hold the city’s best group of old one- and two-storey houses, many now cafés and small restaurants. The earthquake of 10 August 2026 was strong here, so expect some scaffolding.","look":"Look at the three levels of the brick bell wall. It does the work of a tower with much less weight.","open":"Hill and streets always open; chapel around mass, not confirmed since the earthquake","fee":"Free","time":"1.5 hours","q":"Capilla de San Antonio, Cali, Colombia","ll":[3.4476,-76.542],"kind":"village","url":"https://www.vivecali.com/lugar/barrio-san-antonio-de-cali/","wiki":["es:Capilla de San Antonio (Cali)"],"s":[2,3]},
+    {"n":"La Ermita church","lead":"A small neo-Gothic church by the river. It came through the 2026 earthquake with little damage, but lost the cross at the top.","t":"An earthquake in 1925 destroyed the older chapel. The engineer Pablo Emilio Páez built this one between 1926 and 1942 and took Ulm Minster as his model. Inspectors found no serious structural damage in 2026, and worshippers are back.","look":"Look up at the empty point of the spire, then find the old statue of the Señor de la Caña inside.","open":"Around mass; confirm locally","fee":"Free","time":"30 minutes","q":"Iglesia La Ermita, Cali, Colombia","ll":[3.454,-76.532],"kind":"church","url":"https://www.vivecali.com/lugar/iglesia-la-ermita-cali/","wiki":["es:Iglesia la Ermita (Cali)"],"s":[4,5]},
+    {"n":"Bulevar del Río and Plaza Jairo Varela","lead":"The city put a main road in a tunnel and gave the riverside to people on foot. The walk ends at a giant salsa trumpet.","t":"The boulevard opened in 2013 above the Avenida Colombia tunnel. It passes La Ermita and the Ortiz bridge. Plaza Jairo Varela honours the founder of Grupo Niche. Its trumpet sculpture from 2015 was painted pink in October 2026.","look":"Stand back from the trumpet and read NICHE in the curves of its tubes.","open":"Always open; the boulevard was confirmed open on 11 December 2026","fee":"Free","time":"1 hour","q":"Plazoleta Jairo Varela, Cali, Colombia","ll":[3.455,-76.5348],"kind":"street","url":"https://www.calisucursal.com/lugares/plazoleta-jairo-varela/","wiki":["es:Bulevar de la Avenida Colombia"],"s":[0,6]},
+    {"n":"Plaza de Cayzedo","lead":"Palms, shoe shiners and two fine buildings from the 1920s and 1930s. See them from the square.","t":"Edificio Otero, from 1926, was one of the city’s first reinforced-concrete buildings. The Palacio Nacional, from 1933, was designed by the Belgian architect Joseph Martens. The palace and the cathedral were both damaged in August 2026 and their use is restricted.","look":"Compare the cut corner of Edificio Otero with the domes of the Palacio Nacional next to it.","open":"Square open by day; the cathedral is closed for repairs","fee":"Free","time":"30 minutes","q":"Plaza de Cayzedo, Cali, Colombia","ll":[3.4518,-76.5325],"kind":"square","wiki":["es:Edificio Otero","es:Plaza de Cayzedo"],"url":"https://es.wikipedia.org/wiki/Plaza_de_Cayzedo","s":[7,4,8]},
+    {"n":"Museo La Tertulia","lead":"A modern art museum by the river, in a concrete building from 1968 that is part of the visit.","t":"Writers and artists started La Tertulia in 1956 as a discussion group. The architects Manuel Lago and Jaime Sáenz designed its riverside home. The collection is strong in prints and other works on paper. The museum closed for checks after the 2026 earthquake. A guide from December 2026 lists normal hours again.","look":"Walk around the outside first. A second concrete screen stands in front of the gallery walls and keeps off the sun.","open":"Listed as Tue–Wed 11:00–18:00, Thu–Sat 11:00–19:00, Sun 14:00–18:00; confirm first","fee":"Visitors from abroad about COP 30,000 (2026)","time":"2 hours","q":"Museo La Tertulia, Cali, Colombia","ll":[3.4501,-76.5453],"kind":"museum","url":"https://www.museolatertulia.com/","wiki":["es:Museo La Tertulia"],"s":[9,10,11]},
+    {"n":"Galería Alameda","lead":"Go hungry. This market has fruit you will not know and Pacific seafood kitchens that serve lunch.","t":"The market dates from 1955 and has hundreds of stalls. Look for lulo, chontaduro and borojó. The kitchens cook fish and prawns in coconut milk, the food of the Pacific coast.","look":"Ask for chontaduro with salt and honey, the local way to eat this palm fruit.","open":"About Mon–Sat 5:00–18:00, Sun 5:00–16:00; best in the morning","fee":"Free; pay the stalls in cash","time":"1.5 hours with lunch","q":"Galería Alameda, Cali, Colombia","ll":[3.4347,-76.5357],"kind":"market","url":"https://www.elpais.com.co/cultura/alameda-de-los-sentidos-por-que-una-plaza-de-mercado-es-un-hit-turistico-de-cali.html","s":[12,13]},
+    {"n":"Cali Botanical Garden","lead":"Shade, birds and one of the last pieces of dry forest in the valley, ten minutes from the centre.","t":"The garden protects 14 hectares of tropical dry forest beside the Cali River. Paths pass palms, wetlands and cactus beds. A wooden tower rises above the trees.","look":"Climb the tower and look for the line where the dry forest meets the green strip along the river.","open":"Thu–Sun, entry 9:00–15:00","fee":"Visitors from abroad COP 50,000, children COP 40,000 (December 2026)","time":"2 hours","q":"Jardín Botánico de Cali, Cali, Colombia","ll":[3.4503,-76.5719],"kind":"park","url":"https://www.jardinbotanicodecali.com.co/visita","wiki":["es:Jardín botánico de Cali"],"s":[14,15]},
+    {"n":"Museo de la Salsa and Barrio Obrero","lead":"See where Cali’s salsa grew up, through one family’s photographs and the painted streets around them.","t":"Carlos Alfredo Molina began photographing visiting salsa stars here in 1968. His family keeps more than 40,000 pictures. The neighbourhood unveiled new murals and sculptures in October 2026. The museum says it lost most of its visitors after the earthquake, so your visit helps.","look":"Ask the Molina family which photograph started the collection.","open":"Reported Mon–Sat 14:00–19:00, Sun 15:00–18:00; message +57 316 697 2848 first","fee":"About COP 15,000 reported in 2026","time":"1.5 hours","q":"Museo de la Salsa, Barrio Obrero, Cali, Colombia","ll":[3.4484,-76.5186],"kind":"museum","url":"https://www.museodelasalsa.com/quienes-somos-2/","wiki":["es:Barrio Obrero (Cali)"],"s":[16,17,0]}
+  ],
+  walks: [],
+  days: [],
+  eat: [
+    {"n":"Lulada","t":"A cold drink of crushed lulo, lime and ice. It comes with a spoon."},
+    {"n":"Marranitas","t":"Fried green plantain wrapped around pork crackling."},
+    {"n":"Encocado","t":"Fish or prawns in coconut milk, from the Pacific coast. Try it at Galería Alameda."}
+  ],
+  around: "Walk between San Antonio, the river and the centre by day. Take a booked car to Barrio Obrero, to the market and home at night.",
+  climate: {"lo":19,"hi":30,"rain":1,"t":"January and February are usually drier. Afternoons are hot, and a breeze often comes down from the hills before evening."},
+  safe: "A magnitude 7.4 earthquake hit Cali on 10 August 2026 and killed 155 people. The city receives visitors, but some streets are fenced for demolition, so stay outside the barriers. The UK advises against non-essential travel to western Valle del Cauca and to Jamundí, south of the city. In Cali, use booked cars at night and never leave a drink unattended.",
+  tips: [
+    "Check that your hotel passed its inspection after the earthquake.",
+    "The botanical garden closes from Monday to Wednesday.",
+    "Ask your dance teacher where Calle del Sabor meets this week."
+  ],
+  src: [
+    ["CaliSucursal · Cali after the earthquake","https://www.calisucursal.com/planifica/cali-despues-del-terremoto/"],
+    ["UK travel advice · Colombia by region","https://www.gov.uk/foreign-travel-advice/colombia/regional-risks"],
+    ["ViveCali · San Antonio","https://www.vivecali.com/lugar/barrio-san-antonio-de-cali/"],
+    ["Wikipedia · San Antonio chapel","https://es.wikipedia.org/wiki/Capilla_de_San_Antonio_(Cali)"],
+    ["El Espectador · Cali’s churches after the earthquake","https://www.elespectador.com/colombia/cali/entre-grietas-y-campanas-en-silencio-asi-se-recuperan-las-iglesias-de-cali/"],
+    ["ViveCali · La Ermita","https://www.vivecali.com/lugar/iglesia-la-ermita-cali/"],
+    ["CaliSucursal · Plaza Jairo Varela","https://www.calisucursal.com/lugares/plazoleta-jairo-varela/"],
+    ["El Tiempo · Heritage buildings with restricted use","https://www.eltiempo.com/colombia/cali/las-joyas-patrimoniales-de-cali-en-uso-restringido-la-fragilidad-silenciosa-que-padecen-edificaciones-historicas-tras-el-sismo-de-7-3579183"],
+    ["Wikipedia · Edificio Otero","https://es.wikipedia.org/wiki/Edificio_Otero"],
+    ["The Nightlife Hiker · La Tertulia, December 2026","https://thenightlifehiker.com/museo-la-tertulia-cali/"],
+    ["El País · Culture after the earthquake","https://www.elpais.com.co/cali/asi-golpeo-el-terremoto-la-cultura-de-cali-y-el-valle-estrategias-para-levantar-los-escenarios-culturales-afectados-2301.html"],
+    ["Wikipedia · Museo La Tertulia","https://es.wikipedia.org/wiki/Museo_La_Tertulia"],
+    ["El País · The Alameda market","https://www.elpais.com.co/cultura/alameda-de-los-sentidos-por-que-una-plaza-de-mercado-es-un-hit-turistico-de-cali.html"],
+    ["The Nightlife Hiker · Galería Alameda, December 2026","https://thenightlifehiker.com/galeria-alameda-cali/"],
+    ["Cali Botanical Garden · Plan your visit","https://www.jardinbotanicodecali.com.co/visita"],
+    ["Wikipedia · Cali Botanical Garden","https://es.wikipedia.org/wiki/Jard%C3%ADn_bot%C3%A1nico_de_Cali"],
+    ["Museo de la Salsa · About","https://www.museodelasalsa.com/quienes-somos-2/"],
+    ["CaliSucursal · Visiting after the earthquake","https://www.calisucursal.com/noticias/visitar-cali-despues-del-terremoto/"]
+  ]
 }
 };

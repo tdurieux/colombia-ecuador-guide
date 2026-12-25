@@ -2364,7 +2364,8 @@ function completeAudioGuides() {
   for (const [city, place] of Object.entries(GUIDE)) {
     place.sights.forEach((sight, i) => {
       const id = city + "/" + i;
-      if (AUDIO.sights[id]) return;
+      // A short entry has facts and sources, but no history to narrate yet.
+      if (AUDIO.sights[id] || !SIGHT[id]?.intent) return;
       const { story, intent, look, src } = SIGHT[id];
       const type = kinds[sight.kind] || "landscape";
       // Start on site. Move a concrete observation ahead of the history

@@ -34,7 +34,7 @@ const DAYS = [
 ["2027-01-25","cotopaxi","Cotopaxi’s lagoon on the way south","latacunga",[],[],"Check the park and road before leaving Quito. Choose Limpiopungo if clear and skip the high refuge. Sleep lower in Latacunga.","Guided transfer, 7–9 h with stops",[]],
 ["2027-01-26","quilotoa","Quilotoa from the rim","latacunga",[],[],"Check for slides with a local guide. Stay on the rim and return in daylight. Keep tomorrow free if today is wet.","Car from Latacunga, 2–3 h each way",[]],
 ["2027-01-27","latacunga","A spare day in the highlands","latacunga",[],[],"Use the best weather for Quilotoa. If dry, arrange a village walk with pickup. Otherwise rest or move north early.","Local driver if needed",["quilotoa"]],
-["2027-01-28","tababela","North to Quito airport","tababela",[],[],"Stay in Tababela near the terminal to protect tomorrow’s flight. Confirm the hotel shuttle.","Car from Latacunga, 2–3 h",[]],
+["2027-01-28","tababela","North to Quito airport","tababela",[],[],"Stay in Tababela near the terminal to protect tomorrow’s flight. Confirm the hotel shuttle. Saquisilí market is on Thursday, near the road north. Go before 10:00.","Car from Latacunga, 2–3 h",[]],
 ["2027-01-29","cuenca","Along the Tomebamba","cuenca",[],["Tiesto's"],"A slow afternoon on the river after the flight.","Fly Quito to Cuenca, 55 min in the air and 3–4 h total",[]],
 ["2027-01-30","cuenca","The cathedral and a toquilla hat workshop","cuenca",["hat-workshop"],["Mercado 10 de Agosto"],"Leave time for the markets between the cathedral and the river.","On foot",[]],
 ["2027-01-31","ingapirca","Sunday at the sun temple","cuenca",["ingapirca-trip"],[],"Reserve the visit and check the road. Decide whether to attend Carnival before changing hotels or buying seats.","Car from Cuenca, about 2 h each way",[]],
@@ -102,25 +102,26 @@ ROUTES.two.origin = "cartagena";
 ROUTES.trek.origin = "barranquilla";
 
 // Chapters start on a date so a change of destination cannot shift later headings.
+// Each title says where you are: it stands alone on the chapter cards. A photo other than the place's own comes last.
 const CHAPTERS = [
-["Brick at 2,600 metres","2026-12-31",5,"bogota"],
-["The coffee hills","2027-01-04",5,"cocora"],
+["New Year in Bogotá","2026-12-31",5,"bogota"],
+["Salento and the coffee hills","2027-01-04",5,"cocora"],
 ["Medellín and Guatapé","2027-01-07",5,"medellin"],
-["Cartagena and the islands","2027-01-11",5,"cartagena"],
-["Quito and Otavalo","2027-01-18",2,"quito"],
+["Cartagena and Isla Grande","2027-01-11",5,"cartagena"],
+["Quito and Otavalo","2027-01-18",2,"quito","quito/1"],
 ["Cotopaxi and Quilotoa","2027-01-25",2,"cotopaxi"],
-["Cuenca and the lakes","2027-01-29",2,"cuenca"],
-["Carnival if conditions allow","2027-02-04",2,"barranquilla"],
-["Chicamocha and Barichara","2027-02-11",2,"barichara"],
-["Clay and stone","2027-02-15",2,"villa-de-leyva"],
-["Back to Bogotá","2027-02-19",2,"bogota"]
-].map(([name,date,who,photo]) => [name,DAYS.findIndex(d => d[0] === date),who,photo]);
+["Cuenca and the Cajas lakes","2027-01-29",2,"cuenca"],
+["Carnival in Barranquilla","2027-02-04",2,"barranquilla"],
+["Barichara and Chicamocha","2027-02-11",2,"barichara"],
+["Villa de Leyva","2027-02-15",2,"villa-de-leyva"],
+["Last days in Bogotá","2027-02-19",2,"bogota","bogota/7"]
+].map(([name,date,who,place,photo]) => [name,DAYS.findIndex(d => d[0] === date),who,place,photo || place]);
 
 // The Lost City alternative has chapters of its own. Indexes count from its first day.
 const TREK_CHAPTERS = [
-["The Lost City","2027-02-10",2,"ciudad-perdida"],
+["Hike to the Lost City","2027-02-10",2,"ciudad-perdida"],
 ["Santa Marta and Tayrona","2027-02-15",2,"tayrona"],
-["Back to the highlands","2027-02-18",2,"villa-de-leyva"]
+["Bogotá and Villa de Leyva","2027-02-18",2,"villa-de-leyva"]
 ].map(([name,date,who,photo]) => [name,TREK_DAYS.findIndex(d => d[0] === date),who,photo]);
 
 // One sentence for each day on the Trip page, keyed by place and original date so it follows a day that moves.

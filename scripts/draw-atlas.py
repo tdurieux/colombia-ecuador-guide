@@ -126,7 +126,8 @@ def woodcuts(pen,mask,res):
     """Stamp the cover's wooden blocks in the appropriate geographic zones."""
     from xml.etree import ElementTree as ET
     ET.register_namespace("", "http://www.w3.org/2000/svg")
-    cover = ET.parse(ROOT/"art/andes-atlas.svg")
+    # The jacket leaves the paper white. The inside map keeps its cream ink within a white margin.
+    cover = ET.ElementTree(ET.fromstring((ROOT/"art/andes-atlas.svg").read_text().replace("#ffffff", "#fff9e6")))
     ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
     def block(key):
         return cover.find(f".//*[@id='{key}']")
@@ -154,10 +155,10 @@ def woodcuts(pen,mask,res):
         '<use href="#flock" x="144" y="864"/><use href="#sea" x="466" y="926"/>'
         '<use href="#sea" x="117" y="1019"/><use href="#wave" x="340" y="992"/></g>\n'
         f'<path fill="#116768" fill-rule="evenodd" d="{block("field").get("d") + block("frame").get("d")}"/>\n'
-        f'<path fill="#fff9e6" fill-rule="evenodd" d="{edge}"/>\n'
+        f'<path fill="#ffffff" fill-rule="evenodd" d="{edge}"/>\n'
         '<g stroke="#fff9e6" fill="none" stroke-linejoin="round">'
         + svg(grid) + svg(block("frame")) + '</g>\n'
-        '<path fill="url(#ink)" opacity=".58" d="M0 0H800V1132H0Z"/>\n</svg>\n')
+        f'<path fill="url(#ink)" opacity=".58" d="{block("field").get("d")}"/>\n</svg>\n')
 
     pen.append("<defs>" + "".join(svg(block(key)) for key in
         ["wave","sea","tree","peak","hill","hills","town","flock","star","ship"]) + "</defs>")

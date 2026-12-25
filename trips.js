@@ -87,7 +87,7 @@ const PACK = {
 "Useful":["For buses, pack a warm layer, water and a snack in your hand luggage","Power adapter: types A and B in both countries","Power bank","Small padlock","Earplugs, for Getsemaní and roosters"]
 };
 const SAY = [
-["How much is it?","¿Cuánto cuesta?"],["The bill, please.","La cuenta, por favor."],["Is this road safe today?","¿Está segura esta vía hoy?"],["Is the road open?","¿Está abierta la vía?"],["Is it better to go by bus or by plane?","¿Es mejor ir en bus o en avión?"],["Can you call me a taxi, please?","¿Me puede pedir un taxi, por favor?"],["The set lunch, please.","El menú del día, por favor."],["I do not eat meat.","No como carne."],["I am allergic to…","Soy alérgico a… / Soy alérgica a…"],["I need a doctor.","Necesito un médico."],["I feel sick from the altitude.","Me siento mal por la altura."],["Leave me alone, thank you.","No, gracias. Déjeme tranquilo."]
+["How much is it?","¿Cuánto cuesta?"],["The bill, please.","La cuenta, por favor."],["Is this road safe today?","¿Es segura esta vía hoy?"],["Is the road open?","¿Está abierta la vía?"],["Is it better to go by bus or by plane?","¿Es mejor ir en bus o en avión?"],["Can you call me a taxi, please?","¿Me puede pedir un taxi, por favor?"],["The set lunch, please.","El menú del día, por favor."],["I do not eat meat.","No como carne."],["I am allergic to…","Soy alérgico a… / Soy alérgica a…"],["I need a doctor.","Necesito un médico."],["I feel sick from the altitude.","Me siento mal por la altura."],["Leave me alone, thank you.","No, gracias. Déjeme tranquilo."]
 ];
 // A Google Flights search with the route, date and number of adults filled in. It uses the encoding of Google's own links.
 const flightSearch = (from, to, date, people) => {

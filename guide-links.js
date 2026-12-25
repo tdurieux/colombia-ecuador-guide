@@ -133,7 +133,7 @@ const GuideLinks = (() => {
       if (!target || target === source || target.title === source.title || !AUDIO[target.kind + "s"][target.id]) return;
       scores.set(target, Math.max(scores.get(target) || 0, score));
     }
-    for (const chapter of item.chapters) {
+    for (const chapter of item?.chapters || []) {
       for (const {target} of matches(chapter.s, source))
         offer(target, target.kind === "place" ? 1 : 4);
       for (const {key} of chapter.scenes || []) {

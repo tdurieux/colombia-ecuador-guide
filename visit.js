@@ -84,7 +84,7 @@ const Visit = x => {
   const facts = v => v.facts?.length ? `<dl class="vft">${v.facts.map(([k, t]) => `<div><dt>${esc(k)}</dt><dd>${esc(t)}</dd></div>`).join("")}</dl>` : "";
   const historyText = v => v ? `
     ${facts(v)}
-    <h2>The story</h2><div class="guide-prose">${guideProse(v.story)}</div>
+    ${v.story?.length ? `<h2>The story</h2><div class="guide-prose">${guideProse(v.story)}</div>` : ""}
     ${v.intent ? `<h2>The idea behind it</h2><div class="guide-prose">${guideProse([v.intent])}</div>` : ""}` : "";
   const href = (pid, i) => { const s = G(pid)?.sights[i]; return s?.m && musBy[s.m] ? "#" + s.m : `#sight-${pid}-${i}`; };
   const at = h => { const m = /^sight-([a-z-]+)-(\d+)$/.exec(h), s = m && by[m[1]] && G(m[1])?.sights[+m[2]]; return s ? { p: by[m[1]], i: +m[2], s } : null; };

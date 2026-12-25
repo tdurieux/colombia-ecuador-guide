@@ -15,7 +15,7 @@ from shapely import LineString
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = Path(sys.argv[1])
 CACHE.mkdir(exist_ok=True, parents=True)
-INK = "#fff9e6"
+INK = "#ffffff"
 
 
 def tile(key):

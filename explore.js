@@ -573,7 +573,7 @@ ${t?.near && T.here ? `<div class="row ps">${["restaurants", "supermarket", "pha
       tm.focus(stops.map(id => [by[id].lat, by[id].lon]));
     };
     // A chapter opens with all its stops in view. Reading on moves the map to each day.
-    tripChapter = (from, to) => {
+    tripChapter = (from, to, k) => {
       const legs = [], ids = new Set;
       for (let i = from; i <= to; i++) {
         const { stops, line } = GMap.dayRoute(r, i);
@@ -592,16 +592,17 @@ ${t?.near && T.here ? `<div class="row ps">${["restaurants", "supermarket", "pha
         trip.line(legs);
         trip.focus(points);
       }
-      P2.forEach(p => p.kind === "hero" && p.set(-1));
+      P2.forEach(p => { if (p.kind === "hero") { p.set(-1); p.open(k); } });
     };
     seen = new IntersectionObserver(l => { const e = l.filter(e => e.isIntersecting && days.includes(e.target)).at(-1); if (e) show(+e.target.dataset.i); }, { rootMargin: wide() ? "-30% 0px -65% 0px" : "-44% 0px -50% 0px" }); };
   const profiles = r => { P2.forEach(p => p.stop()); P2 = [...document.querySelectorAll("[data-prof]")].map(el => { const k = el.dataset.prof, t = el.dataset.r || r, S = Profile.stops(t); let picked;
-    const o = { hero: { names: true, pick: s => { picked = s; } }, place: { at: S.findIndex(s => s.id == el.dataset.id), pick: s => location.hash = s.id }, today: { at: S.findIndex(s => iso(s.date) == el.dataset.day), pick: s => T.showDay(iso(s.date)) } }[k];
-    // Drag along the trip, then let go to open that day. A click never follows a scroll that began on the chart.
+    const o = { hero: { chapters: k === "hero" && x.chapters(t), pick: s => { picked = s; } }, place: { at: S.findIndex(s => s.id == el.dataset.id), pick: s => location.hash = s.id }, today: { at: S.findIndex(s => iso(s.date) == el.dataset.day), pick: s => T.showDay(iso(s.date)) } }[k];
+    // Drag along the trip, then let go to open that day. On a phone a drag scrolls the strip and a tap opens the day.
     if (k === "hero") {
-      el.onclick = () => picked && x.toDay(picked.i);
+      el.onclick = e => x.toDay((picked || chart.near(e)).i);
       el.onkeydown = e => { if (e.key === "Enter" && picked) x.toDay(picked.i); };
     }
-    return Object.assign(Profile.mount(el, t, o), { kind: k }); }); };
+    const chart = Object.assign(Profile.mount(el, t, o), { kind: k });
+    return chart; }); };
   return { render, mount, localPins, ask, show, guidesReady, tripMap, tripChapter: (...d) => tripChapter(...d), profiles, rowOf: row, TOPICS };
 };

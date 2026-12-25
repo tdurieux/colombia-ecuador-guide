@@ -5,7 +5,7 @@
   <!-- Small cuts reused at different scales, like a set of printer's blocks. -->
   <path id="wave" d="M0 0q7 1 11-5 5 7 12 4 5 0 8-5 4 6 11 5"/>
   <g id="sea"><use xlink:href="#wave"/><use xlink:href="#wave" x="48" y="1"/><use xlink:href="#wave" x="22" y="12"/></g>
-  <g id="peak" stroke-width="1.7" fill="#fff9e6">
+  <g id="peak" stroke-width="1.7" fill="#ffffff">
     <path d="M-19 0l8-12 9-14 3 2 6 10 5 5 6 9-19-1Z"/>
     <path fill="#116768" stroke="none" d="M-14-2l10-16-2 8 6-4-3 6 6-2 6 8Z"/>
   </g>
@@ -30,22 +30,22 @@
     <use xlink:href="#tree"/><use xlink:href="#tree" x="34" y="4"/><use xlink:href="#tree" x="67" y="1"/>
   </g>
   <g id="flock"><path d="M0 0q8-2 12 5 4-8 12-8m3-10q7 0 10 5 3-6 10-7m0 22q6-1 9 4 3-6 9-6"/></g>
-  <g id="town" fill="#fff9e6" stroke-width="1.7">
+  <g id="town" fill="#ffffff" stroke-width="1.7">
     <path d="M-46 0v-12l10-8 10 8v12zm24-1v-20l15-11 13 12V0zM10 0v-38l8-15 9 16v36zm21 0v-14l8-6 11 8V0Z"/>
     <path d="M18-50v-13m-4 5h8"/>
     <path stroke="#116768" d="M-39-5v-6m7 6v-6m11-8H6m7-16h12m-7 5v8m-8 4h16m-8 11v6m20-7v4m6-4v4"/>
     <path fill="#116768" stroke="none" d="M-14 0v-9a5 5 0 0 1 10 0v9Z"/>
   </g>
-  <g id="star" fill="#fff9e6" stroke-width="1">
+  <g id="star" fill="#ffffff" stroke-width="1">
     <path d="M0-12 2-2 10 0 2 2 0 12-2 2-10 0-2-2Z"/>
   </g>
   <pattern id="ink" patternUnits="userSpaceOnUse" width="157" height="173" patternTransform="rotate(13)">
-    <path d="M8 12l1 1m57 69 1-3m50 82h1M68 36l1 1m21 107v1M34 157h1m-13-35 2 1m100-80h2m13 69v1m-34-18 1 1M9 65h1M95 11v1m45 54h1M44 50l-1 2M77 82h1" fill="none" stroke="#fff9e6" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M8 12l1 1m57 69 1-3m50 82h1M68 36l1 1m21 107v1M34 157h1m-13-35 2 1m100-80h2m13 69v1m-34-18 1 1M9 65h1M95 11v1m45 54h1M44 50l-1 2M77 82h1" fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round"/>
     <path d="M72 71l1-2m24-33h1m-64 75h1m95 23v1m-31-68v1m-50 67h1m104-83h1M28 43v1M10 91h1M87 119v1M48 9h1" stroke="#073b32" stroke-width="1.8" stroke-linecap="round"/>
   </pattern>
 </defs>
-<path id="paper" fill="#fff9e6" d="M0 0H800V1132H0Z"/>
-<g fill="none" stroke="#fff9e6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+<path id="paper" fill="#ffffff" d="M0 0H800V1132H0Z"/>
+<g fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
   <path id="field" stroke="none" fill="#116768" d="M15 16 195 17 377 15 661 16 784 15 783 292 785 570 784 1116 489 1115 296 1117 15 1116 16 870 15 503 16 152Z"/>
   <path id="frame" stroke-width="2.8" d="M24 24 263 25 532 23 775 25 776 363 775 707 776 1107 510 1108 312 1106 24 1107 25 858 23 533Z"/>
   <path id="grid" opacity=".6" stroke-width="1.4" d="M210 25 211 266 209 660 211 1105M400 24 399 469 401 768 400 1107M589 25 590 483 588 904 590 1106M25 205 355 206 775 205M25 386 445 385 776 386M25 566 434 567 775 565M25 746 411 745 775 747M25 927 394 928 775 926"/>
@@ -70,13 +70,13 @@
   <g transform="translate(103 326)">
     <circle r="49" stroke-width="1.6"/><circle r="44" stroke-width="1.2"/>
     <path d="M-34-35 34 36M-34 34 34-34M0-61 9-9 57 0 9 9 0 59-9 9-58 0-9-9Z" fill="#116768"/>
-    <path fill="#fff9e6" stroke="none" d="M0 0V-61L-9-9ZM0 0H57L9-9ZM0 0V59L9 9ZM0 0H-58L-9 9Z"/>
+    <path fill="#ffffff" stroke="none" d="M0 0V-61L-9-9ZM0 0H57L9-9ZM0 0V59L9 9ZM0 0H-58L-9 9Z"/>
     <circle r="5" fill="#116768"/>
   </g>
   <use xlink:href="#wave" x="66" y="437"/><use xlink:href="#sea" x="99" y="454"/>
   <g id="ship" transform="translate(147 604)">
     <path d="M-37-4l73-1-14 11-43 1ZM-2-68V-4m1-64 18 4-18 4"/>
-    <path fill="#fff9e6" d="M-9-56Q-4-26-8-13l-28 1q17-13 27-44ZM5-52q22 16 23 39l-23 1Z"/>
+    <path fill="#ffffff" d="M-9-56Q-4-26-8-13l-28 1q17-13 27-44ZM5-52q22 16 23 39l-23 1Z"/>
     <use xlink:href="#sea" x="-49" y="20"/>
   </g>
   <use xlink:href="#flock" x="69" y="540"/><use xlink:href="#wave" x="60" y="655"/>
@@ -108,7 +108,7 @@
   <!-- Snow line on Cotopaxi -->
   <g transform="translate(308 921)">
     <path stroke-width="3" d="M-83 0l30-19 24-25 16-23 22 1 17 24 19 19L80-2 0 0Z"/>
-    <path fill="#fff9e6" d="M-52-19l22-24 17-24 22 1 17 24 18 19-22-10 4 10-25-20-10 12-1-8-21 20 3-11Z"/>
+    <path fill="#ffffff" d="M-52-19l22-24 17-24 22 1 17 24 18 19-22-10 4 10-25-20-10 12-1-8-21 20 3-11Z"/>
     <path d="M-19-11l17-19m-4 20 8-12m10-2 12 13M-40-8l9-5m19-54 8-1 6 2"/>
   </g>
   <use xlink:href="#range" transform="translate(270 1044) scale(.94 1.15)"/>
@@ -123,7 +123,7 @@
   <use xlink:href="#star" x="735" y="691"/><use xlink:href="#star" x="185" y="718"/>
   <use xlink:href="#star" x="80" y="888"/><use xlink:href="#flock" x="693" y="895"/>
   <use xlink:href="#flock" x="434" y="1020"/>
-  <g font-family="Arial,sans-serif" font-size="16" font-weight="bold" letter-spacing="2.3" text-anchor="middle" fill="#fff9e6" stroke="#116768" stroke-width="6" paint-order="stroke">
+  <g font-family="Arial,sans-serif" font-size="16" font-weight="bold" letter-spacing="2.3" text-anchor="middle" fill="#ffffff" stroke="#116768" stroke-width="6" paint-order="stroke">
     <text x="231" y="65" font-size="14">MAR CARIBE</text>
     <text x="450" y="183" transform="rotate(-3 450 183)">CARTAGENA</text>
     <text x="103" y="252">N</text>
@@ -137,5 +137,5 @@
   </g>
   <path d="M398 193l104-5m73 385 55-1M185 861l48-1m27 101 93-2"/>
 </g>
-<path fill="url(#ink)" opacity=".58" d="M0 0H800V1132H0Z"/>
+<path fill="url(#ink)" opacity=".58" d="M15 16 195 17 377 15 661 16 784 15 783 292 785 570 784 1116 489 1115 296 1117 15 1116 16 870 15 503 16 152Z"/>
 </svg>

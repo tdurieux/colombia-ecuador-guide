@@ -28,12 +28,11 @@
 .bk-in:has(>.bk-cols){flex-basis:0}
 .bk-p.odd .bk-in{padding-left:18mm;padding-right:16mm}.bk-p.even .bk-in{padding-left:16mm;padding-right:18mm}
 /* The measuring copy has no parity yet. Keep the sum of the two margins fixed. */
-.bk-p:is(.bk-stop,.bk-dir,.bk-days,.bk-chk){--inner:15mm;--outer:12mm;--gutter:7mm;--left:var(--inner);--right:var(--outer)}
+.bk-p:is(.bk-stop,.bk-dir,.bk-days){--inner:15mm;--outer:12mm;--gutter:7mm;--left:var(--inner);--right:var(--outer)}
 .bk-p.even{--left:var(--outer);--right:var(--inner)}
-.bk-p:is(.bk-stop,.bk-dir,.bk-days,.bk-chk) .bk-in{padding-inline:var(--left) var(--right);padding-bottom:17mm}
-.bk-p:is(.bk-stop,.bk-dir,.bk-days,.bk-chk) .bk-fo{inset-inline:var(--left) var(--right);bottom:8mm}
+.bk-p:is(.bk-stop,.bk-dir,.bk-days) .bk-in{padding-inline:var(--left) var(--right);padding-bottom:17mm}
+.bk-p:is(.bk-stop,.bk-dir,.bk-days) .bk-fo{inset-inline:var(--left) var(--right);bottom:8mm}
 .bk-dir .bk-in{padding-top:14mm}
-.bk-chk .bk-in{padding-top:12mm}
 .bk-h1,.bk-h2,.bk-t1,.bk-t2,.bk-gt{font-weight:540;letter-spacing:-.045em;line-height:1.04;text-wrap:balance}
 .bk-h1{font-size:39pt}.bk-h2{font-size:24pt}
 .bk-t1{font-size:47pt}
@@ -64,8 +63,8 @@
 .bk-mapbox li span{position:absolute;transform:translate(-50%,-50%);font:560 11pt/1 Archivo,sans-serif;letter-spacing:.02em;color:#22241f;text-shadow:0 0 3px #fff,0 0 2px #fff,0 0 1px #fff,1px 1px #fff,-1px -1px #fff,-1px 1px #fff,1px -1px #fff}
 .bk-map-scale{position:absolute;left:29mm;top:23mm;width:21mm;display:flex;flex-direction:column;align-items:center;gap:2.5mm;font-size:8.5pt;letter-spacing:.055em;line-height:1.3;white-space:nowrap}
 .bk-map-scale svg{width:7mm;height:11mm;fill:currentColor;font:500 13px Archivo,sans-serif}
-.bk-scale-fold,.fold .bk-map-scale span:first-of-type{display:none}
-.fold .bk-scale-fold{display:inline}
+.bk-scale-fold,.a5 .bk-map-scale span:first-of-type{display:none}
+.a5 .bk-scale-fold{display:inline}
 .bk-mapbox.graphite li::before{box-shadow:0 0 0 1px #fff,0 0 0 1.8px #25272a}
 .bk-mapbox.relief{background:#e3e8eb}
 .bk-geography text{font:480 10px Archivo,sans-serif;letter-spacing:2.4px;fill:#656d70;text-transform:uppercase;text-anchor:middle;paint-order:stroke;stroke:#f6f7f78c;stroke-width:2}
@@ -159,25 +158,10 @@
 .tight .bk-it{padding-block:.65mm}
 .tight .bk-e{padding:.9mm 0}.tight .bk-e.big{padding:1.3mm 0}.tight .bk-wp{padding:.75mm 0}.tight .bk-gh,.tight .bk-activity{margin-top:2mm}
 .bk-wp>b{font:520 9.5pt/1.2 Archivo,sans-serif;font-variant-numeric:tabular-nums}
-.bk-bands{padding:15mm 17mm}
-.bk-bands>div{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:9mm;padding:8mm 0;border-top:var(--rule)}
-.bk-bands .bk-t2{font-size:42pt;color:var(--z);margin-bottom:3mm}
-.bk-bands p{font-size:12pt;line-height:1.35;font-weight:500}
-.bk-bands>div>div+div p{font:15pt/19pt var(--book-face)}
-.bk-bands small{font-size:10pt;margin-top:3mm}
-.bk-chk .bk-s2{margin-top:5mm;gap:var(--gutter);grid-template-columns:1.28fr 1fr}.bk-chk li{display:grid;grid-template-columns:4.6mm 1fr;gap:3mm;padding:.75mm 0;font-size:9.8pt;line-height:1.3}.bk-chk ul+.bk-h3{margin-top:5mm}.bk-chk li b{font-weight:650}.bk-chk .bk-s2>ul>li{padding:.8mm 0;border-top:.25mm solid var(--line)}
-.bk-chk .bk-s2>ul li>div{display:grid;grid-template-columns:1fr auto;gap:2mm;align-items:baseline}
-.bk-chk .bk-s2>ul small{font-variant-numeric:tabular-nums;white-space:nowrap}
-.bk-box{width:4.4mm;height:4.4mm;border:.45mm solid;border-radius:.8mm;margin-top:.3mm}.bk-box.on{background:#141817}
 /* Facing reference pages share a title baseline and a common label style. */
-.bk-say .bk-t2,.bk-sos .bk-t2,.bk-chk .bk-t2,.bk-fill .bk-h3{color:var(--ink)}
-.bk-languages,.bk-say dl>div{display:grid;grid-template-columns:64mm 1fr;gap:8mm;align-items:baseline}
-.bk-languages,.bk-sosn span{font:var(--book-label);text-transform:uppercase;letter-spacing:.13em;color:var(--ink)}
-.bk-languages,.bk-sosn{margin-top:12mm;padding-bottom:2.5mm;border-bottom:.45mm solid var(--ink)}
-.bk-say dl{flex:1;display:grid;grid-template-columns:1fr;grid-auto-rows:1fr;gap:0}
-.bk-say dl>div{border-bottom:.2mm solid var(--line);align-items:center}
-.bk-say dt{color:var(--soft);font-size:11.5pt;line-height:14pt;text-wrap:pretty}
-.bk-say dd{font:17pt/20pt var(--book-face);text-wrap:balance;color:var(--ink)}
+.bk-say .bk-t2,.bk-menu .bk-t2,.bk-sos .bk-t2,.bk-fill .bk-h3{color:var(--ink)}
+.bk-sosn span{font:var(--book-label);text-transform:uppercase;letter-spacing:.13em;color:var(--ink)}
+.bk-sosn{margin-top:12mm;padding-bottom:2.5mm;border-bottom:.45mm solid var(--ink)}
 .bk-sosn{display:grid;grid-template-columns:1fr 1fr;gap:9mm;padding-bottom:5mm}
 .bk-sosn span{display:block}
 .bk-sosn b{display:block;font-weight:720;font-size:70pt;color:var(--ink);letter-spacing:-.04em;line-height:1;margin-top:2mm}
@@ -399,9 +383,9 @@
 }
 
 /* The title fits the open area in the 800 × 1132 map engraving. */
-.bk-cover{background:#fff9e6;color:#115b5d}
+.bk-cover{background:#fff;color:#115b5d}
 .bk-cover>img{position:absolute;inset:0;width:100%;height:100%}
-.bk-cartouche{position:absolute;inset:17.9% 20.5% auto;height:23.3%;background:#fff9e6;outline:.62mm solid currentColor;outline-offset:-3.3mm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:6mm 8mm;text-transform:uppercase}
+.bk-cartouche{position:absolute;inset:17.9% 20.5% auto;height:23.3%;background:#fff;outline:.62mm solid currentColor;outline-offset:-3.3mm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:6mm 8mm;text-transform:uppercase}
 .bk-cartouche>span{font:600 11pt/1.2 Archivo,sans-serif;letter-spacing:.18em}
 .bk-cartouche>span:last-child{font-size:10pt;letter-spacing:.135em}
 .bk-cartouche>span:last-child::before{content:"";display:block;width:27mm;margin:0 auto 4mm;border-top:.6mm solid}
@@ -422,7 +406,7 @@
 .bk-land text{font:550 15px Archivo,sans-serif;fill:var(--ink);paint-order:stroke;stroke:white;stroke-width:4;stroke-linejoin:round}
 .bk-key{font-size:9.5pt;font-weight:470}
 .bk-key i{width:3mm;height:3mm;background:var(--z)}
-.bk-back{background:var(--cream);color:var(--deep)}
+.bk-back{--cream:#fff;background:#fff;color:var(--deep)}
 .bk-jacket-art{position:absolute;inset:0;width:100%;height:100%}
 .bk-back .bk-cartouche{padding:8mm 10mm;justify-content:space-between}
 .bk-back .bk-blurb{font:15pt/1.26 var(--book-face);text-transform:none;text-wrap:balance}
@@ -441,8 +425,8 @@
 .bk-toc.dense .bk-h3{font-size:10.5pt}
 
 
-.bk-toc .bk-h1,.bk-cal .bk-h1,.bk-bands>.bk-h1{font-size:29pt;letter-spacing:.095em;text-transform:uppercase;font-weight:590;color:var(--deep)}
-.bk-index-head,.bk-languages,.bk-sosn{border-color:var(--teal);color:var(--deep)}
+.bk-toc .bk-h1,.bk-cal .bk-h1{font-size:29pt;letter-spacing:.095em;text-transform:uppercase;font-weight:590;color:var(--deep)}
+.bk-index-head,.bk-sosn{border-color:var(--teal);color:var(--deep)}
 .bk-country{font-size:12pt;text-transform:uppercase;letter-spacing:.09em}
 .bk-index-grid ol b,.bk-index-grid i:first-of-type{color:var(--z);font-weight:650}
 .bk-toc2 b{color:var(--deep);font-weight:650}
@@ -479,7 +463,7 @@
 .bk-dr{display:flex;align-items:center;gap:1mm;height:1.15em;color:var(--z)}
 .bk-dr svg{width:3.75mm;height:4.7mm}
 .bk-f dt{color:inherit;letter-spacing:.12em}
-.bk-tr,.bk-tr i::before,.bk-box{border-radius:0}
+.bk-tr,.bk-tr i::before{border-radius:0}
 .bk-free p{background:var(--paper)}
 .bk-mapbox.relief+.bk-map-scale{color:var(--deep)}
 .bk-mapbox.ink+.bk-map-scale{left:auto;top:auto;bottom:15mm;right:13mm;color:var(--cream);font:550 8pt Archivo,sans-serif;gap:1.6mm}
@@ -512,5 +496,154 @@
 /* Isolate each fixed-size page so Chrome cannot shrink the entire print job to fit a spread. */
 @media print{html,body{margin:0!important;padding:0!important}.bk-page>.first,.bk-bar0,.bk-pick,.bk-info{display:none!important}.bk-desk>.w{padding:0!important;margin:0!important;max-width:none!important}.bk-view{display:block!important;padding:0!important;--s:1!important}.bk-sp{display:block!important;box-shadow:none!important;content-visibility:visible!important}.bk-sp::before{display:none!important}.bk-view .bk-h{contain:strict;box-shadow:none!important;width:210mm!important;height:296.7mm!important;break-after:page;break-inside:avoid}.bk-sp:last-child .bk-h:last-child{break-after:auto}
 .bk-view.fold{--s:.70711!important}.fold .bk-sp{display:flex!important;width:297mm;height:209.7mm;break-after:page;overflow:hidden}.fold .bk-sp:last-child{break-after:auto}.fold .bk-sp .bk-h{width:148.5mm!important;height:209.7mm!important;break-after:auto;flex:none}main{min-height:0!important}}
-.bk-p a.guide-ref{color:inherit;text-decoration:underline;text-decoration-color:#52787799;text-underline-offset:.14em;text-decoration-thickness:.18mm}
-.bk-p a.guide-ref::after{content:" › " attr(data-bkjump);white-space:nowrap;vertical-align:.28em;color:var(--teal);font:600 8pt/0 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+/* A reference reads as plain text with a page number in the colour of the place it leads to. */
+.bk-p a.guide-ref{color:inherit;text-decoration:none}
+.bk-p a.guide-ref::after{content:"(p.\202f" attr(data-bkjump) ")";margin-left:.3em;white-space:nowrap;color:var(--z);font:500 .8em/0 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+@media screen{.bk-p a.guide-ref:hover{color:var(--z)}}
+
+/* The A5 editions print at 71 %, so sizes here are written as printed and scaled up by --up. */
+.bk-p.a5{--up:1.41421;--inner:calc(18mm*var(--up));--outer:calc(10mm*var(--up));--gutter:calc(5mm*var(--up));
+  --book-text:calc(8.25pt*var(--up))/calc(10.5pt*var(--up)) var(--book-face);
+  --book-label:580 calc(6.75pt*var(--up))/calc(8pt*var(--up)) Archivo,sans-serif;
+  --note:calc(7.25pt*var(--up))/calc(9pt*var(--up)) Archivo,sans-serif;
+  --left:var(--inner);--right:var(--outer);font-size:calc(7.75pt*var(--up))}
+.bk-p.a5.even{--left:var(--outer);--right:var(--inner)}
+.bk-p.a5 .bk-in{padding:calc(12mm*var(--up)) var(--right) calc(14mm*var(--up)) var(--left)}
+.bk-p.a5 .bk-fo{inset-inline:var(--left) var(--right);bottom:calc(7mm*var(--up))}
+.bk-p.a5 .bk-fo b{font-size:calc(8.5pt*var(--up))}
+/* The outer edge is cut through the tabs, so they show when the book is closed. */
+.bk-p.a5 .bk-tab{width:calc(5mm*var(--up));font-size:calc(7pt*var(--up))}
+.a5.odd .bk-tab{right:0}.a5.even .bk-tab{left:0}
+.bk-p.a5 small{font:var(--note)}
+.bk-head{position:absolute;top:calc(6mm*var(--up));inset-inline:var(--left) var(--right);font:500 calc(7.25pt*var(--up))/1 Archivo,sans-serif;color:var(--soft)}
+.odd .bk-head{text-align:right}
+.a5 .bk-fo::after{content:none}.a5 .bk-fo a{letter-spacing:0}
+
+/* Opening page: the photo runs off the outer edge and keeps clear of the spine. */
+.bk-plate .bk-art{position:absolute;top:0;left:0;right:0;height:calc(98mm*var(--up));min-height:0;flex:none}
+.bk-plate.even .bk-art{right:var(--inner)}.bk-plate.odd .bk-art{left:var(--inner)}
+.bk-plate.tall .bk-art{height:auto;bottom:0}
+.bk-card{position:absolute;z-index:2;top:calc(104mm*var(--up));left:var(--left);right:var(--right)}
+.bk-card .bk-t2{font-size:calc(24pt*var(--up));line-height:1.04;font-weight:600;letter-spacing:-.015em;color:var(--z);margin:calc(1mm*var(--up)) 0 calc(2mm*var(--up))}
+.bk-card .bk-lede{font:calc(10.5pt*var(--up))/calc(13.5pt*var(--up)) var(--book-face);text-wrap:pretty}
+.bk-card .bk-when{font:var(--note);color:var(--soft);margin-top:calc(1.5mm*var(--up))}
+.bk-introduction{columns:2;column-gap:var(--gutter);margin-top:calc(4mm*var(--up));padding-top:calc(3mm*var(--up));border-top:var(--rule)}
+.bk-introduction p{font:var(--book-text);text-wrap:pretty}
+.bk-introduction p+p{text-indent:calc(3mm*var(--up))}
+.bk-plate.tall .bk-card{top:auto;bottom:calc(16mm*var(--up));background:var(--cream);padding:calc(6mm*var(--up))}
+.bk-plate.tall.even .bk-card{left:calc(10mm*var(--up));right:calc(32mm*var(--up))}
+.bk-plate.tall.odd .bk-card{right:calc(10mm*var(--up));left:calc(32mm*var(--up))}
+
+/* Two ragged columns, one text size. Paragraphs are indented rather than spaced. */
+.a5 .bk-f{margin:0 0 calc(3mm*var(--up))!important}
+.a5 .bk-f dd{font-size:calc(9.5pt*var(--up));font-weight:560}
+.a5 .bk-f dt{letter-spacing:.04em;text-transform:none}
+.a5 .bk-pp,.a5 .tight .bk-pp{margin-top:0!important}
+.a5 .bk-pp.prose{text-align:left;-webkit-hyphens:manual;hyphens:manual}
+.a5 .bk-pp+.bk-pp:not(:has(>b)){text-indent:calc(3mm*var(--up))}
+.a5 .bk-pp:has(>b),.a5 .bk-facts+.bk-pp{margin-top:calc(1.5mm*var(--up))!important}
+.a5 :is(.bk-pp,.bk-it,.bk-wp p) b{font:600 calc(7.75pt*var(--up))/1.2 Archivo,sans-serif;color:var(--z,var(--deep))}
+.a5 .bk-wp{grid-template-columns:calc(5mm*var(--up)) 1fr;gap:calc(1mm*var(--up));padding:calc(.6mm*var(--up)) 0}
+.a5 .bk-wp:has(>b:nth-child(1)):not(:has(p>b)){grid-template-columns:calc(9mm*var(--up)) 1fr}
+.a5 .bk-wp>b{font-size:calc(7.25pt*var(--up))}
+.a5 .bk-it{padding:calc(.6mm*var(--up)) 0}
+.a5 .bk-hours{margin-top:calc(1.2mm*var(--up));color:var(--soft)}
+.bk-refs{font:var(--note);color:var(--soft);margin-top:calc(2mm*var(--up))!important;break-inside:avoid;text-wrap:pretty}
+.bk-refs b{font-weight:600;color:var(--z)}.bk-refs a{color:inherit;text-decoration:none}
+.a5 section+section{margin-top:calc(2mm*var(--up))}
+.a5 section{break-inside:avoid}
+.a5 .bk-cols .bk-h3{font-size:calc(8.75pt*var(--up));line-height:1.2;letter-spacing:0;font-weight:600}
+.a5 .bk-gt.bk-sec{font-size:calc(13pt*var(--up));line-height:1.15;letter-spacing:-.01em;text-transform:none;font-weight:600;border-top:var(--rule);padding:calc(1.5mm*var(--up)) 0 calc(1mm*var(--up));margin-top:calc(4mm*var(--up))}
+.a5 .bk-cols>:is(.bk-sec,.bk-sv):first-child{margin-top:0}
+.a5 .bk-sv{padding-top:calc(1.5mm*var(--up));margin-top:calc(3.5mm*var(--up))}
+.a5 .bk-sec+.bk-sv{border-top:0;margin-top:0;padding-top:0}
+.a5 .bk-sight-title{--title-size:calc(10.5pt*var(--up));margin-bottom:calc(1.25mm*var(--up))}
+.a5 .bk-sight-title>span{flex-basis:calc(4.5mm*var(--up));font-size:calc(8.5pt*var(--up))}
+.a5 .bk-figure .bk-sgp{height:calc(32mm*var(--up))}
+.a5 .bk-sv .bk-caption{font-size:calc(6.5pt*var(--up))}
+.bk-p.a5 .bk-sv .bk-facts{font:var(--note);padding-top:calc(1.25mm*var(--up))}
+.bk-p.a5 .bk-sv .bk-facts>div{display:grid;grid-template-columns:calc(14.5mm*var(--up)) 1fr;gap:calc(1mm*var(--up));padding:0}
+.bk-p.a5 .bk-sv .bk-facts dt{font-stretch:76%;overflow-wrap:normal}
+.bk-p.a5 .bk-sv .bk-facts :is(dt,dd){display:block;font-size:inherit;line-height:inherit}
+.bk-p.a5 .bk-sv .bk-facts dt::after,.bk-p.a5 .bk-sv .bk-facts div+div::before{content:none}
+.a5 .bk-activity{margin-top:calc(3mm*var(--up));padding-top:calc(1.5mm*var(--up))}
+.a5 .bk-activity .bk-dt{font-size:calc(9.5pt*var(--up))}
+
+/* The address pages */
+.a5 .bk-e.big{padding:calc(1.2mm*var(--up)) 0 calc(1.35mm*var(--up));--book-text:calc(8pt*var(--up))/calc(9.75pt*var(--up)) var(--book-face)}
+.a5 .bk-e.big>.bk-name{font-size:calc(8.75pt*var(--up));line-height:1.2;letter-spacing:0;color:var(--ink)}
+.a5 .bk-e.big>p:not(.bk-name){margin-top:calc(.3mm*var(--up))}
+.a5 .bk-e .bk-name i{font-size:calc(7.25pt*var(--up));color:var(--z)}
+.a5 .bk-e.big .bk-name+small{font:var(--note);margin-top:0}
+.a5 .bk-name+small a{text-decoration:none}
+
+/* Day plans */
+.a5 .bk-bar p{font-size:calc(6.5pt*var(--up));height:calc(3.4mm*var(--up))}
+.a5 :is(.bk-dm,.bk-df,.bk-tm){font-size:calc(7.25pt*var(--up))}
+.a5 .bk-tm b{font-size:calc(8.25pt*var(--up))}
+.a5 .bk-tt{font-size:calc(7.75pt*var(--up))}
+.a5 .bk-w{font-size:calc(7pt*var(--up))}
+.a5 .bk-ss{columns:2;column-gap:var(--gutter)}
+.a5 .bk-mg>div,.a5 .bk-leg,.a5 .bk-wd{font-size:calc(6.5pt*var(--up))}
+.a5 .bk-mg span{letter-spacing:-.02em}
+
+/* Reference pages */
+.a5 .bk-index-head{font-size:calc(6.75pt*var(--up))}
+.a5 .bk-index-grid ol p{font-size:calc(6.5pt*var(--up))}
+.a5 .bk-index-grid{gap:var(--gutter)}
+.bk-index .bk-leg{margin-top:5mm!important;color:var(--soft)}
+.bk-index small{margin-top:2mm}
+.a5 .bk-index-grid .bk-h3{font-size:calc(7.75pt*var(--up))}
+.bk-p.a5 .bk-map-scale span{font-size:calc(6.5pt*var(--up))}
+.a5 :is(.bk-owner,.bk-src){font-size:calc(6.75pt*var(--up))}
+.a5 .bk-e:not(.big)>:is(.bk-name,p:first-child){font-size:calc(7.5pt*var(--up))}
+.c3 .bk-cols{columns:3;column-gap:var(--gutter)}
+.bk-p.a5.bk-cr .bk-e>p:first-child{font-size:calc(6.75pt*var(--up))}
+.bk-p.a5.bk-cr .bk-e small{font-size:calc(6.5pt*var(--up));line-height:1.2}
+.a5 .bk-end-notes span{letter-spacing:.04em;text-transform:none}
+
+/* The phrasebook. English to find the line, Spanish large enough to show to someone. The A4 edition uses the same page, less enlarged. */
+.bk-say,.bk-menu{--up:1.3;--gutter:calc(5mm*var(--up))}
+.bk-p:is(.bk-say,.bk-menu) .bk-t2{font-size:calc(17pt*var(--up));line-height:1.05;margin-bottom:calc(3mm*var(--up))}
+.bk-p:is(.bk-say,.bk-menu) .bk-h3{font:600 calc(9.5pt*var(--up))/1.2 Archivo,sans-serif;color:var(--deep);margin:0}
+.bk-say section+section{margin-top:calc(3.5mm*var(--up))}
+.bk-say section .bk-h3{border-bottom:.35mm solid var(--teal);padding-bottom:calc(.8mm*var(--up))}
+.bk-say section dl{display:block;margin:0}
+.bk-say section dl>div{display:grid;grid-template-columns:calc(49mm*var(--up)) 1fr;gap:calc(3mm*var(--up));align-items:baseline;padding:calc(.42mm*var(--up)) 0;border-bottom:.2mm solid var(--line)}
+.bk-say section dt{font:var(--say-en);color:var(--soft)}
+.bk-say section dd{font:calc(9.5pt*var(--up))/calc(11pt*var(--up)) var(--book-face);color:var(--ink)}
+.bk-say{--say-en:calc(7.25pt*var(--up))/calc(9pt*var(--up)) Archivo,sans-serif}
+.bk-say .help{margin-inline:calc(-3mm*var(--up));padding:calc(2.5mm*var(--up)) calc(3mm*var(--up))!important;background:var(--cream);print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.bk-sounds{margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:calc(.8mm*var(--up)) var(--gutter)}
+.bk-sounds>div{display:grid;grid-template-columns:calc(15mm*var(--up)) 1fr;align-items:baseline}
+.bk-sounds dt{font:calc(9.5pt*var(--up))/calc(11pt*var(--up)) var(--book-face);color:var(--deep)}
+.bk-sounds dd,.bk-hint{font:var(--say-en);color:var(--soft)}
+.bk-say .bk-hint{margin-top:calc(1.5mm*var(--up));text-wrap:pretty}
+.bk-say .bk-hint+section{margin-top:calc(4mm*var(--up))}
+.bk-say .bk-numbers{list-style:none;padding:0;display:grid;grid-template-columns:repeat(10,1fr);gap:calc(1.5mm*var(--up)) calc(1mm*var(--up));margin:calc(3.5mm*var(--up)) 0 0}
+.bk-numbers b{display:block;font:600 calc(9pt*var(--up))/1.2 Archivo,sans-serif;color:var(--deep)}
+.bk-numbers span{font:calc(7pt*var(--up))/1.2 Archivo,sans-serif;font-stretch:85%;color:var(--ink)}
+.bk-menu .bk-in{display:flex;flex-direction:column}
+.bk-dishes{flex:1 1 0;min-height:0;columns:2;column-gap:var(--gutter);column-fill:auto}
+.bk-dishes .bk-h3{border-bottom:.35mm solid var(--teal);padding-bottom:calc(.8mm*var(--up));break-after:avoid}
+.bk-dishes p+.bk-h3{margin-top:calc(3.5mm*var(--up))!important}
+.bk-dishes:not(:has(.new)){column-fill:balance;flex:none}
+.bk-dishes .bk-h3.new{break-before:column;margin-top:0!important}
+.bk-dishes p{font:calc(8pt*var(--up))/calc(9.75pt*var(--up)) var(--book-face);padding:calc(.55mm*var(--up)) 0;border-bottom:.2mm solid var(--line);break-inside:avoid;text-wrap:pretty}
+.bk-dishes b{font:600 calc(7.75pt*var(--up))/1 Archivo,sans-serif;color:var(--ink);margin-right:.25em}
+
+/* An office laser printer leaves about 4 mm of paper blank. The artwork has a border of 2.8 mm, so draw the A5 covers and
+   the framed map slightly smaller, for an even white border of 4.6 mm. booklet-map.js corrects the printed map scale. */
+/* The outline of the frame in map/ink-frame.svg. Without it, a hairline of the sea shows at the edge of the paper. */
+.bk-h>.bk-map>.ink{clip-path:polygon(1.875% 1.413%,24.38% 1.502%,47.12% 1.325%,82.62% 1.413%,98% 1.325%,97.88% 25.8%,98.12% 50.35%,98% 98.59%,61.12% 98.5%,37% 98.67%,1.875% 98.59%,2% 76.86%,1.875% 44.43%,2% 13.43%)}
+.bk-h>.a5:is(.bk-cover,.bk-back,.bk-map:has(.ink)){scale:.975 .981;translate:calc(210mm*var(--s)*.0125) calc(297mm*var(--s)*.0086)}
+
+/* Sheets to cut: two leaves, back to back at the middle. */
+.bk-h.turn>.bk-p{transform:translate(calc(210mm*var(--s)),calc(297mm*var(--s))) rotate(180deg) scale(var(--s))}
+@media print{
+  .cut .bk-sp{position:relative}
+  /* One line at the top and one at the bottom of every sheet, for a ruler. They start at the paper edge, because a printer
+     leaves the first 4 to 5 mm blank, and stop before the chapter tabs. The white edge keeps them visible on photos. */
+  .bk-view.cut.cut .bk-sp::before,.bk-view.cut.cut .bk-sp::after{display:block!important;content:"";position:absolute;z-index:9;left:calc(50% - .125mm);top:0;width:.25mm;height:12mm;background:#000;box-shadow:0 0 0 .2mm #fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .bk-view.cut.cut .bk-sp::after{top:auto;bottom:0}
+}

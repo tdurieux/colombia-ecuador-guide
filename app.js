@@ -30,6 +30,8 @@ const zid = h => zoneOf(h).id, label = h => ALT[h] < 100 ? "Sea level" : ALT[h].
 // places have their own drawing in art/, sights and activities get one by kind
 const draw1 = id => by[id] ? `<img class="ar" src="art/${id}.svg" alt="" loading="lazy" width="600" height="400">` : Art.box("sight", id.includes("/") ? GUIDE[id.split("/")[0]]?.sights[+id.split("/")[1]]?.kind || "viewpoint" : KIND[id] || (musBy[id] ? "museum" : "viewpoint"), zid(home(id)), id);
 const pic = (id, _, o = "", badge = 1) => { const h = home(id); return `<div class="pic z-${zid(h)}" data-ph="${id}" ${o}>${draw1(id)}${badge ? `<b class="alt">${label(h)}</b>` : ""}</div>`; };
+// A chapter keeps the drawing of its place until its own photo is there: the sights in the guide load later.
+const chapterPic = (place, photo) => pic(place, 0, "", 0).replace(`data-ph="${place}"`, `data-ph="${photo}"`);
 const picE = (set, e) => {
   const key = "venue/" + e[0], photos = Photos.get(key);
   const [type, icon] = (set === "eat" ? EATS : STAYS)[e[6].type];
@@ -61,7 +63,7 @@ function audioLink(id, mode = "") {
   const [place, index] = museum
     ? [museum.p, GUIDE[museum.p].sights.findIndex(s => s.m === id)] : id.split("/");
   const sight = GUIDE[place]?.sights[index];
-  return sight ? AudioGuide.link("sight", place + "/" + index, sight.n, mode) : "";
+  return sight && AUDIO.sights[place + "/" + index] ? AudioGuide.link("sight", place + "/" + index, sight.n, mode) : "";
 }
 
 const cardHeading = (href, title, id) => `<div class="card-heading"><h3>${a(href, esc(title))}</h3>${audioLink(id)}</div>`;
@@ -191,7 +193,7 @@ const plansOf = (r, i) => {
 const chaps = () => { if (!Plan.changed()) return CHAPTERS; const o = []; Plan.days.forEach((d, i) => { const k = d.h || d.p; if (!o.length || o.at(-1)[3] != k && d.p != o.at(-1)[3]) o.push([Profile.short(by[k].n), i, peopleOn(Plan.date(i)) === 2 ? 2 : 5, k]); }); return o; };
 // The same chapters for the shorter trips, counted from their own first day.
 const chaptersOf = r => r === "all" ? chaps() : r === "trek" ? TREK_CHAPTERS
-  : CHAPTERS.map(([n, i, who, ph]) => [n, DAY[r].findIndex(d => d[0] === DAYS[i][0]), who, ph]).filter(c => c[1] >= 0);
+  : CHAPTERS.map(([n, i, ...rest]) => [n, DAY[r].findIndex(d => d[0] === DAYS[i][0]), ...rest]).filter(c => c[1] >= 0);
 const chapterAt = (r, i) => Math.max(0, chaptersOf(r).findLastIndex(c => c[1] <= i));
 const dayHash = (r, i) => "day-" + (r === "all" ? "" : r + "-") + i;
 // "7–10 January", or "29 January – 3 February"
@@ -199,19 +201,54 @@ const chapterDates = (r, from, to, month = "long") => {
   const f = DAY[r][from][0], l = DAY[r][to][0], same = f.slice(0, 7) === l.slice(0, 7), full = { day: "numeric", month };
   return f === l ? nice(f, full) : same ? nice(f, { day: "numeric" }) + "–" + nice(l, full) : nice(f, full) + " – " + nice(l, full);
 };
+// What to do next, at the top of the overview: the tasks due first, then during the trip the plan of the day.
+const listed = L => L.length < 2 ? L.join("") : L.slice(0, -1).join(", ") + " and " + L.at(-1);
+const away = t => Math.round((day(t) - day(iso())) / 864e5);
+const dueCount = () => {
+  const late = t => away(t[2]) < 0, open = TODO.filter(t => !done.has(t[0]) && t[4] !== "trek"), next = open.filter(t => !late(t)).map(t => t[2]).sort()[0];
+  const n = open.filter(late).length, m = open.filter(t => t[2] === next).length, left = next && away(next);
+  return [n && `<b>${n} ${n === 1 ? "task" : "tasks"} overdue</b>`,
+    next && `${m} due ${left === 0 ? "today" : left === 1 ? "tomorrow" : "on " + nice(next, { day: "numeric", month: "long" })}`]
+    .filter(Boolean).join(" · ") || "Every task is done";
+};
+const nextUp = () => {
+  const i = idxOn("all", iso()), wait = away(DAY.all[0][0]);
+  if (i < 0 && wait <= 0) return "";
+  const all = a("#plan", `All ${TODO.length} tasks ${ico("next")}`, "ov-all");
+  if (i >= 0) {
+    const d = DAY.all[i], R = ROUTES.all.days[i], next = ROUTES.all.days[i + 1];
+    return `<section class="ov-next" aria-label="Today"><div><p class="edition">Day ${i + 1} of ${nDays("all")}</p><h2>${nice(iso(), { weekday: "long", day: "numeric", month: "long" })}</h2><p id="ov-due">${dueCount()}</p>${all}</div>
+      <div class="ov-today"><h3>${a("#now", esc(R[1]))}</h3>${DAY_LINES[d[6]] ? `<p>${esc(DAY_LINES[d[6]])}</p>` : ""}
+      ${R[4] ? `<p class="ov-way">${ico("trip")}${esc(R[4])}</p>` : ""}
+      <div class="row">${a("#now", `Open today’s plan ${ico("next")}`, "btn")}${next ? `<span>Tomorrow: ${esc(next[1])}</span>` : ""}</div></div></section>`;
+  }
+  const tasks = TODO.filter(t => !done.has(t[0]) && t[4] !== "trek").sort((x, y) => x[2] < y[2] ? -1 : x[2] > y[2] ? 1 : 0).slice(0, 3);
+  const when = t => { const n = away(t); return n < 0 ? `<time class="late">Overdue, ${nice(t, { day: "numeric", month: "short" })}</time>` : `<time>${n === 0 ? "Today" : n === 1 ? "Tomorrow" : nice(t, { day: "numeric", month: "short" })}</time>`; };
+  return `<section class="ov-next" aria-label="Next tasks"><div><h2>${wait} ${wait === 1 ? "day" : "days"} to go</h2><p id="ov-due">${dueCount()}</p>${all}</div>
+    ${tasks.length ? `<ul>${tasks.map(t => `<li><input type="checkbox" id="c-${t[0]}" data-c="${t[0]}" aria-label="Done: ${esc(t[1])}"><span>${a(t[3], esc(t[1]))}</span>${when(t[2])}</li>`).join("")}</ul>` : ""}</section>`;
+};
 // The overview follows edits to the itinerary, including its dates and chapter breaks.
+// Chapters in the same country with the same people form one part of the trip.
 V.overview = () => {
   const chapters = chaps(), today = idxOn("all", iso()), count = TODO.filter(t => done.has(t[0])).length;
   const quick = (url, icon, title, caption) => a(url, `${ico(icon)}<span><b>${esc(title)}</b><small>${esc(caption)}</small></span>${ico("next")}`);
-  const cards = chapters.map(([title, i, who, id], j) => {
-    const end = (chapters[j + 1]?.[1] ?? DAY.all.length) - 1;
-    const dates = spans(DAY.all.slice(i, end + 1).map(d => d[0]));
-    const names = [...new Set(ROUTES.all.days.slice(i, end + 1).flatMap(d => d[2]))].map(k => Profile.short(by[k].n));
-    return `<a class="ov-chapter z-${zid(id)}" href="#day-${i}">
-      ${pic(id, "", "", 0)}
-      <small><b>${String(j + 1).padStart(2, "0")}</b>${esc(dates)} · ${esc(by[id].c)} · ${who} people</small>
-      <h3><span>${esc(title)}</span>${ico("next")}</h3>
-      <p>${esc(names.join(" · "))}</p></a>`;
+  const parts = [];
+  chapters.forEach(([title, from, who, id, photo = id], j) => {
+    const to = (chapters[j + 1]?.[1] ?? DAY.all.length) - 1, country = by[id].c;
+    if (parts.at(-1)?.country !== country || parts.at(-1).who !== who) parts.push({ country, who, from, cards: [] });
+    const part = parts.at(-1), names = [...new Set(ROUTES.all.days.slice(from, to + 1).flatMap(d => d[2]))].map(k => Profile.short(by[k].n)).filter(n => !title.includes(n) && !(n === "Rosario" && title.includes("Isla Grande"))); // one of the Rosario islands
+    part.to = to;
+    part.cards.push(`<a class="ov-chapter z-${zid(id)}" href="#day-${from}">
+      ${chapterPic(id, photo)}
+      <small><b>${String(j + 1).padStart(2, "0")}</b>${esc(chapterDates("all", from, to))}</small>
+      <h4>${esc(title)}</h4>
+      ${names.length ? `<p>Also ${esc(listed(names))}</p>` : ""}</a>`);
+  });
+  const route = parts.map((p, k) => {
+    const again = parts.findIndex(q => q.country === p.country) < k, five = p.who === 5;
+    const note = Plan.changed() ? `${p.who} people` : five ? "Four of us on New Year’s Eve and five from 1 January. Three fly home on 17 January." : "Two of us";
+    return `<section class="ov-part"><header><h3>${esc(p.country)}${again ? " again" : ""}</h3><p><b>${esc(chapterDates("all", p.from, p.to))}</b>${note}</p></header>
+      <div class="ov-grid">${p.cards.join("")}</div></section>`;
   }).join("");
   return `<div class="ov-cover"><div class="w">
     <div><p class="edition">${esc(ROUTES.all.d)} · ${nDays("all")} days</p>
@@ -220,6 +257,7 @@ V.overview = () => {
     <img src="art/andes-strip.svg" alt="" width="760" height="216">
   </div></div>
   <div class="w">
+    ${nextUp()}
     <nav class="ov-quick" aria-label="Trip shortcuts">
       ${quick("#now", "today", today < 0 ? "Today" : "Today in " + Profile.short(by[Plan.days[today].p].n), today < 0 ? "Day plan, bookings and money" : ROUTES.all.days[today][1])}
       ${quick("#transport", "fly", "Transport", `${T.legTally().n} of ${T.legTally().of} journeys booked`)}
@@ -227,8 +265,7 @@ V.overview = () => {
       ${quick("#booklet-all", "print", "Travel booklet", "Read or print the guide")}
     </nav>
     <section class="ov-route"><div class="row"><h2>Along the route</h2><a href="#guide">Travel guide ${ico("next")}</a></div>
-    ${Plan.changed() ? "" : `<p class="ov-split"><a href="#trip-four">Five of us travel in Colombia</a> through 17 January, four of us from New Year’s Eve. <a href="#trip-two">Two continue to Ecuador</a> on 18 January and fly back to Colombia on 4 February.</p>`}
-    <div class="ov-grid">${cards}</div></section>
+    ${route}</section>
   </div>`;
 };
 
@@ -333,10 +370,10 @@ const dayHTML = (r, i, t, big) => {
 };
 
 // The chapter strip and chapter headings are also the navigation targets.
-const chapterStrip = r => `<nav class="chapters" aria-label="Chapters"><div class="w"><ol>${chaptersOf(r).map(([n, i, , ph], k, C) => {
+const chapterStrip = r => `<nav class="chapters" aria-label="Chapters"><div class="w"><p class="heights">${ZONES.map(z => `<span class="z-${z.id}">${z.n} <small>${z.id === "cold" ? "above 3,000" : "to " + z.to.toLocaleString("en-US")} m</small></span>`).join("")}<span class="by-plane"><svg viewBox="-10.5 -10.5 21 21" aria-hidden="true">${Profile.badge()}</svg>Flight</span></p><div class="chapter-scroll"><div class="chapter-strip" style="--n:${chaptersOf(r).length}"><div class="heroprof"><div data-prof="hero"></div></div><ol>${chaptersOf(r).map(([n, i, , ph, photo = ph], k, C) => {
   const to = (C[k + 1]?.[1] ?? DAY[r].length) - 1;
-  return `<li><a href="#${dayHash(r, i)}" data-chapter="${k}" class="z-${zid(ph)}">${pic(ph, 0, "", 0)}<small>${esc(chapterDates(r, i, to, "short"))}</small><b>${esc(n)}</b></a></li>`;
-}).join("")}</ol></div></nav>`;
+  return `<li><a href="#${dayHash(r, i)}" data-chapter="${k}" class="z-${zid(ph)}">${chapterPic(ph, photo)}<small>${esc(chapterDates(r, i, to, "short"))}</small><b>${esc(n)}</b></a></li>`;
+}).join("")}</ol></div></div></div></nav>`;
 const chapterHead = (r, k) => {
   const C = chaptersOf(r), [name, from, who, ph] = C[k], to = (C[k + 1]?.[1] ?? DAY[r].length) - 1;
   const places = [...new Set(ROUTES[r].days.slice(from, to + 1).flatMap(d => d[2]))];
@@ -379,14 +416,11 @@ function showChapter(r, k) {
   ensureChapter(r, k);
   main.querySelectorAll("[data-ch]").forEach(e => { e.hidden = +e.dataset.ch !== k; });
   main.querySelectorAll("[data-chapter]").forEach(e => {
-    const on = +e.dataset.chapter === k, list = e.closest("ol");
+    const on = +e.dataset.chapter === k, list = e.closest(".chapter-scroll");
     e.toggleAttribute("aria-current", on);
     if (on) list.scrollLeft = e.offsetLeft - (list.clientWidth - e.offsetWidth) / 2;
   });
-  const chart = main.querySelector(".heroprof");
-  chart.style.setProperty("--from", from / DAY[r].length * 100 + "%");
-  chart.style.setProperty("--to", (to + 1) / DAY[r].length * 100 + "%");
-  X.tripChapter(from, to);
+  X.tripChapter(from, to, k);
 }
 // Open the chapter of a day and go to it. The first day of a chapter starts at the chapter's title.
 function openDay(r, i, y) {
@@ -415,8 +449,7 @@ const trip = r => {
         <button type="button" data-print>${ico("print")}Printed booklet</button></div></details>
     </div>
   </div>
-<div class="w"><p class="sub trip-party">${r === "all" && Plan.changed() ? 'This is your saved itinerary. To restore the suggested route, choose <a href="#planner">Edit trip</a> and then Start again.' : esc(R.note)}</p></div>
-<div class="heroprof"><div data-prof="hero"></div></div></div>
+<div class="w"><p class="sub trip-party">${r === "all" && Plan.changed() ? 'This is your saved itinerary. To restore the suggested route, choose <a href="#planner">Edit trip</a> and then Start again.' : esc(R.note)}</p></div></div>
 ${chapterStrip(r)}
 <div class="w">${C.map((_, k) => chapterHead(r, k)).join("")}</div>
 <section id="t-days" class="scrolly"><div class="w"><div class="dys">${chapterDays(r, chapterAt(r, dayAt), t)}</div><div class="dmap"><div class="tmap" data-tmap="${r}"></div></div></div></section>
@@ -708,7 +741,7 @@ V.plan = () => { const n = TODO.filter(t => done.has(t[0])).length, box = (id, t
 const T = Travel({ $, esc, a, gm, full, by, doBy, store, iso, day, nice, framed, items, idxOn, saved, done, draw: () => draw(), file: (...x) => file(...x), profiles: () => X.profiles(), today: t => { const i = Plan.days.findIndex((_, i) => Plan.date(i) == t); return i < 0 ? "" : DP.card({ p: Plan.days[i].p, L: Plan.steps(i), ...Plan.extra(i) }); } });
 V.now = () => tripNav() + T.views.now();
 V.transport = () => tripNav(0, "transport") + T.views.transport();
-const X = Explore({ toDay: i => toDay(i),
+const X = Explore({ toDay: i => toDay(i), chapters: r => chaptersOf(r).map(c => c[1]),
   guidePicks, audioLink, finishResults: () => finishResults?.(),
   filterCity(id) {
     const key = guideKeys[view];
@@ -835,6 +868,10 @@ main.addEventListener("click", e => {
   if (link && link.hash === location.hash && tripKey()) { e.preventDefault(); openDay(tripKey(), +link.hash.match(/\d+$/)[0]); }
   if (open && !e.target.closest(".trip-more summary")) open.open = false;
 });
+// A footer link to the open page goes back to its top.
+document.querySelector("body>footer").addEventListener("click", e => {
+  if (e.target.closest("a")?.hash === location.hash) scrollTo({ top: 0, behavior: "instant" });
+});
 document.addEventListener("keydown", e => {
   const open = e.key === "Escape" && main.querySelector(".trip-more[open]");
   if (open) { open.open = false; open.querySelector("summary").focus(); }
@@ -886,7 +923,9 @@ document.addEventListener("keydown", e => {
   }
 });
 main.addEventListener("change", e => { const d = e.target.dataset; if (d.k) { st[d.k] = e.target.value; if (guideKeys[view] === d.k) syncGuideLocation(); refresh(); } if ("hop" in d) location.hash = e.target.value;
-  if (d.c) { e.target.checked ? done.add(d.c) : done.delete(d.c); store.set("done", [...done]); const n = TODO.filter(t => done.has(t[0])).length; $("cn").textContent = `${n} of ${TODO.length} done. Ticks are kept on this device only.`; $("cb").style.width = n / TODO.length * 100 + "%"; } });
+  if (d.c) { e.target.checked ? done.add(d.c) : done.delete(d.c); store.set("done", [...done]); const n = TODO.filter(t => done.has(t[0])).length;
+    if ($("ov-due")) { $("ov-due").innerHTML = dueCount(); main.querySelector('.ov-quick a[href="#plan"] small').textContent = `${n} of ${TODO.length} tasks complete`; return; }
+    $("cn").textContent = `${n} of ${TODO.length} done. Ticks are kept on this device only.`; $("cb").style.width = n / TODO.length * 100 + "%"; } });
 main.addEventListener("input", e => { const d = e.target.dataset; if (d.b) { st.b[d.b] = Math.max(d.b == "people" ? 1 : 0, +e.target.value || 0); if (d.b === "people") st.b.touched = !!e.target.value; $("bars").innerHTML = bars(e.target.closest("[data-r]").dataset.r); }
   if (/^x-(cop|rate)$/.test(e.target.id)) { st.b.rate = +$("x-rate").value || 1; $("x-usd").value = ((+$("x-cop").value || 0) / st.b.rate).toFixed(2); } });
 let shutAgain = [];
@@ -1059,7 +1098,7 @@ function go() {
 function transitionCard(hash) {
   const href = `[href="${CSS.escape(hash)}"]`;
   for (const link of main.querySelectorAll(`a${href}:is(.guide-place,.card h3 a,.sg-heading a,.ov-chapter,.nx a,.chapter-places a,.guide-activity a)`)) {
-    const title = link.matches(".ov-chapter") ? link.querySelector("h3 span")
+    const title = link.matches(".ov-chapter") ? link.querySelector("h4")
       : link.matches(".nx a") ? link.querySelector("b") : link.closest("h2,h3") || link;
     const rect = title.getBoundingClientRect();
     if (rect.width && rect.bottom > 0 && rect.top < innerHeight) return { title, photo: link.closest(".guide-summary,.card,.sg")?.querySelector(".pic") };

@@ -424,7 +424,7 @@ function check(key, title, item) {
 for (const [id] of names) assert(places[id], "Missing place script for " + id);
 for (const [id, item] of Object.entries(places)) check("places/" + id, names.get(id), item);
 for (const [id, place] of Object.entries(guide)) {
-  place.sights.forEach((s, i) => assert(sights[id + "/" + i], "Missing script for " + s.n));
+  place.sights.forEach((s, i) => assert(sights[id + "/" + i] || !sightCopy[id + "/" + i].intent, "Missing script for " + s.n));
   for (const walk of place.walks || []) {
     if (walk.audio) assert(walk.audio.startsWith(id + "/") && sights[walk.audio], "Unknown walk audio for " + walk.n);
   }
