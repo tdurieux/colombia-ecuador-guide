@@ -289,7 +289,7 @@ const AudioGuide = (() => {
   function loadPlayer(kind, id, title, passage) {
     guideMap?.opt.onAudioOpen?.();
     if (passage || !dock || dock.firstElementChild.dataset.agId !== id || dock.firstElementChild.dataset.agKind !== kind) {
-      const previous = player?.finish && !player.finish.hidden ? player.el.dataset.agId : null;
+      const previous = player?.el.hasAttribute("data-done") || player?.handover ? player.el.dataset.agId : null;
       const expanded = dock?.firstElementChild.matches(".ag:not(.mini)");
       const transcript = expanded && dock.firstElementChild.dataset.panel === "tr";
       stop();
@@ -318,6 +318,8 @@ const AudioGuide = (() => {
   function open(button) {
     const {kind, agOpen:id, title} = button.dataset;
     const script = button.hasAttribute("data-script");
+    // Moving on from a guide takes its page along, unless another page is open.
+    const page = button.closest(".ag-finish") && location.hash === GuideLinks.get(player.el.dataset.agId)?.href && GuideLinks.get(id)?.href;
     const el = loadPlayer(kind,id,title);
     if (button.isConnected) opener = button;
     const play = el.querySelector("[data-ag-play]");
@@ -328,6 +330,7 @@ const AudioGuide = (() => {
     }
     if (script || !play) panel(el, "tr");
     else play.click();
+    if (page) location.hash = page;
     if (script || !button.isConnected || button.matches(":focus-visible")) (script ? el.querySelector('[data-ag-panel="tr"]') : play || el.querySelector("[data-ag-close]")).focus({preventScroll:true});
   }
 
@@ -1085,20 +1088,23 @@ const AudioGuide = (() => {
     };
   }
 
+  // The guides offered when this one ends. The first is also what play and next lead to.
   function suggestions(id, previous) {
-    const rows = GuideLinks.related(GuideLinks.get(id), previous).map(target => {
-      const track = recording(target.kind, target.id);
-      return `<div class="ag-recommendation">
-        <a class="guide-ref" href="${esc(target.href)}">${esc(target.title)}</a>
-        <button type="button" data-ag-open="${esc(target.id)}" data-kind="${target.kind}" data-title="${esc(target.title)}"
-          aria-label="Listen to ${esc(target.title)}">${PLAY}${track ? clock(Math.round(track.duration)) : "Play"}</button>
-      </div>`;
+    return GuideLinks.related(GuideLinks.get(id), previous).map(({kind, id:key, title}) => {
+      const item = entry(kind, key), track = recording(kind, key);
+      const scene = AUDIO.scenes[item.chapters[0].scenes?.[0]?.key];
+      return {
+        kind, id:key, title: item.translatedTitle || title,
+        length: track ? clock(Math.round(track.duration)) : `About ${item.mins} min`,
+        photo: scene ? GUIDE_PHOTOS[scene.photo][scene.index || 0][0] : ""
+      };
     });
-    return rows.length ? `<div class="ag-finish" hidden><div class="ag-suggestions" role="region" aria-label="Listen next" aria-live="polite">
-      <div><b>Listen next</b><button type="button" data-dismiss-next aria-label="Dismiss suggestions">×</button></div>
-      ${rows.join("")}
-    </div></div>` : "";
   }
+  const finish = rows => rows.length ? `<div class="ag-finish" role="region" aria-label="Listen next" hidden>
+    <h3>Listen next</h3>
+    ${rows.map(row => `<button type="button" data-ag-open="${esc(row.id)}" data-kind="${row.kind}" data-title="${esc(row.title)}" aria-label="Listen to ${esc(row.title)}, ${row.length}">
+      ${row.photo ? `<img src="${esc(row.photo)}" alt="" loading="lazy">` : ""}<strong>${esc(row.title)}</strong><span>${PLAY}${row.length}</span></button>`).join("")}
+  </div>` : "";
 
   function card(kind, id, title, previous) {
     const item = entry(kind, id);
@@ -1107,6 +1113,7 @@ const AudioGuide = (() => {
     const meta = AUDIO.types?.[item.type] || { label: "Audio guide" };
     const track = recording(kind, id);
     const canSpeak = !!track || !!synth();
+    const nextUp = canSpeak ? suggestions(id, previous) : [];
     const chapters = item.chapters.map((c, i) =>
       `<div class="ag-ch">
         <button type="button" data-ag-read="${i}" aria-label="Read chapter ${i+1} · ${esc(c.t)}" title="Read chapter"><b>${String(i+1).padStart(2, "0")}</b>${esc(c.t)}</button>
@@ -1168,15 +1175,15 @@ const AudioGuide = (() => {
     <div class="ag-results" aria-live="polite" hidden></div>
   </div>
   <div id="${name}-tr" class="ag-tr" hidden>${script}${reading ? `<div class="ag-reading"><b>Further reading</b>${reading}</div>` : ""}<button type="button" class="ag-copy" data-ag-copy>Copy script</button></div>
+  ${finish(nextUp)}
   </div>
   <div class="ag-field-status" role="status" hidden><span></span></div>
   <div class="ag-playback">
-    ${canSpeak ? suggestions(id, previous) : ""}
     <div class="ag-bar">
       <p class="ag-chapter"><strong>${esc(item.chapters[0].t)}</strong><small>1 / ${item.chapters.length}</small></p>
       <div class="ag-heading">
       <button type="button" class="ag-hd" data-ag-expand aria-expanded="true">
-        <span class="ag-peek"><span class="ag-thumb" hidden><img alt=""></span>${CHEVRON}</span>
+        <span class="ag-peek"><span class="ag-thumb" hidden><img alt=""></span>${CHEVRON}${nextUp[0]?.photo ? `<img class="ag-next-photo" src="${esc(nextUp[0].photo)}" alt="" loading="lazy">` : ""}</span>
         <span class="ag-caption">
           <strong title="${esc(title)}">${esc(title)}</strong>
           <span class="ag-sub">
@@ -1185,6 +1192,7 @@ const AudioGuide = (() => {
             <span class="ag-left"></span>
           </span>
         </span>
+        ${nextUp[0] ? `<span class="ag-caption ag-next-up"><strong>${esc(nextUp[0].title)}</strong><span class="ag-sub"><span>Listen next · ${nextUp[0].length}</span></span></span>` : ""}
       </button></div>
       <div class="ag-timeline">
         ${track ? `<div class="ag-progress">
@@ -1438,8 +1446,9 @@ const AudioGuide = (() => {
   function updatePrevious(state) {
     const button = state.el.querySelector("[data-ag-prev]");
     if (!button) return;
-    const target = previousChapter(state);
-    const label = target === state.idx ? "Restart chapter" : "Previous chapter";
+    const done = state.el.hasAttribute("data-done");
+    const target = done ? 0 : previousChapter(state);
+    const label = done ? "Listen again" : target === state.idx ? "Restart chapter" : "Previous chapter";
     if (button.disabled !== (target < 0)) button.disabled = target < 0;
     if (button.title !== label) {
       button.title = label;
@@ -1447,17 +1456,40 @@ const AudioGuide = (() => {
     }
   }
 
+  // At the end the player offers the next guides. Play and next start the
+  // first one, previous repeats this one, and reading or seeking comes back.
+  function complete(state, done) {
+    const { el, progress, track } = state;
+    if (!state.finish || el.hasAttribute("data-done") === done) return;
+    el.toggleAttribute("data-done", done);
+    state.finish.hidden = !done;
+    if (done && !el.classList.contains("mini")) panel(el, "tr");
+    if (!done) position(state, state.cue ?? state.media?.currentTime ?? state.time ?? 0);
+    else if (track) {
+      progress.firstElementChild.textContent = clock(Math.round(track.duration));
+      progress.querySelector("input").value = track.duration;
+      progress.style.setProperty("--played", "100%");
+    }
+    paint(state);
+  }
+  function playNext(state) {
+    state.handover = true;
+    open(state.finish.querySelector("[data-ag-open]"));
+  }
+
   function paint(state) {
     if (!state?.el?.isConnected) return;
     const { el, item, idx, playing, paused } = state;
-    if (playing && state.finish) state.finish.hidden = true;
+    if (playing) complete(state, false);
+    const done = el.hasAttribute("data-done");
+    const nextGuide = state.finish?.querySelector("[data-ag-open]").dataset.title;
     if (playing && !paused) state.staged = false;
     el.classList.toggle("on", playing);
     updateLinks();
     const playBtn = el.querySelector("[data-ag-play]");
     if (playBtn) {
       playBtn.innerHTML = playing && !paused ? PAUSE : PLAY;
-      playBtn.title = playing && !paused ? "Pause audio guide" : paused ? "Resume audio guide" : "Play audio guide";
+      playBtn.title = done ? "Play " + nextGuide : playing && !paused ? "Pause audio guide" : paused ? "Resume audio guide" : "Play audio guide";
       playBtn.setAttribute("aria-label", playBtn.title);
     }
     state.scenes.playback(playing);
@@ -1465,7 +1497,12 @@ const AudioGuide = (() => {
     if (paused) remember(state);
     const next = el.querySelector("[data-ag-next]");
     updatePrevious(state);
-    if (next) next.disabled = idx >= item.chapters.length - 1;
+    if (next) {
+      const last = done || idx >= item.chapters.length - 1;
+      next.disabled = last && !nextGuide;
+      next.title = last && nextGuide ? "Next guide · " + nextGuide : "Next chapter";
+      next.setAttribute("aria-label", next.title);
+    }
     if (el.querySelector(".ag-tr").hasAttribute("data-reading")) el.querySelector(".ag-refollow").hidden = !playing;
     const now = el.querySelector(".ag-now");
     const index = el.querySelector(".ag-index");
@@ -1521,7 +1558,7 @@ const AudioGuide = (() => {
     if (state.media) release(state);
     else synth()?.cancel();
     paint(state);
-    if (finished && state.finish) state.finish.hidden = false;
+    if (finished) complete(state, true);
   }
 
   function unavailable(state) {
@@ -1760,7 +1797,7 @@ const AudioGuide = (() => {
     el.addEventListener("keydown", event => {
       if (event.key !== "Escape") return;
       if (el.querySelector(".ag-pop:popover-open")) return;
-      if (state.finish && !state.finish.hidden) return state.finish.querySelector("[data-dismiss-next]").click();
+      if (el.hasAttribute("data-done") && !el.classList.contains("mini")) return complete(state, false);
       if (!el.querySelector(".ag-film").hidden) { state.scenes.browsePhotos(false); el.querySelector(".ag-browse").focus(); }
       else if (el.dataset.panel !== "scene") back();
       else if (el.querySelector(".ag-preview:not([hidden])")) el.querySelector("[data-ag-follow]").click();
@@ -1775,16 +1812,12 @@ const AudioGuide = (() => {
       fold.focus({ preventScroll:true });
     };
     state.finish = el.querySelector(".ag-finish");
-    state.finish?.querySelector("[data-dismiss-next]").addEventListener("click", () => {
-      state.finish.hidden = true;
-      el.querySelector("[data-ag-play]").focus({preventScroll:true});
-    });
     el.addEventListener("click", event => {
       const button = event.target.closest("[data-ag-open]");
       if (button) return open(button);
-      if (state.finish && event.target.closest("[data-ag-panel],[data-ag-expand],.ag-browse")) state.finish.hidden = true;
+      if (event.target.closest(".ag-browse")) complete(state, false);
       if (event.target.closest("a.guide-ref") && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-        if (state.finish) state.finish.hidden = true;
+        complete(state, false);
         expand(el, false);
       }
     });
@@ -1793,7 +1826,7 @@ const AudioGuide = (() => {
     const transcript = el.querySelector(".ag-tr");
     const refollow = el.querySelector(".ag-refollow");
     function followAudio() {
-      if (state.finish) state.finish.hidden = true;
+      complete(state, false);
       state.staged = false;
       state.field?.reset();
       transcript.removeAttribute("data-reading");
@@ -1864,7 +1897,9 @@ const AudioGuide = (() => {
     transcript.addEventListener("pointerleave", () => aim([]));
     el.querySelectorAll("[data-ag-panel]").forEach(btn => btn.addEventListener("click", () => {
       const which = btn.dataset.agPanel;
-      if (which === el.dataset.panel) return back();
+      const done = el.hasAttribute("data-done");
+      complete(state, false);
+      if (which === el.dataset.panel) return done || back();
       const backToText = el.querySelector(".ag-preview:not([hidden]) [data-return-reading]");
       if (which === "tr" && backToText) return backToText.click();
       if (el.dataset.panel === "tr" || el.dataset.panel === "scene") state.backToText = el.dataset.panel === "tr";
@@ -2027,6 +2062,7 @@ const AudioGuide = (() => {
     });
     el.querySelector("[data-ag-play]")?.addEventListener("click", () => {
       state.field.endExtra();
+      if (el.hasAttribute("data-done")) return playNext(state);
       if (state.playing && !state.paused) {
         state.paused = true;
         (state.media || synth()).pause();
@@ -2046,6 +2082,7 @@ const AudioGuide = (() => {
     });
 
     function stepChapter(idx) {
+      if (idx === item.chapters.length && state.finish) return playNext(state);
       if (!item.chapters[idx]) return;
       if (state.playing && !state.paused) return start(idx);
       followAudio();
@@ -2056,9 +2093,9 @@ const AudioGuide = (() => {
       }
       prepare(idx, state.track?.starts[idx], 0);
     }
-    const previous = () => stepChapter(previousChapter(state));
+    const previous = () => el.hasAttribute("data-done") ? start(0) : stepChapter(previousChapter(state));
     el.querySelector("[data-ag-prev]")?.addEventListener("click", previous);
-    el.querySelector("[data-ag-next]")?.addEventListener("click", () => stepChapter(state.idx + 1));
+    el.querySelector("[data-ag-next]")?.addEventListener("click", () => stepChapter(el.hasAttribute("data-done") ? item.chapters.length : state.idx + 1));
     const speedButton = el.querySelector("[data-ag-set]");
     const rates = el.querySelector(".ag-settings");
     rates?.addEventListener("beforetoggle", event => {

@@ -2622,13 +2622,30 @@ a.guide-ref:is(:hover,:focus-visible),.guide-related a:is(:hover,:focus-visible)
 .guide-related a::after,.ag-refs a.guide-ref::after,.study-photo figcaption a.guide-ref::after{content:" →"}
 .ag-line p a.guide-ref::after{content:"↗";color:var(--sea);font:600 .68em/1 Archivo,sans-serif;vertical-align:.28em;margin-left:.1em}
 .ag-refs a.guide-ref{display:inline-flex;align-items:center;gap:5px;min-height:36px;font-size:13px;font-weight:600}
-.ag-suggestions{background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);margin-bottom:6px;max-height:42dvh;overflow:auto;overscroll-behavior:contain}
-.ag:not(.mini) .ag-finish{position:relative;z-index:6}
-.ag:not(.mini) .ag-suggestions{position:absolute;inset:auto 0 0;margin:0;padding:0 12px;border:1px solid var(--line);border-radius:6px;box-shadow:0 -4px 18px #04171726}
-.ag-suggestions>div{display:flex;gap:12px;align-items:center;justify-content:space-between}
-.ag-suggestions b{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
-.ag-suggestions [data-dismiss-next]{width:44px;font-size:22px;color:var(--soft)}
-.ag-recommendation{border-top:1px solid var(--line)}
-.ag-recommendation a.guide-ref{display:flex;align-items:center;flex:1;min-height:44px;font-size:15px;line-height:1.25;font-weight:600;text-decoration:none;padding-block:6px}
-.ag-recommendation a.guide-ref::after{content:"→";color:var(--soft);margin-left:.5em}
-.ag-recommendation button{min-height:44px;color:var(--sea);font-variant-numeric:tabular-nums;font-weight:600;padding-inline:6px}
+/* At the end of a guide the next ones take the place of the text. */
+.ag-stage>.ag-finish{flex:1;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-rows:auto;grid-auto-rows:minmax(92px,1fr);gap:10px;padding:16px var(--edge,16px)}
+.ag-finish[hidden],.ag[data-done] .ag-stage>:is(.ag-tr,.ag-chs){display:none}
+.ag .ag-finish h3{margin:0;font:600 13px/1.3 Archivo,sans-serif;color:var(--soft)}
+.ag .ag-finish button{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding:12px 14px;border-radius:12px;background:#163f3d;color:#fbf7ea;text-align:left}
+.ag-finish img{position:absolute;z-index:-1;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.ag-finish button::after{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse 100% 110% at 8% 100%,#0d2b2af0,#0d2b2a94 55%,transparent),linear-gradient(transparent 40%,#0d2b2a8c)}
+.ag-finish button:hover img{transform:scale(1.04)}
+.ag-finish button:focus-visible{outline-offset:-4px}
+.ag-finish strong{font:400 clamp(19px,5.4cqw,24px)/1.1 var(--serif);text-wrap:balance;text-shadow:0 1px 5px #0a242688}
+.ag-finish button span{flex:none;display:flex;align-items:center;gap:3px;padding:5px 12px 5px 8px;border-radius:20px;background:#8bd2c8;color:#0d2b2a;font:650 13px/20px Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.ag .ag-finish .ic{width:18px;height:18px}
+.ag-next-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ag:not([data-done]) :is(.ag-next-photo,.ag-next-up),.ag[data-done] .ag-caption:not(.ag-next-up){display:none}
+.ag[data-done] .ag-peek:has(.ag-next-photo) .ic{z-index:1;color:#fff;stroke-width:2.25!important;filter:drop-shadow(0 1px 2px #0d2b2acc)}
+@media (height<=700px){
+  .ag-stage>.ag-finish{padding-block:9px;gap:7px;grid-auto-rows:minmax(60px,1fr)}
+  .ag .ag-finish button{padding:8px 10px 8px 12px;align-items:center}
+  .ag-finish strong{font-size:18px}
+}
+/* On its side a phone has room for the cards next to each other. */
+@media (height<=500px){
+  .ag-stage>.ag-finish{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+  .ag .ag-finish h3{grid-column:1/-1}
+  .ag .ag-finish button{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:7px}
+}
+@media (prefers-reduced-motion:reduce){.ag-finish img{transition:none}}
