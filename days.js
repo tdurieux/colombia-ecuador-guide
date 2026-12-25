@@ -5,13 +5,13 @@ const sleepersOn = date => date === "2027-01-17" ? 2 : peopleOn(date);
 // One row per date for the planner, trip tabs, atlas, calendar and booklet.
 // [date, visit, title, sleep, activities, meals, note, travel, alternatives]
 const DAYS = [
-["2026-12-31","bogota","New Year’s Eve in La Candelaria","bogota",[],[],"Casa Villalba is booked for three nights. Reserve dinner nearby and buy food for tomorrow, when most shops are closed.","Van or two taxis from the airport, about 35 min",[]],
+["2026-12-31","bogota","New Year’s Eve in La Candelaria","bogota",[],[],"Casa Villalba is booked for four nights. Reserve dinner nearby and buy food for tomorrow, when most shops are closed.","Van or two taxis from the airport, about 35 min",[]],
 ["2027-01-01","bogota","A gentle walk through Chapinero","bogota",[],["Herbívoro"],"The fifth traveller joins today. The old town empties on New Year’s Day, so take a taxi north and be back before dark. Start around Calle 67 in Quinta Camacho. Keep it short at altitude. Save El Virrey and Parque de la 93 for another day if holiday closures or tiredness get in the way.","Two taxis or a larger car, then on foot",[]],
 ["2027-01-02","bogota","Museo Botero and La Candelaria","bogota",[],["La Tierrita del Berriondo","Mesa Franca"],"Try Monserrate early only in clear weather if everyone feels well. Skip the hill if the queue threatens the free Museo Botero visit. Keep to busy streets. After dark, take a car door to door.","Funicular or cable car, taxi and walking",[]],
-["2027-01-03","salento","Into the coffee hills","salento",[],[],"Book a van with room for five and luggage. Stay in Salento all four nights, close to the morning jeeps.","Fly Bogotá to Pereira, then 1 h by car. Allow 5–6 h total",[]],
-["2027-01-04","cocora","Wax palms and the hummingbirds at Acaime","salento",["cocora-loop"],["Etnia Arte y Sabor"],"Allow 4–5 h for the forest loop or 5–7 h with the Acaime spur and a hot drink. Check the trail locally. In mud, take the short palm path or try again on the 6th.","Willys jeep from Salento around 07:00, 30 min each way",[]],
-["2027-01-05","filandia","Coffee at El Ocaso and basketry in Filandia","salento",["coffee-farm"],["Helena Adentro"],"Visit the finca near Salento first. Have lunch in Filandia and return before dark. For the Riosucio alternative, replace Filandia with a 3–4 h drive and sleep in Riosucio.","Car to Filandia, 45–60 min each way",[]],
-["2027-01-06","salento","A second chance for Cocora","salento",[],[],"Rest or arrange a full day at Santa Rosa’s hot springs. Only take the Riosucio option if crowd advice improves. After the 10:00 tribute, leave by noon for Medellín and skip tomorrow’s flight.","Local, or a return driver for the springs",["santa-rosa","cocora"]],
+["2027-01-03","bogota","Gold and the Usaquén flea market","bogota",[],["Catación Pública"],"The Gold Museum is free on Sundays. The flea market runs on Sundays from 9:00 to about 17:30. Ride back before dark and pack for the morning flight.","On foot to the museum, then two taxis to Usaquén, 45 min or more each way",[]],
+["2027-01-04","salento","Into the coffee hills","salento",[],[],"Book a van with room for five and luggage. Stay in Salento all three nights, close to the morning jeeps.","Fly Bogotá to Pereira, then 1 h by car. Allow 5–6 h total",[]],
+["2027-01-05","cocora","Wax palms and the hummingbirds at Acaime","salento",["cocora-loop"],["Etnia Arte y Sabor"],"Allow 4–5 h for the forest loop or 5–7 h with the Acaime spur and a hot drink. Check the trail locally. In mud, take the short palm path or swap this day with the 6th.","Willys jeep from Salento around 07:00, 30 min each way",[]],
+["2027-01-06","filandia","Coffee at El Ocaso and basketry in Filandia","salento",["coffee-farm"],["Helena Adentro"],"Visit the finca near Salento first. Have lunch in Filandia and return before dark. If rain spoiled Cocora yesterday, go today instead. The hot springs at Santa Rosa take the whole day and would replace this one.","Car to Filandia, 45–60 min each way",["cocora","santa-rosa"]],
 ["2027-01-07","medellin","From Salento to Laureles","medellin",[],[],"Check the baggage allowance and airport codes. If the flight does not work, take a daylight bus or driver from Salento and allow 6–8 h. Save the café walk for another day if delayed.","Car to Pereira and flight to Olaya Herrera (EOH), 4–5 h total",[]],
 ["2027-01-08","guatape","By bus to El Peñol and Guatapé","medellin",["penol"],[],"Arrive early at Terminal del Norte, counter 14. Ask for La Piedra and secure a mid-afternoon return. Pack water, a snack and a warm layer. Skip the boat if the bus is late.","Sotrasanvicente bus, 2–3 h each way. COP 25,000 each way per person at last check.",[]],
 ["2027-01-09","medellin","Comuna 13, the cable car and Provenza","medellin",["comuna-13"],["Mondongo's","Sambombi"],"Stay with a neighbourhood guide around Comuna 13. Ride Line J if operating. For a night out, go together to Provenza and arrange the ride home. Stay in Laureles for a quieter evening.","Metro, Metrocable and a booked car for dinner",[]],
@@ -104,7 +104,7 @@ ROUTES.trek.origin = "barranquilla";
 // Chapters start on a date so a change of destination cannot shift later headings.
 const CHAPTERS = [
 ["Brick at 2,600 metres","2026-12-31",5,"bogota"],
-["The coffee hills","2027-01-03",5,"cocora"],
+["The coffee hills","2027-01-04",5,"cocora"],
 ["Medellín and Guatapé","2027-01-07",5,"medellin"],
 ["Cartagena and the islands","2027-01-11",5,"cartagena"],
 ["Quito and Otavalo","2027-01-18",2,"quito"],
@@ -128,10 +128,10 @@ const DAY_LINES = {
 "bogota|2026-12-31":"Settle into Casa Villalba, stock up on water and grapes, then see in midnight with twelve wishes.",
 "bogota|2027-01-01":"Brick houses and leafy side streets in Quinta Camacho, at an easy pace now that all five of you are here.",
 "bogota|2027-01-02":"Botero’s portraits, Plaza de Bolívar and the brick curves of the García Márquez centre, then the terraces of Torres del Parque.",
-"salento|2027-01-03":"Fly to Pereira, drive into the hills and walk Calle Real to the foot of the lookout.",
-"cocora|2027-01-04":"Hanging bridges, hummingbirds if the spur is open, then down through the wax palms.",
-"filandia|2027-01-05":"Follow the coffee from cherry to cup at El Ocaso, then meet Filandia’s basket makers.",
-"salento|2027-01-06":"A spare day for Cocora if the trail was wet. Otherwise the market stalls, the lookout and a free afternoon.",
+"bogota|2027-01-03":"The Muisca raft in the Gold Museum, then stalls and a coffee tasting in the old village of Usaquén.",
+"salento|2027-01-04":"Fly to Pereira, drive into the hills and walk Calle Real to the foot of the lookout.",
+"cocora|2027-01-05":"Hanging bridges, hummingbirds if the spur is open, then down through the wax palms.",
+"filandia|2027-01-06":"Follow the coffee from cherry to cup at El Ocaso, then meet Filandia’s basket makers.",
 "medellin|2027-01-07":"A travel day by way of Pereira, ending with coffee between the two parks of Laureles.",
 "guatape|2027-01-08":"Climb the rock for the view over the reservoir, then wander Guatapé’s painted streets and waterfront.",
 "medellin|2027-01-09":"Comuna 13 with a guide from the neighbourhood, a ride on the cable car and an evening in Provenza.",
@@ -196,7 +196,7 @@ const DAY_LINES = {
 };
 // The days to look forward to, one or two in a chapter. They get the large photograph.
 const HIGHLIGHTS = new Set([
-"bogota|2027-01-02","cocora|2027-01-04","guatape|2027-01-08","cartagena|2027-01-12","rosario|2027-01-14",
+"bogota|2027-01-02","cocora|2027-01-05","guatape|2027-01-08","cartagena|2027-01-12","rosario|2027-01-14",
 "quito|2027-01-19","otavalo|2027-01-23","quilotoa|2027-01-26","ingapirca|2027-01-31","cajas|2027-02-01",
 "barranquilla|2027-02-06","chicamocha|2027-02-12","barichara|2027-02-14","villa-de-leyva|2027-02-16","bogota|2027-02-23",
 "ciudad-perdida|2027-02-13","tayrona|2027-02-16","villa-de-leyva|2027-02-21"

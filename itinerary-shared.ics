@@ -42,11 +42,24 @@ STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-SUMMARY:Fly to Pereira\, drive to Salento
+SUMMARY:Gold Museum and the Usaquén flea market
 DTSTART;VALUE=DATE:20270103
 DTEND;VALUE=DATE:20270104
-DTSTAMP:20261223T181736Z
+DTSTAMP:20261225T183000Z
 UID:proposal-2027-01-03@colombia-ecuador-guide.local
+DESCRIPTION:Gold Museum at 10:00\, free on Sundays. Two taxis to Usaquén 
+ for lunch\, the flea market and a coffee tasting at Catación Pública. B
+ ack before dark. Pack for the flight.\n\nOvernight — Casa Villalba\, Bo
+ gotá (booked)
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Fly to Pereira\, drive to Salento
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+DTSTAMP:20261225T183000Z
+UID:proposal-2027-01-04@colombia-ecuador-guide.local
 DESCRIPTION:Morning flight Bogotá → Pereira\, then a prearranged van fo
  r five with luggage\, about an hour by road. Allow 5–6 h total. Explore
   Salento on foot.\n\nOvernight — Salento\nProposed itinerary. No reserv
@@ -56,39 +69,26 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:Wax palms and the hummingbirds at Acaime
-DTSTART;VALUE=DATE:20270104
-DTEND;VALUE=DATE:20270105
-DTSTAMP:20261223T181736Z
-UID:proposal-2027-01-04@colombia-ecuador-guide.local
+DTSTART;VALUE=DATE:20270105
+DTEND;VALUE=DATE:20270106
+DTSTAMP:20261225T183000Z
+UID:proposal-2027-01-05@colombia-ecuador-guide.local
 DESCRIPTION:Willys jeep around 07:00 from Salento. Allow 4–5 h for the f
  orest loop or 5–7 h with Acaime for hummingbirds and a hot drink. Check
-  the spur is open. If muddy use the short palm trail or try on the 6th.\n
- \nOvernight — Salento\nProposed itinerary. No reservations made.
+  the spur is open. If muddy use the short palm trail or swap with the 6th
+ .\n\nOvernight — Salento\nProposed itinerary. No reservations made.
 STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:Coffee farm & Filandia
-DTSTART;VALUE=DATE:20270105
-DTEND;VALUE=DATE:20270106
-DTSTAMP:20261223T181736Z
-UID:proposal-2027-01-05@colombia-ecuador-guide.local
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270107
+DTSTAMP:20261225T183000Z
+UID:proposal-2027-01-06@colombia-ecuador-guide.local
 DESCRIPTION:El Ocaso coffee tour in the morning\, then Filandia for lunch 
  and basketry. Allow 45–60 min each way to Filandia. Return before dark.
  \n\nOvernight — Salento\nProposed itinerary. No reservations made.
-STATUS:TENTATIVE
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:Salento · spare day or hot springs
-DTSTART;VALUE=DATE:20270106
-DTEND;VALUE=DATE:20270107
-DTSTAMP:20261223T181736Z
-UID:proposal-2027-01-06@colombia-ecuador-guide.local
-DESCRIPTION:Spare day for a wet Cocora morning. Otherwise choose a slow da
- y or prebook Santa Rosa thermal baths with a return driver. Allow a full 
- day for the latter.\n\nOvernight — Salento\nProposed itinerary. No rese
- rvations made.
 STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT

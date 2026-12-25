@@ -28,7 +28,7 @@ assert.equal(Plan.date(55), "2027-02-24");
 assert.deepEqual(visits("all"), visits("four").concat(visits("two")));
 assert.deepEqual(nights("all"), nights("four").concat("cartagena", nights("two")));
 assert.equal(nights("four").join(), ["bogota","salento","medellin","cartagena","rosario","cartagena"]
-  .flatMap((base, i) => Array([3,4,4,2,2,2][i]).fill(base)).join());
+  .flatMap((base, i) => Array([4,3,4,2,2,2][i]).fill(base)).join());
 assert(!visits("four").includes("barichara"));
 assert(visits("two").includes("barichara"));
 assert(!visits("all").includes("ciudad-perdida"));
