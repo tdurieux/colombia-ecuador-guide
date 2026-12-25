@@ -17,7 +17,7 @@ const AudioGuide = (() => {
   const BOOK = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.500C10 5.750 7 5 3.500 5v13c3.500 0 6.500.750 8.500 2.500 2-1.750 5-2.500 8.500-2.500V5C17 5 14 5.750 12 7.500zv13"/></svg>';
   const LIST = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 6h11m-11 6h11m-11 6h11"/><path stroke-width="2.500" d="M4.500 6h.01M4.500 12h.01M4.500 18h.01"/></svg>';
   const CHEVRON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.500 6 6 6-6"/></svg>';
-  const MIC = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4"/></svg>';
+  const GEAR = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.100"/><path d="M10.34 5.10L10.68 2.69A9.4 9.4 0 0 1 13.32 2.69L13.66 5.10A7.1 7.1 0 0 1 15.71 5.95L17.64 4.48A9.4 9.4 0 0 1 19.52 6.36L18.05 8.29A7.1 7.1 0 0 1 18.90 10.34L21.31 10.68A9.4 9.4 0 0 1 21.31 13.32L18.90 13.66A7.1 7.1 0 0 1 18.05 15.71L19.52 17.64A9.4 9.4 0 0 1 17.64 19.52L15.71 18.05A7.1 7.1 0 0 1 13.66 18.90L13.32 21.31A9.4 9.4 0 0 1 10.68 21.31L10.34 18.90A7.1 7.1 0 0 1 8.29 18.05L6.36 19.52A9.4 9.4 0 0 1 4.48 17.64L5.95 15.71A7.1 7.1 0 0 1 5.10 13.66L2.69 13.32A9.4 9.4 0 0 1 2.69 10.68L5.10 10.34A7.1 7.1 0 0 1 5.95 8.29L4.48 6.36A9.4 9.4 0 0 1 6.36 4.48L8.29 5.95A7.1 7.1 0 0 1 10.34 5.10Z"/></svg>';
   const PREV = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6v12"/><path fill="currentColor" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" d="M19 6v12l-9.500-6z"/></svg>';
   const NEXT = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6v12"/><path fill="currentColor" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" d="M5 6v12l9.500-6z"/></svg>';
 
@@ -56,23 +56,31 @@ const AudioGuide = (() => {
   // The speed on the button rolls like an odometer. Trailing zeros fold away when the drum is closed.
   function speedRoll(value) {
     const text = value.toFixed(2), wheel = (n, off) => `<span class="ag-wheel${off ? " off" : ""}" style="--n:${n}"><span>${[..."0123456789"].map(d => `<i>${d}</i>`).join("")}</span></span>`;
-    return `<span class="ag-roll" aria-hidden="true">${wheel(text[0])}<span class="ag-point${text.endsWith("00") ? " off" : ""}">.</span>${wheel(text[2], text.endsWith("00"))}${wheel(text[3], text[3] === "0")}×</span>`;
+    return `<span class="ag-roll${value === 1 ? " normal" : ""}" aria-hidden="true">${wheel(text[0])}<span class="ag-point${text.endsWith("00") ? " off" : ""}">.</span>${wheel(text[2], text.endsWith("00"))}${wheel(text[3], text[3] === "0")}×</span>`;
   }
   function rollSpeed(button, value) {
     const text = value.toFixed(2), [one, tenth, hundredth] = button.querySelectorAll(".ag-wheel");
+    button.querySelector(".ag-roll").classList.toggle("normal", value === 1);
     one.style.setProperty("--n", text[0]);
     tenth.style.setProperty("--n", text[2]);
     hundredth.style.setProperty("--n", text[3]);
     for (const cell of [button.querySelector(".ag-point"), tenth]) cell.classList.toggle("off", text.endsWith("00"));
     hundredth.classList.toggle("off", text[3] === "0");
   }
-  function languageMenu(key, lang, name) {
-    const options = Object.keys(languages).filter(code => code === "en" || translation(key, code));
-    if (options.length === 1) return "";
-    return `<button type="button" data-ag-lang popovertarget="${name}-languages" aria-label="Audio language, ${languages[lang]}" title="Audio language">${lang.toUpperCase()}</button>
-      <div id="${name}-languages" class="ag-pop ag-languages" popover="auto" role="group" aria-label="Audio language">
-        ${options.map(code => `<button type="button" data-ag-language="${code}" lang="${code}" aria-pressed="${code === lang}">${languages[code]}</button>`).join("")}
-      </div>`;
+  const settingsLabel = (lang, menu) => (menu ? "Speed and language, " : "Speed, ") + speed + "×" + (menu ? ", " + languages[lang] : "");
+  // One gear for speed and, when a guide is translated, the language.
+  function settings(key, lang, name) {
+    const codes = Object.keys(languages).filter(code => code === "en" || translation(key, code));
+    const menu = codes.length > 1;
+    return `<button type="button" data-ag-set popovertarget="${name}-settings" aria-label="${settingsLabel(lang, menu)}" title="${menu ? "Speed and language" : "Speed"}">${GEAR}${speedRoll(speed)}</button>
+        <div id="${name}-settings" class="ag-pop ag-settings" popover="auto" role="group" aria-label="${menu ? "Speed and language" : "Speed"}">
+          <div class="ag-drum" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Playback speed" aria-valuemin="0.5" aria-valuemax="3" aria-valuenow="${speed}" aria-valuetext="${speed}×">
+            ${SPEEDS.map(rate => `<span>${rate}×</span>`).join("")}
+          </div>
+          ${menu ? `<div class="ag-languages" role="group" aria-label="Audio language">
+            ${codes.map(code => `<button type="button" data-ag-language="${code}" lang="${code}" aria-pressed="${code === lang}">${languages[code]}</button>`).join("")}
+          </div>` : ""}
+        </div>`;
   }
   function recording(kind, id) {
     const key = kind + "s/" + id;
@@ -118,33 +126,19 @@ const AudioGuide = (() => {
     const index = state.item.chapters[idx].s.slice(0, offset).split("\n\n").length - 1;
     return state.track?.cues[idx][index] ?? 0;
   }
-  let voices = [], preferred = "";
-  try { preferred = localStorage.getItem("guide.audio.voice") || ""; } catch {}
+  let voices = [];
 
   const voicesFor = lang => voices.filter(v => v.lang.split(/[-_]/)[0].toLowerCase() === lang);
-  function voiceOptions(select) {
-    const available = voicesFor(select.closest(".ag").dataset.language);
-    const group = select.querySelector("optgroup");
-    group.replaceChildren(...available.map(v => new Option(v.name + " (" + v.lang + ")", v.voiceURI)));
-    select.value = available.some(v => v.voiceURI === preferred) ? preferred : "";
-    select.parentElement.hidden = !available.length;
-    const el = select.closest(".ag");
-    el.querySelector(".ag-narrator").hidden = !!available.length;
-    el.querySelector(".ag-progress").hidden = !!select.value;
-    el.querySelector(".ag-estimate").hidden = !select.value;
-  }
   function loadVoices() {
     voices = synth()?.getVoices() || [];
-    document.querySelectorAll("[data-ag-voice]").forEach(voiceOptions);
   }
   loadVoices();
   if (synth()?.addEventListener) synth().addEventListener("voiceschanged", loadVoices);
 
-  const pickVoice = (uri, lang) => {
+  const pickVoice = lang => {
     if (!voices.length) loadVoices();
     const available = voicesFor(lang);
-    return available.find(v => v.voiceURI === uri)
-      || available.find(v => /natural|enhanced|premium|samantha|google/i.test(v.name))
+    return available.find(v => /natural|enhanced|premium|samantha|google/i.test(v.name))
       || available[0] || null;
   };
 
@@ -423,6 +417,7 @@ const AudioGuide = (() => {
       <div class="ag-detail">
         <div class="ag-map" role="group"></div>
         <span class="ag-location"></span>
+        <button type="button" class="ag-overview" aria-pressed="false" hidden>${ico("trip")}</button>
       </div>
     </div>
     ${item.walk ? '<small class="ag-route-note">Dotted lines show stop order only</small>' : ""}
@@ -709,8 +704,6 @@ const AudioGuide = (() => {
     }
     // All stops can also include the distant example in a closing comparison.
     overview.onclick = () => {
-      panel(el, null);
-      if (guideMap) return guideMap.frameStops();
       allStops = !allStops;
       showMap();
     };
@@ -772,11 +765,10 @@ const AudioGuide = (() => {
     }
     function updateOverview() {
       if (!detail) return;
-      overview.hidden = !allStops && (detail.rows.length < 2 || (!!guideMap && !playing));
-      overview.querySelector("span").textContent = allStops ? "Follow" : "All stops";
-      overview.title = guideMap ? "Frame audio stops on the overview map"
-        : allStops ? "Follow narration" : "Show all audio stops";
-      overview.setAttribute("aria-label",overview.title);
+      overview.hidden = !allStops && detail.rows.length < 2;
+      overview.setAttribute("aria-pressed", String(allStops));
+      overview.title = allStops ? "Follow narration" : "Show all stops";
+      overview.setAttribute("aria-label", overview.title);
       if (!playing || !guideMap || guideMap.opt.showingCard?.()) return;
       guideMap.scenes({
         rows: detail.rows.map(point => ({ ...point, k: "audio:" + point.k, scene: true })),
@@ -831,7 +823,11 @@ const AudioGuide = (() => {
         core.push(...feature.line.map(([lat, lon]) => ({ lat, lon })));
         line.push(...GMap.featureLine(feature.line, feature.axis));
       }
-      detail = { rows, route, sel: k, pad: { top: 40, right: 36, bottom: 26, left: 16 }, core, line };
+      // With every stop in view, keep the pins clear of the photo and the buttons.
+      const under = allStops ? Math.max(0, image.getBoundingClientRect().bottom - mapEl.getBoundingClientRect().top) : 0;
+      const beside = under < mapEl.clientHeight / 2 ? under : 0;
+      const pad = allStops ? { top: 46 + beside, right: 72, bottom: 34, left: 34 } : { top: 40, right: 36, bottom: 26, left: 16 };
+      detail = { rows, route, sel: k, pad, core, line };
       updateOverview();
       renderDetail();
     }
@@ -1152,29 +1148,16 @@ const AudioGuide = (() => {
     const name = `ag-${kind}-${id.replace("/", "-")}`;
     return `<section class="ag" data-language="${track?.language || "en"}" data-ag-kind="${esc(kind)}" data-ag-id="${esc(id)}" data-ag-title="${esc(title)}" aria-label="${esc(meta.label)} for ${esc(title)}">
   <div class="ag-mast">
-    <button type="button" class="ag-fold" data-ag-fold aria-label="Minimise player" title="Minimise player">${CHEVRON}<span>${esc(title)}</span></button>
+    <span class="ag-name">${esc(title)}</span>
     <div class="ag-legend">
       <span class="ag-place"></span>
       <button type="button" class="ag-browse" aria-label="Browse photos" aria-expanded="false">${ico("photo")}<span></span></button>
     </div>
     ${previewActions}
     <button type="button" class="ag-refollow" hidden>${WAVE} Follow audio</button>
-    <button type="button" data-ag-panel="scene" aria-expanded="true" aria-controls="${name}-scene">${ico("back")}<span>Back</span></button>
-    <button type="button" data-ag-panel="more" aria-expanded="false" aria-controls="${name}-more" aria-label="More guide options" title="Notebook, nearby guides and narrator">
-      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h.01M12 12h.01M20 12h.01" style="stroke-width:3.5"/></svg>
-    </button>
   </div>
   <div class="ag-stage">
   <div id="${name}-scene" class="ag-scene"></div>
-  <div id="${name}-more" class="ag-more ag-field" hidden>
-    <div class="ag-menu">
-      <div class="ag-notebook"></div>
-      <button type="button" class="ag-overview" hidden>${ico("trip")}<span>All stops</span></button>
-      <div class="ag-study"></div>
-      ${track ? `<div class="ag-reader">Narrator<span class="ag-narrator">${esc(track.voice)} (AI)</span>
-        <label class="ag-voice" hidden>${MIC}<select data-ag-voice aria-label="Narrator"><option value="">${esc(track.voice)} (AI)</option><optgroup label="Browser voices"></optgroup></select>${CHEVRON}</label></div>` : ""}
-    </div>
-  </div>
   <div id="${name}-chs" class="ag-chs" role="group" aria-label="Chapters" hidden>
 
     <label class="ag-find">
@@ -1182,26 +1165,27 @@ const AudioGuide = (() => {
       <input type="search" aria-label="Find a topic in this guide" placeholder="What would you like to hear?" enterkeyhint="go" autocomplete="off">
     </label>
     <div class="ag-list">${topics ? `<div class="ag-topics">${topics}</div>` : ""}${chapters}</div>
-    <div class="ag-lengths"></div>
     <div class="ag-results" aria-live="polite" hidden></div>
   </div>
   <div id="${name}-tr" class="ag-tr" hidden>${script}${reading ? `<div class="ag-reading"><b>Further reading</b>${reading}</div>` : ""}<button type="button" class="ag-copy" data-ag-copy>Copy script</button></div>
   </div>
-  <div class="ag-field-status" role="status" hidden><span></span><button type="button"></button></div>
+  <div class="ag-field-status" role="status" hidden><span></span></div>
   <div class="ag-playback">
     ${canSpeak ? suggestions(id, previous) : ""}
     <div class="ag-bar">
       <p class="ag-chapter"><strong>${esc(item.chapters[0].t)}</strong><small>1 / ${item.chapters.length}</small></p>
       <div class="ag-heading">
       <button type="button" class="ag-hd" data-ag-expand aria-expanded="true">
-        <span class="ag-thumb" hidden><img alt=""></span>
+        <span class="ag-peek"><span class="ag-thumb" hidden><img alt=""></span>${CHEVRON}</span>
         <span class="ag-caption">
           <strong title="${esc(title)}">${esc(title)}</strong>
-          <span class="ag-tag">${esc(meta.label)}</span>
-          <span class="ag-now" aria-live="polite" hidden></span>
-        </span>${CHEVRON}
+          <span class="ag-sub">
+            <span class="ag-tag">${esc(meta.label)}</span>
+            <span class="ag-now" aria-live="polite" hidden></span>
+            <span class="ag-left"></span>
+          </span>
+        </span>
       </button></div>
-      <button type="button" data-ag-close aria-label="Close audio player" title="Close audio player"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
       <div class="ag-timeline">
         ${track ? `<div class="ag-progress">
           <span>0:00</span>
@@ -1212,23 +1196,21 @@ const AudioGuide = (() => {
         </div>` : ""}
         <span class="ag-estimate"${track ? " hidden" : ""}>About ${item.mins} min · ${item.chapters.length} chapters</span>
       </div>
-      ${canSpeak ? `<div class="ag-options">
-        <button type="button" data-ag-spd popovertarget="${name}-rates" aria-label="Playback speed, ${speed}×" title="Playback speed">${speedRoll(speed)}</button>
-        <div id="${name}-rates" class="ag-pop ag-rates" popover="auto">
-          <div class="ag-drum" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Playback speed" aria-valuemin="0.5" aria-valuemax="3" aria-valuenow="${speed}" aria-valuetext="${speed}×">
-            ${SPEEDS.map(rate => `<span>${rate}×</span>`).join("")}
-          </div>
-        </div>
-        ${languageMenu(kind + "s/" + id, track?.language || "en", name)}
-      </div>
-      <div class="ag-ctl">
+      <button type="button" class="ag-fold" data-ag-fold aria-label="Minimise player" title="Minimise player">${CHEVRON}</button>
+      ${canSpeak ? `<div class="ag-ctl">
         <button type="button" data-ag-prev aria-label="Previous chapter" title="Previous chapter" disabled>${PREV}</button>
         <button type="button" class="ag-play" data-ag-play aria-label="Play audio guide">${PLAY}</button>
         <button type="button" data-ag-next aria-label="Next chapter" title="Next chapter">${NEXT}</button>
       </div>` : ""}
-      <div class="ag-panels">
-        <button type="button" data-ag-panel="tr" aria-expanded="false" aria-controls="${name}-tr" aria-label="Transcript" title="Read transcript">${BOOK}</button>
-        <button type="button" class="ag-index" title="Chapters" data-ag-panel="chs" aria-label="Choose a chapter" aria-expanded="false" aria-controls="${name}-chs">${LIST}</button>
+      <div class="ag-side">
+        <div class="ag-panels">
+          <button type="button" data-ag-panel="tr" aria-expanded="false" aria-controls="${name}-tr" aria-label="Transcript" title="Read transcript">${BOOK}</button>
+          <button type="button" class="ag-index" title="Chapters" data-ag-panel="chs" aria-label="Choose a chapter" aria-expanded="false" aria-controls="${name}-chs">${LIST}</button>
+        </div>
+        ${canSpeak ? `<div class="ag-options">
+        ${settings(kind + "s/" + id, track?.language || "en", name)}
+      </div>` : ""}
+        <button type="button" data-ag-close aria-label="Close audio player" title="Close audio player"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
       </div>
     </div>
   </div>
@@ -1301,7 +1283,7 @@ const AudioGuide = (() => {
     if (!state.words) return;
     const { media, el } = state;
     const visible = el.isConnected && !el.classList.contains("mini") && el.dataset.panel === "tr";
-    const recorded = !state.fallback && !state.voice?.value;
+    const recorded = !state.fallback;
     const time = state.cue ?? media?.currentTime ?? state.time;
     const paragraph = visible && state.playing && state.words.get(state.currentStamp);
     // A device voice reports character positions on its own clock.
@@ -1347,6 +1329,8 @@ const AudioGuide = (() => {
     player?.field.panel(which);
     const selected = which || "scene";
     el.dataset.panel = selected;
+    // The transcript and chapters both open beside the same picture.
+    el.toggleAttribute("data-spread", selected !== "scene");
     if (which) expand(el, true);
     if (player?.el === el) player.scenes.browsePhotos(false);
     el.querySelector(".ag-refollow").hidden = true;
@@ -1354,10 +1338,7 @@ const AudioGuide = (() => {
       const open = button.dataset.agPanel === selected;
       button.setAttribute("aria-expanded", String(open));
       if (button.dataset.agPanel === "tr") button.title = open ? "Hide transcript" : "Read transcript";
-      // Read along with the same live image and map. Other tools use the
-      // whole space so they remain usable on a phone.
-      const showAlongside = selected === "tr" && button.dataset.agPanel === "scene";
-      el.querySelector(".ag-" + button.dataset.agPanel).hidden = !open && !showAlongside;
+      el.querySelector(".ag-" + button.dataset.agPanel).hidden = !open;
     });
     // Measure after the previous page has left the layout.
     const pane = el.querySelector(".ag-" + selected);
@@ -1424,6 +1405,9 @@ const AudioGuide = (() => {
     slider.value = time;
     slider.setAttribute("aria-valuetext", clock(time) + " · " + state.item.chapters[state.idx].t);
     progress.style.setProperty("--played", (100 * time / state.track.duration) + "%");
+    const left = clock(Math.max(0, Math.round(state.track.duration) - Math.floor(time))) + (time ? " left" : "");
+    const leftEl = state.el.querySelector(".ag-left");
+    if (leftEl.textContent !== left) leftEl.textContent = left;
     highlightPassage(state, time);
     highlightWord(state);
   }
@@ -1444,7 +1428,6 @@ const AudioGuide = (() => {
       }
       state.currentStamp = current || null;
       if (state === active) markReading(document, time);
-      state.field?.updatePassage();
     }
   }
 
@@ -1494,10 +1477,11 @@ const AudioGuide = (() => {
     now.hidden = !playing;
     el.querySelector(".ag-tag").hidden = playing;
     if (playing) {
-      now.textContent = `${state.title} · ${idx + 1}/${item.chapters.length}${state.fallback ? " · Device voice" : ""}`;
+      now.innerHTML = `<span class="ag-where">${esc(state.title)} · </span>${idx + 1}/${item.chapters.length}${state.fallback ? " · Device voice" : ""}`;
     }
-    const useTrack = state.track && !state.voice.value && (!playing || !state.fallback);
+    const useTrack = state.track && (!playing || !state.fallback);
     if (state.progress) state.progress.hidden = !useTrack;
+    el.querySelector(".ag-left").hidden = !useTrack;
     highlightWord(state);
     el.querySelector(".ag-estimate").hidden = !!useTrack;
     el.querySelectorAll(".ag-ch").forEach((b, i) => {
@@ -1549,7 +1533,70 @@ const AudioGuide = (() => {
     panel(state.el, "tr");
   }
 
-  function sync(state, time = state.media.currentTime) {
+  // The recordings leave about a second of silence before each chapter, less at
+  // higher speeds. The player shows the new title and picture there, and holds
+  // the pause to the same length at every speed.
+  const LEAD = 0.95, BREATH = 1.6;
+  function approachChapter(state, audio) {
+    const next = state.track.starts[state.idx + 1];
+    const wait = (next - LEAD - audio.currentTime) / speed;
+    if (state.approach || !(wait < .5 && wait > -.3)) return;
+    // Time updates arrive about four times a second, too coarse for the pause.
+    state.approach = setTimeout(() => {
+      state.approach = null;
+      turnChapter(state, audio, next);
+    }, Math.max(0, wait * 1000));
+  }
+  function turnChapter(state, audio, next) {
+    const left = next - audio.currentTime;
+    if (state.media !== audio || audio.paused || state.cue != null || left > 1 || left < .3) return;
+    state.turn = next;
+    sync(state);
+    // Play the silence slower to lengthen it. In the background timers can
+    // run late, which would slow the voice, so keep the recorded pause.
+    if (document.hidden || left / BREATH >= speed) return;
+    // Return to full speed just before the voice, and steer towards the same
+    // length each time: browsers take a moment to apply a new speed.
+    const MARGIN = .16, end = performance.now() + (BREATH - MARGIN / speed) * 1000;
+    let steered = 0;
+    const breathe = () => {
+      const now = performance.now(), silence = next - audio.currentTime - MARGIN;
+      if (document.hidden || audio.paused || state.turn !== next || silence <= 0) {
+        clearInterval(breath);
+        audio.playbackRate = speed;
+      } else if (now - steered > 240) {
+        steered = now;
+        audio.playbackRate = Math.max(.25, Math.min(speed, silence * 1000 / Math.max(1, end - now)));
+      }
+    };
+    const breath = setInterval(breathe, 20);
+    breathe();
+  }
+  // During the pause the player shows the chapter that is about to begin.
+  function heardTime(state) {
+    const time = state.media.currentTime;
+    if (state.turn && time < state.turn && time > state.turn - 1.1) return state.turn;
+    state.turn = null;
+    return time;
+  }
+
+  // Jumping while the voice is speaking fades it out instead of cutting a word.
+  function fadeTo(state, audio) {
+    if (state.fading) return;
+    let level = 1;
+    state.fading = setInterval(() => {
+      level -= .125;
+      if (level > 0 && state.media === audio) { audio.volume = level; return; }
+      clearInterval(state.fading);
+      state.fading = null;
+      if (state.media !== audio) return;
+      if (state.cue != null) audio.currentTime = state.cue;
+      state.cue = null;
+      audio.volume = 1;
+    }, 18);
+  }
+
+  function sync(state, time = heardTime(state)) {
     // MP3 seeks can land just before the requested timestamp, in the
     // silent lead-in. Allow one frame so the chapter changes immediately.
     const idx = state.track.starts.findLastIndex(t => t <= time + 0.025);
@@ -1584,7 +1631,8 @@ const AudioGuide = (() => {
       const audio = state.media = new Audio();
       audio.ontimeupdate = () => {
         if (state.media !== audio || state.cue != null) return;
-        if (!state.field?.tick(audio.currentTime)) sync(state);
+        sync(state);
+        if (!audio.paused) approachChapter(state, audio);
       };
       audio.onended = () => { if (state.media === audio) stop(true); };
       audio.onerror = () => useDeviceVoice(state, audio);
@@ -1621,8 +1669,17 @@ const AudioGuide = (() => {
       paint(state);
       return;
     }
-    if (state.cue != null) { audio.currentTime = state.cue; state.cue = null; }
     audio.playbackRate = speed;
+    if (state.cue != null) {
+      state.turn = null;
+      if (!audio.paused && audio.readyState > 2) {
+        sync(state, state.cue);
+        paint(state);
+        return fadeTo(state, audio);
+      }
+      audio.currentTime = state.cue;
+      state.cue = null;
+    }
     sync(state);
     paint(state);
     audio.play().catch(err => {
@@ -1667,13 +1724,12 @@ const AudioGuide = (() => {
       speechPosition(state, idx, offset + event.charIndex, event.name !== "sentence");
     };
     const lang = state.el.dataset.language;
-    const v = pickVoice(state.voice?.value, lang);
+    const v = pickVoice(lang);
     if (v) u.voice = v;
     u.lang = v?.lang || ({en:"en-GB", fr:"fr-FR", it:"it-IT"})[lang];
     u.rate = speed;
     u.onend = () => {
       if (active !== state || state.token !== tok) return;
-      if (state.field?.finishSpeech(idx)) return;
       if (idx + 1 < state.item.chapters.length) speakChapter(state, idx + 1);
       else stop(true);
     };
@@ -1689,7 +1745,6 @@ const AudioGuide = (() => {
     const fold = el.querySelector("[data-ag-fold]");
     const expandButton = el.querySelector("[data-ag-expand]");
     function back() {
-      if (el.dataset.panel === "more" && state.field.backToMenu()) return;
       const trigger = el.querySelector(`[data-ag-panel="${el.dataset.panel}"]`);
       const reading = el.dataset.panel !== "tr" && state.backToText;
       state.scenes.resumeVisuals();
@@ -1734,8 +1789,6 @@ const AudioGuide = (() => {
       }
     });
     state.track = recording(el.dataset.agKind, el.dataset.agId);
-    state.voice = el.querySelector("[data-ag-voice]");
-    if (state.voice) voiceOptions(state.voice);
     state.progress = el.querySelector(".ag-progress");
     const transcript = el.querySelector(".ag-tr");
     const refollow = el.querySelector(".ag-refollow");
@@ -1771,28 +1824,60 @@ const AudioGuide = (() => {
       });
       if (stamp) state.scenes.readAt(+stamp.dataset.agTime);
     }, {passive:true});
-    state.stamps.forEach(btn => btn.addEventListener("click", () => {
+    function playFrom(time) {
       if (active && active !== state) stop();
       followAudio();
-      state.cue = +btn.dataset.agTime;
+      state.cue = time;
       state.fallback = false;
       playRecording(state);
-    }));
+    }
+    state.stamps.forEach(btn => btn.addEventListener("click", () => playFrom(+btn.dataset.agTime)));
+    // Tap a sentence to hear it. The paragraph buttons do the same from the keyboard.
+    function sentenceAt(event) {
+      const p = event.target.closest(".ag-line p");
+      if (!p || event.target.closest("a,button")) return null;
+      const stamp = p.closest(".ag-line").querySelector(".ag-stamp");
+      if (!stamp) return null;
+      const words = state.words?.get(stamp);
+      if (!words) return {time:+stamp.dataset.agTime, spans:[]};
+      // A tap between two words or lines belongs to the closest word.
+      const far = ({span}) => {
+        const box = span.getBoundingClientRect();
+        return Math.hypot(Math.max(box.left - event.clientX, 0, event.clientX - box.right), 4 * Math.max(box.top - event.clientY, 0, event.clientY - box.bottom));
+      };
+      const word = words.find(w => w.span === event.target) || words.reduce((a, b) => far(b) < far(a) ? b : a);
+      const first = words.find(w => w.sentence === word.sentence);
+      return {time: first === words[0] ? +stamp.dataset.agTime : first.time, spans:word.sentence};
+    }
+    transcript.addEventListener("click", event => {
+      if (!getSelection().isCollapsed) return;
+      const sentence = sentenceAt(event);
+      if (sentence) playFrom(sentence.time);
+    });
+    let aimed = [];
+    const aim = spans => {
+      if (spans === aimed) return;
+      aimed.forEach(span => span.classList.remove("ag-aim"));
+      (aimed = spans).forEach(span => span.classList.add("ag-aim"));
+    };
+    transcript.addEventListener("pointermove", event => { if (event.pointerType === "mouse") aim(sentenceAt(event)?.spans || []); });
+    transcript.addEventListener("pointerleave", () => aim([]));
     el.querySelectorAll("[data-ag-panel]").forEach(btn => btn.addEventListener("click", () => {
       const which = btn.dataset.agPanel;
-      if (which === "scene" || which === el.dataset.panel) return back();
+      if (which === el.dataset.panel) return back();
       const backToText = el.querySelector(".ag-preview:not([hidden]) [data-return-reading]");
       if (which === "tr" && backToText) return backToText.click();
       if (el.dataset.panel === "tr" || el.dataset.panel === "scene") state.backToText = el.dataset.panel === "tr";
       state.scenes.resumeVisuals();
       panel(el, which);
-      if (which !== "tr") el.querySelector('[data-ag-panel="scene"]').focus({preventScroll:true});
     }));
     const seek = (seconds, manual = true) => {
       if (manual) followAudio();
       state.scenes.resetReveal();
       const time = Math.max(0, Math.min(state.track.duration, seconds));
       if (state.media && !state.loading) {
+        state.turn = state.cue = null;
+        state.media.playbackRate = speed;
         state.media.currentTime = time;
         sync(state);
         remember(state);
@@ -1816,7 +1901,7 @@ const AudioGuide = (() => {
       if (active && active !== state) stop();
       if (!state.playing) state.fallback = false;
       state.cue = null;
-      if (state.track && !state.fallback && !state.voice.value) {
+      if (state.track && !state.fallback) {
         state.cue = state.track.cues?.[i]?.[index] ?? state.track.starts[i];
         playRecording(state);
       } else speakChapter(state, i, offset);
@@ -1888,7 +1973,7 @@ const AudioGuide = (() => {
 
     state.scenes = sceneController = bindScenes(el, item, state.track, scene => {
       followAudio();
-      if (state.track && !state.voice.value && !state.fallback) {
+      if (state.track && !state.fallback) {
         state.cue = scene.time;
         playRecording(state);
       } else speakChapter(state, scene.ch, scene.offset);
@@ -1897,14 +1982,14 @@ const AudioGuide = (() => {
     prepareWords(state);
 
     // A paused guide may have no live Audio or SpeechSynthesisUtterance yet.
-    // Keep a pending position so closing, changing voice and stepping through
+    // Keep a pending position so closing and stepping through
     // chapters never need to start playback just to update the interface.
     function prepare(idx, time, offset) {
       active = state;
       state.idx = idx;
       state.playing = state.paused = true;
       state.spokenRate = null;
-      if (state.track && !state.voice.value && !state.fallback) {
+      if (state.track && !state.fallback) {
         state.cue = time;
         position(state, time);
       } else {
@@ -1924,7 +2009,7 @@ const AudioGuide = (() => {
     el.querySelector(".ag-languages")?.addEventListener("click", event => {
       const button = event.target.closest("[data-ag-language]");
       if (!button) return;
-      event.currentTarget.hidePopover();
+      rates.hidePopover();
       language = button.dataset.agLanguage;
       try { localStorage.setItem(languageKey, language); } catch {}
       if (language === el.dataset.language) return refreshDurations();
@@ -1935,28 +2020,11 @@ const AudioGuide = (() => {
       const index = Math.max(0, state.track.cues[ch].findLastIndex(t => t <= time + .025));
       const next = loadPlayer(el.dataset.agKind, el.dataset.agId, state.originalTitle, {ch, index});
       if (resume) next.querySelector("[data-ag-play]").click();
-      if (el.dataset.panel === "chs" || el.dataset.panel === "more") panel(next, el.dataset.panel);
-      next.querySelector("[data-ag-lang]").focus({preventScroll:true});
+      if (el.dataset.panel === "chs") panel(next, "chs");
+      player.backToText = state.backToText;
+      next.querySelector("[data-ag-set]").focus({preventScroll:true});
       refreshDurations();
     });
-    state.voice?.addEventListener("change", () => {
-      state.field.reset();
-      preferred = state.voice.value;
-      voiceOptions(state.voice);
-      state.field.update();
-      try { localStorage.setItem("guide.audio.voice", preferred); } catch {}
-      if (active !== state) return;
-      const { idx, paused } = state;
-      const time = state.cue ?? state.media?.currentTime ?? state.time;
-      const offset = state.media || state.cue != null ? paragraphOffset(state, idx, time) : state.speechOffset;
-      state.token++;
-      if (state.media) release(state);
-      else synth()?.cancel();
-      state.fallback = false;
-      prepare(idx, time, offset);
-      if (!paused) el.querySelector("[data-ag-play]").click();
-    });
-
     el.querySelector("[data-ag-play]")?.addEventListener("click", () => {
       state.field.endExtra();
       if (state.playing && !state.paused) {
@@ -1964,13 +2032,13 @@ const AudioGuide = (() => {
         (state.media || synth()).pause();
         paint(state);
       } else if (state.playing && state.paused) {
-        if (state.track && !state.voice.value && !state.fallback) return playRecording(state);
+        if (state.track && !state.fallback) return playRecording(state);
         if (state.spokenRate !== speed) return speakChapter(state, state.idx, state.speechOffset);
         state.paused = false;
         try { synth().resume(); } catch { speakChapter(state, state.idx); return; }
         paint(state);
       } else {
-        if (state.cue && state.cue < state.track.duration && !state.voice.value) {
+        if (state.cue && state.cue < state.track.duration) {
           if (active && active !== state) stop();
           playRecording(state);
         } else start(state.idx);
@@ -1991,14 +2059,16 @@ const AudioGuide = (() => {
     const previous = () => stepChapter(previousChapter(state));
     el.querySelector("[data-ag-prev]")?.addEventListener("click", previous);
     el.querySelector("[data-ag-next]")?.addEventListener("click", () => stepChapter(state.idx + 1));
-    const speedButton = el.querySelector("[data-ag-spd]");
-    const rates = el.querySelector(".ag-rates");
-    el.querySelectorAll(".ag-pop").forEach(menu => menu.addEventListener("beforetoggle", event => {
+    const speedButton = el.querySelector("[data-ag-set]");
+    const rates = el.querySelector(".ag-settings");
+    rates?.addEventListener("beforetoggle", event => {
       if (event.newState !== "open") return;
-      const button = menu.previousElementSibling.getBoundingClientRect();
-      menu.style.left = Math.max(8, menu === rates ? button.left + Math.max(60, button.width) / 2 - 40 : Math.min(button.left, innerWidth - 156)) + "px";
-      menu.style.bottom = innerHeight - button.top + 8 + "px";
-    }));
+      const button = speedButton.getBoundingClientRect();
+      const wide = rates.querySelector(".ag-languages") ? 226 : 80;
+      const left = wide > 80 ? button.left - 4 : button.left + button.width / 2 - 40;
+      rates.style.left = Math.max(8, Math.min(left, el.getBoundingClientRect().right - wide - 8)) + "px";
+      rates.style.bottom = innerHeight - button.top + 8 + "px";
+    });
     rates?.addEventListener("toggle", () => {
       const open = rates.matches(":popover-open");
       speedButton.classList.toggle("dialling", open);
@@ -2028,7 +2098,7 @@ const AudioGuide = (() => {
       speed = value;
       const label = speed + "×";
       rollSpeed(speedButton, speed);
-      speedButton.setAttribute("aria-label", "Playback speed, " + label);
+      speedButton.setAttribute("aria-label", settingsLabel(el.dataset.language, !!rates.querySelector(".ag-languages")));
       drum.setAttribute("aria-valuenow", speed);
       drum.setAttribute("aria-valuetext", label);
       if (state.media) state.media.playbackRate = speed;
@@ -2143,17 +2213,7 @@ const AudioGuide = (() => {
       } catch {}
     });
     state.field = FieldGuide.bind(state, {
-      travel,
-      start: ch => jump({ch,index:0,offset:0}), step:stepChapter, previous, seek,
-      hold: ch => prepare(ch, state.track.starts[ch], 0),
-      open(row, at) {
-        if (!entry(row.kind,row.id)) return false;
-        const target = loadPlayer(row.kind,row.id,row.title);
-        if (at != null) player.fromTime(at);
-        else if (at === null) panel(target,"tr");
-        else target.querySelector("[data-ag-play]")?.click();
-        return true;
-      }
+      step:stepChapter, previous, seek
     });
     state.field.update();
     state.stage = cue => {
@@ -2163,11 +2223,6 @@ const AudioGuide = (() => {
       state.staged = true;
       state.fallback = false;
       prepare(cue.ch, cue.time, cue.offset);
-    };
-    state.fromTime = time => {
-      const ch = Math.max(0,state.track.starts.findLastIndex(t => t <= time + .025));
-      const index = Math.max(0,state.track.cues[ch].findLastIndex(t => t <= time + .025));
-      jump({ch,index,offset:paragraphOffset(state,ch,time)});
     };
     return state;
   }
