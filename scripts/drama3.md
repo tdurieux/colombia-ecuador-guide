@@ -9,6 +9,8 @@ Run from the repository root with Node, uv and the two local Hugging Face snapsh
 
 The fast preset uses Rowan’s original recording at 1.36× as the voice reference. Drama 3 follows the quicker delivery during synthesis, so there are fewer frames to generate and decode. The three-guide trial measured about 1.32× raw narration speed. Pacing varies slightly by paragraph. The default fast preset adds no further speed change. It keeps pitch smoothing and independent Whisper transcription, shortens paragraph and chapter pauses, and overlaps CPU pitch processing with GPU decoding.
 
+The fast preset reads the pause before each chapter in seconds from `node scripts/audio-catalog.mjs --pauses`. It allows 0.6 seconds after a short opening, 0.65 between steps, 0.8 between destination chapters or nearby comparisons and 1.1 for a comparison in another destination. All three languages share the plan. The generator subtracts the silence already present in the two takes. The player leaves playback speed alone at the boundary. If only the pause settings change, use a fresh output directory with `--reuse-from` because the script hash covers spoken text and headings.
+
 Run the full catalogue into a separate staging folder with
 
 ```sh

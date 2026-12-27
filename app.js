@@ -32,16 +32,16 @@ const draw1 = id => by[id] ? `<img class="ar" src="art/${id}.svg" alt="" loading
 const pic = (id, _, o = "", badge = 1) => { const h = home(id); return `<div class="pic z-${zid(h)}" data-ph="${id}" ${o}>${draw1(id)}${badge ? `<b class="alt">${label(h)}</b>` : ""}</div>`; };
 // A chapter keeps the drawing of its place until its own photo is there: the sights in the guide load later.
 const chapterPic = (place, photo) => pic(place, 0, "", 0).replace(`data-ph="${place}"`, `data-ph="${photo}"`);
-const picE = (set, e) => {
+const picE = (set, e, inCard = false) => {
   const key = "venue/" + e[0], photos = Photos.get(key);
   const [type, icon] = (set === "eat" ? EATS : STAYS)[e[6].type];
-  const badge = `<span class="bdg">${ico(icon)}${esc(type)}</span>`;
+  const badge = inCard ? "" : `<span class="bdg">${ico(icon)}${esc(type)}</span>`;
   if (!photos.length) return `<div class="pic z-${zid(e[1])}">${Art.box(set, e[6].type, zid(e[1]), e[0])}${badge}</div>`;
   const captioned = photos.some(p => p[4] !== "hotel");
   return `<div class="venue-pair">${photos.map((p, i) => {
     const label = Photos.venueLabel(p[4]);
     return `<figure><div class="pic" data-ph="${esc(key)}" data-i="${i}" data-alt="${esc(e[0])} · ${label}">${i ? badge : ""}</div>
-      ${captioned ? `<figcaption class="venue-note ${p[4]}">${label}</figcaption>` : ""}</figure>`;
+      ${captioned && (!inCard || p[4] === "example" || p[4] === "area") ? `<figcaption class="venue-note ${p[4]}">${label}</figcaption>` : ""}</figure>`;
   }).join("")}</div>`;
 
 };
@@ -68,13 +68,13 @@ function audioLink(id, mode = "") {
 
 const cardHeading = (href, title, id) => `<div class="card-heading"><h3>${a(href, esc(title))}</h3>${audioLink(id)}</div>`;
 const placeCard = p => `<article class="card">${pic(p.id)}${sv(p.id, p.n)}${cardHeading("#" + p.id, p.n, p.id)}<p>${esc(p.one)}</p><p class="m"><span class="tis">${tagIco(p)}</span>${esc(whenOf(p))}</p></article>`;
-const planBtn = (ref, n) => `<button type="button" class="padd" data-plan="${esc(ref)}" aria-label="Add to a day: ${esc(n)}">${ico("plus")}Add to a day</button>`;
+const planBtn = (ref, n, icon = "plus") => `<button type="button" class="padd" data-plan="${esc(ref)}" aria-label="Add to a day: ${esc(n)}">${ico(icon)}Add to a day</button>`;
 const doCard = d => { const p = by[d[2]]; return `<article class="card">${pic(d[0], 0, `data-fb="${d[2]}"`)}${d[8] ? '<span class="tag">Book ahead</span>' : ""}${sv(d[0], d[1])}${cardHeading("#" + d[0], d[1], d[0])}<p>${esc(p.n)} · ${d[3]}</p><p class="m"><span class="tis">${ico(TYPES[d[3]] || "do")}</span>${hrs(d[4])} · ${eff(d[5])} · ${esc(d[7])}</p></article>`; };
 const musCard = m => `<article class="card">${pic(m.id, 0, `data-fb="${m.p}"`)}${sv(m.id, m.n)}${cardHeading("#" + m.id, m.n, m.id)}<p>${esc(m.one)}</p><p class="m"><span class="tis">${ico(KIND[m.id] || "museum")}</span>${esc(by[m.p].n)} · ${esc(m.fee)}</p></article>`;
 const TYPES = { Architecture: "arch", Culture: "culture", Views: "view", Hike: "hike", Food: "eat", Relax: "relax", Festival: "party", Sea: "sea", Wildlife: "wildlife" };
 // Editorial sources can cover a whole region. Only use a venue's own page or listing for its name.
 const venueUrl = e => e[6].web || (isRental(e) ? e[5] : gm(e[6].q));
-const menuLink = (e, cls = "lnkc") => e?.[6].menu ? a(e[6].menu, ico("source") + `Menu<span class="sr"> of ${esc(e[0])}</span>` + (e[6].menuNote ? ` <small>(${esc(e[6].menuNote)})</small>` : ""), cls) : "";
+const menuLink = e => e?.[6].menu ? a(e[6].menu, ico("source") + `Menu<span class="sr"> of ${esc(e[0])}</span>` + (e[6].menuNote ? ` <small>(${esc(e[6].menuNote)})</small>` : ""), "lnkc") : "";
 const BOOKED = STAY.filter(e => e[6].booked);
 const bookedOn = (id, date) => BOOKED.find(e => e[1] === id && date >= e[6].booked[0] && date < e[6].booked[1]);
 // The dates a place still needs a bed for.
@@ -86,43 +86,188 @@ const availability = (e, n = openStays(by[e[1]])[0]) => {
   return "https://www.booking.com/searchresults.html?ss=" + enc(e[6].q) + stayQ(n);
 };
 const photoSearch = q => "https://www.google.com/search?udm=2&q=" + enc(q);
-const stayActions = e => {
-  const { q, web, booked } = e[6], stays = openStays(by[e[1]]);
-  return a(gm(q), ico("pin") + "Map", "lnkc")
-    + (web && !isRental(e) ? a(web, ico("web") + "Website", "lnkc") : "")
-    + a(photoSearch(q), ico("photo") + "Photos", "lnkc")
-    + (booked ? a(e[5], ico("stay") + "Airbnb", "lnkc") : stays.length > 1 ? stays.map(n => a(availability(e, n), ico("stay") + nice(n[0], {day:"numeric",month:"short"}) + " · " + n[2] + " guests", "lnkc")).join("")
-      : a(availability(e), ico("stay") + (isRental(e) ? "Airbnb" : "Dates"), "lnkc"))
-    + (e[5] && e[5] !== venueUrl(e) ? a(e[5], ico("source") + "Source", "lnkc") : "");
+const priceLevel = level => level ? `<b class="price-level" aria-label="Price level ${level} of 4">${"$".repeat(level)}<i>${"$".repeat(4 - level)}</i></b>` : "";
+const stayRates = e => {
+  const [name, id, , , rate, source, { booked, level }] = e;
+  const provider = isRental(e) ? "Airbnb" : "Booking.com";
+  const dates = booked ? [booked] : openStays(by[id]);
+  const link = stay => {
+    const url = booked ? source : availability(e, stay);
+    const label = stay ? stayDates(...stay) : "Check rates";
+    const hint = `${booked ? "Booked" : "Check availability"} on ${provider} for ${name}${stay ? ", " + label : ""}${stay?.[2] ? ", " + stay[2] + " guests" : ""}`;
+    return `<a href="${esc(url)}"${ext(url)} title="${esc(hint)}" aria-label="${esc(hint)}">${booked ? "Booked · " : ""}${label}${ico("outbound")}</a>`;
+  };
+  return `<p class="stay-rates">${ico(booked ? "check" : "stay")}<span>${dates.length ? dates.map(link).join("") : link()}${rate ? `<b>${esc(rate)}</b>` : priceLevel(level)}</span></p>`;
 };
-const eatCard = e => {
-  const [name, id, description, tip, price, source, x] = e;
+const foodActions = (name, x) => {
+  const menuLabel = esc(`Menu for ${name}${x.menuNote ? " (" + x.menuNote + ")" : ""}`);
+  return `<div class="food-actions">
+    ${x.menu ? `<a class="food-menu" href="${esc(x.menu)}"${ext(x.menu)} title="${menuLabel}" aria-label="${menuLabel}">${ico("source")}</a>` : ""}
+    <button type="button" class="food-plan" data-plan="eat:${esc(name)}" title="Add to a day" aria-label="Add to a day: ${esc(name)}">${ico("calendarPlus")}</button>
+  </div>`;
+};
+const venueCard = (set, e) => {
+  const [name, id, , , , source, x] = e, food = set === "eat";
+  const description = food ? e[2] : e[3], tip = food ? e[3] : x.tip;
   const notes = [tip, x.old && "Not checked again in December 2026."].filter(Boolean).join(" ");
-  const timed = /\d:\d\d|\b(open|opens|closed|closes|hours|daily|weekdays?|weekends?|mon(day)?|tue(sday)?|wed(nesday)?|thu(rsday)?|fri(day)?|sat(urday)?|sun(day)?)\b/i.test(tip);
-  const address = [Profile.short(by[id].n), x.area].filter(Boolean).join(", ");
-  const citation = source && source !== venueUrl(e)
-    ? `<a class="food-source" href="${esc(source)}"${ext(source)} title="Source" aria-label="Source for ${esc(name)}">${ico("source")}</a>` : "";
+  const timed = food && /\d:\d\d|\b(open|opens|closed|closes|hours|daily|weekdays?|weekends?|mon(day)?|tue(sday)?|wed(nesday)?|thu(rsday)?|fri(day)?|sat(urday)?|sun(day)?)\b/i.test(tip);
+  const map = gm(x.q);
+  const address = a(map, ico("pin") + `<span><span class="sr">Map of ${esc(name)}, </span>${esc(x.area || Profile.short(by[id].n))}</span>`);
+  const url = venueUrl(e);
+  const citation = source && source !== url
+    ? `<a class="venue-source" href="${esc(source)}"${ext(source)} title="Source" aria-label="Source for ${esc(name)}">${ico("source")}</a>` : "";
+  const [category, icon] = (food ? EATS : STAYS)[x.type], photosUrl = photoSearch(x.q);
   const prose = esc(description.trimEnd());
-  return `<article class="fc food-card" data-place="${id}">
-    <div class="food-media">
-      ${picE("eat", e)}
-      ${x.friend ? `<span class="friend-tag">${ico("heart")}Friends’ pick</span>` : ""}
-      ${a(photoSearch(x.q), ico("photo") + "Photos", "more-photos")}
+  return `<article class="fc ${food ? "food-card" : "stay-card"}" data-place="${id}" data-type="${x.type}" data-price="${venuePrice(set, e)}">
+    <div class="venue-media">
+      ${picE(set, e, true)}
+      <div class="venue-meta">
+        <span>${ico(icon)}${esc(category)}${x.rare ? `<span class="rare" title="Worth a detour">${ico("star")}<span class="sr">Worth a detour</span></span>` : ""}</span>
+        ${x.friend ? `<span class="friend-tag">${ico("heart")}Friends’ pick</span>` : ""}
+        <a class="more-photos" href="${esc(photosUrl)}"${ext(photosUrl)} aria-label="More photos of ${esc(name)}" title="More photos">${ico("photo")}<span>Photos</span></a>
+      </div>
     </div>
     <div class="fb">
-      <div class="food-title">
-        <h3>${a(venueUrl(e), esc(name) + (x.web ? ico("outbound") : ""))}${x.rare ? `<span class="rare" title="Worth a detour">${ico("star")}</span>` : ""}</h3>
-        <button type="button" class="food-plan" data-plan="eat:${esc(name)}" title="Add to a day" aria-label="Add to a day: ${esc(name)}">${ico("calendarPlus")}</button>
+      <div class="venue-title">
+        <h3>${a(url, esc(name) + (url !== map ? ico("outbound") : ""))}</h3>
+        ${food ? foodActions(name, x) : ""}
       </div>
-      <p class="fm">${a(gm(x.q), ico("pin") + `<span class="sr">Map of </span>` + esc(address))}
-        ${price ? `<b aria-label="Price level ${price} of 4">${"$".repeat(price)}<i>${"$".repeat(4 - price)}</i></b>` : ""}</p>
-      ${x.dish || x.menu ? `<p class="fd">${x.dish ? `${ico(EATS[x.type][1])}<span><b>Order</b> ${esc(x.dish)}</span>` : ""}${menuLink(e, "food-menu")}</p>` : ""}
-      ${notes ? `<p class="ft">${ico(timed ? "clock" : "info")}${esc(notes)}</p>` : ""}
-      <p>${citation ? prose.replace(/\S+$/, word => `<span class="cited-word">${word} ${citation}</span>`) : prose}</p>
+      <div class="venue-details">
+        <p class="fm">${address}${food ? priceLevel(e[4]) : ""}</p>
+        ${!food ? stayRates(e) : x.dish ? `<p class="fd">${ico("eat")}<span><span class="sr">What to order: </span>${esc(x.dish)}</span></p>` : ""}
+        ${notes ? `<p class="ft">${ico(timed ? "clock" : "info")}${esc(notes)}</p>` : ""}
+        <p>${citation ? prose.replace(/\S+$/, word => `<span class="cited-word">${word} ${citation}</span>`) : prose}</p>
+      </div>
     </div>
   </article>`;
 };
-const stayCard = e => { const x = e[6]; return `<article class="fc">${x.booked ? `<p class="booked-tag">${ico("check")}Booked · ${stayDates(...x.booked)}</p>` : ""}${picE("stay", e)}<div class="fb"><h3>${a(venueUrl(e), esc(e[0]))}${x.rare ? `<span class="rare" title="Worth a detour">${ico("star")}</span>` : ""}</h3><p class="fm">${a("#" + e[1], esc(Profile.short(by[e[1]].n)))}${x.area ? ", " + esc(x.area) : ""}${e[4] ? ` <b>${esc(e[4])}</b>` : x.level ? ` <b aria-label="Price level ${x.level} of 4">${"$".repeat(x.level)}<i>${"$".repeat(4 - x.level)}</i></b>` : ""}</p><p>${esc(e[3])}</p>${x.tip ? `<p class="ft">${esc(x.tip)}</p>` : ""}${x.old ? '<p class="ft">Not checked again in December 2026.</p>' : ""}<p class="lks">${stayActions(e)}</p></div></article>`; };
+// Show the booked stay and the dining plan's venues before other recommendations.
+const plannedMeals = new Set(Object.values(PICKS).flatMap(plan => plan.list.map(meal => eatBy[meal[3]]).filter(Boolean)));
+const venueOrder = (p, q) => Number(!!q[6].friend) - Number(!!p[6].friend)
+  || Number(!!q[6].booked) - Number(!!p[6].booked)
+  || Number(plannedMeals.has(q)) - Number(plannedMeals.has(p))
+  || (q[6].rare || 0) - (p[6].rare || 0);
+const venuePrice = (set, e) => set === "eat" ? e[4] : e[6].level || 0;
+function venueFilters(set, entries) {
+  const types = set === "eat" ? EATS : STAYS;
+  const counts = new Map();
+  entries.forEach(e => counts.set(e[6].type, (counts.get(e[6].type) || 0) + 1));
+  const options = Object.keys(types).filter(k => counts.has(k))
+    .map(k => `<option value="${k}">${esc(types[k][0])} (${counts.get(k)})</option>`).join("");
+  const levels = [...new Set(entries.map(e => venuePrice(set, e)))].filter(Boolean).sort();
+  const prices = levels.map(n => `<option value="${n}">${n === 1 ? "$ only" : "Up to " + "$".repeat(n)}</option>`).join("");
+  return `${counts.size > 1 ? `<select data-category aria-label="${set === "eat" ? "Restaurant" : "Accommodation"} type"><option value="">All types</option>${options}</select>` : ""}
+    ${levels.length > 1 ? `<select data-price-limit aria-label="Maximum price level"><option value="">Any price</option>${prices}</select>` : ""}`;
+}
+
+function venueList(set, entries, local = true) {
+  if (!entries.length) return "";
+  const city = entries[0][1], id = `venues-${set}-${city}`;
+  const label = set === "eat" ? "restaurants" : "stays";
+  const name = `${label} in ${esc(by[city].n)}`;
+  const controls = entries.length > 1 ? `<div class="venue-tools">
+    ${local && entries.length > 2 ? venueFilters(set, entries) : ""}
+    <output aria-label="Visible ${name}"></output>
+    <div class="venue-nav">
+      <button type="button" data-step="-1" aria-controls="${id}" aria-label="Previous ${name}" disabled>${chevron}</button>
+      <button type="button" data-step="1" aria-controls="${id}" aria-label="Next ${name}">${chevron}</button>
+      <button type="button" data-grid aria-pressed="false" aria-controls="${id}" aria-label="Grid view for ${name}" title="Grid view">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+      </button>
+    </div>
+  </div>` : "";
+  return `<venue-shelf>${controls}
+    <div class="fgrid" id="${id}" role="group" aria-label="${name}">${entries.map(e => venueCard(set, e)).join("")}</div>
+    ${local ? `<div class="venue-empty" hidden>No matches. <button type="button" data-reset>Clear filters</button></div>` : ""}
+  </venue-shelf>`;
+}
+
+// Shelves can arrive with the article or in a later batch of guide results.
+// Keep the original cards in order so map pins and open galleries stay linked.
+customElements.define("venue-shelf", class extends HTMLElement {
+  connectedCallback() {
+    this.grid = this.querySelector(".fgrid");
+    this.tools = this.querySelector(".venue-tools");
+    if (!this.tools) return;
+    this.cards = [...this.grid.children];
+    this.matchesCount = this.cards.length;
+    this.prev = this.querySelector('[data-step="-1"]');
+    this.next = this.querySelector('[data-step="1"]');
+    this.output = this.querySelector("output");
+    // The first layout changes the height of the observed grid by several
+    // screens. Set its column count before observers and scroll restoration.
+    this.layout();
+    this.resize = new ResizeObserver(() => {
+      if (this.grid.clientWidth !== this.layoutWidth) {
+        cancelAnimationFrame(this.resizeFrame);
+        this.resizeFrame = requestAnimationFrame(() => this.layout());
+      }
+    });
+    this.resize.observe(this.grid);
+    this.grid.onscroll = () => this.updatePosition();
+    this.tools.onclick = event => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      if (button.hasAttribute("data-grid")) {
+        const expanded = this.classList.toggle("show-grid");
+        button.setAttribute("aria-pressed", expanded);
+        button.title = expanded ? "Horizontal view" : "Grid view";
+        this.layout();
+      } else {
+        const index = Math.round(this.grid.scrollLeft / this.stride) + Number(button.dataset.step);
+        this.grid.scrollTo({ left: index * this.stride, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+      }
+    };
+    this.tools.onchange = () => this.filterCards();
+    const reset = this.querySelector("[data-reset]");
+    if (reset) reset.onclick = () => {
+      this.tools.querySelectorAll("select").forEach(s => s.value = "");
+      this.filterCards();
+      this.tools.querySelector("select").focus();
+    };
+  }
+  disconnectedCallback() { this.resize?.disconnect(); cancelAnimationFrame(this.resizeFrame); }
+  filterCards() {
+    const kind = this.querySelector("[data-category]")?.value;
+    const limit = Number(this.tools.querySelector("[data-price-limit]")?.value || 0);
+    this.matchesCount = 0;
+    for (const card of this.cards) {
+      const { type, price } = card.dataset;
+      card.hidden = !!((kind && type !== kind) || (limit && !(price > 0 && price <= limit)));
+      if (!card.hidden) this.matchesCount++;
+    }
+    this.querySelector(".venue-empty").hidden = !!this.matchesCount;
+    this.grid.scrollLeft = 0;
+    this.layout();
+  }
+  layout() {
+    const width = this.grid.clientWidth;
+    if (!width) return;
+    this.layoutWidth = width;
+    this.perView = width >= 944 ? 3 : width >= 622 ? 2 : 1;
+    const more = this.matchesCount > this.perView;
+    this.classList.toggle("has-more", more);
+    this.tools.hidden = !more && !this.tools.querySelector("select");
+    this.sliding = more && !this.classList.contains("show-grid");
+    if (this.sliding) {
+      const first = this.grid.querySelector(".fc:not([hidden])");
+      this.stride = first.getBoundingClientRect().width + parseFloat(getComputedStyle(this.grid).columnGap);
+    }
+    this.updatePosition();
+  }
+  updatePosition() {
+    let text = this.matchesCount === 1 ? "1 result" : `${this.matchesCount} results`;
+    if (this.sliding) {
+      const left = this.grid.scrollLeft;
+      const start = Math.max(0, Math.min(this.matchesCount - this.perView, Math.round(left / this.stride)));
+      const range = this.perView === 1 ? start + 1 : `${start + 1}–${start + this.perView}`;
+      text = `${range} / ${this.matchesCount}`;
+      this.prev.disabled = left < 1;
+      this.next.disabled = left + this.grid.clientWidth >= this.grid.scrollWidth - 1;
+    }
+    if (this.output.value !== text) this.output.value = text;
+  }
+});
 // A change of party size also starts a new booking, even at the same hotel.
 const staysFor = (p, route = "all") => {
   const stays = [], rows = DAY[route] || DAY.all;
@@ -141,11 +286,42 @@ const nights = p => staysFor(p)[0];
 const stayDates = (start, end) => { const short = { day: "numeric", month: "short" }; return `${start.slice(0, 7) === end.slice(0, 7) ? day(start).getDate() : nice(start, short)}–${nice(end, short)}`; };
 const stayQ = n => n ? `&checkin=${n[0]}&checkout=${n[1]}&group_adults=${n[2]}&no_rooms=${Math.ceil(n[2] / 2)}` : "";
 const friendLi = ([name, note, link]) => `<li><b>${link ? a(/^(#|https:)/.test(link) ? link : gm(link), esc(name)) : esc(name)}</b>${note ? `<small>${esc(note)}</small>` : ""}</li>`;
-const picks = id => { const P = PICKS[id]; if (!P) return "";
-  return `<div class="picks"><h3>${esc(P.title)}</h3><p class="sub">${esc(P.about)}</p><ol>${P.list.map(([date, meal, people, name, area, why, check, links]) => { const e = eatBy[name];
-    return `<li><div class="pick-when"><b>${nice(date, { weekday: "short", day: "numeric", month: "short" })}</b><span>${esc(meal)} · ${people} people</span></div>
-      <div><h4>${e ? a(venueUrl(e), esc(name)) : esc(name)}${e?.[6].friend ? `<span class="pick-friend">${ico("heart")}Friends’ pick</span>` : ""}</h4><p class="fm">${esc(area)}</p><p>${esc(why)}</p>${check ? `<p class="ft">${ico("info")}${esc(check)}</p>` : ""}
-      <p class="lks">${menuLink(e)}${links.map(([n, u]) => a(u, ico("calendarPlus") + esc(n), "lnkc")).join("")}${/\d/.test(area) ? a(gm(e ? e[6].q : `${name}, ${area.split(",")[0]}, ${full(by[id])}`), ico("pin") + "Map", "lnkc") : ""}</p></div></li>`; }).join("")}</ol><p class="sub">${esc(P.closed)}</p></div>`; };
+const picks = id => {
+  const plan = PICKS[id];
+  if (!plan) return "";
+  const days = [];
+  for (const [date, meal, people, name, area, why, check, links] of plan.list) {
+    const last = days.at(-1);
+    if (last?.date !== date || last.people !== people) days.push({ date, people, meals: [] });
+    const e = eatBy[name], x = e?.[6];
+    const map = x ? gm(x.q) : /\d/.test(area) ? gm(`${name}, ${area.split(",")[0]}, ${full(by[id])}`) : "";
+    const title = x?.web ? a(x.web, esc(name) + ico("outbound")) : esc(name);
+    const actions = x?.menu ? [["Menu", x.menu], ...links] : links;
+    const html = `<li class="pick-meal">
+      <div class="pick-venue">
+        <span class="pick-label">${esc(meal)}</span>
+        <h4>${title}${x?.friend ? `<span class="pick-friend" title="Friends’ pick">${ico("heart")}<span class="sr">Friends’ pick</span></span>` : ""}</h4>
+        ${map ? a(map, ico("pin") + `<span><span class="sr">Map of ${esc(name)}, </span>${esc(area)}</span>`, "pick-location") : `<span class="pick-location">${esc(area)}</span>`}
+      </div>
+      <div class="pick-copy">
+        <p>${esc(why)}</p>
+        ${check ? `<p class="pick-note">${esc(check)}</p>` : ""}
+        ${actions.length ? `<div class="pick-links">${actions.map(([label, url]) => a(url, esc(label) + `<span class="sr"> for ${esc(name)}</span>` + ico("outbound"))).join("")}</div>` : ""}
+      </div>
+    </li>`;
+    days.at(-1).meals.push(html);
+  }
+  const range = stayDates(days[0].date, days.at(-1).date);
+  return `<details class="picks">
+    <summary><strong>${esc(plan.title)}</strong><span>${range} · ${plan.list.length} meals</span>${chevron}</summary>
+    <p class="pick-intro">${esc(plan.about)}</p>
+    <ol>${days.map(({ date, people, meals }) => `<li class="pick-day">
+      <div class="pick-when"><time datetime="${date}">${nice(date, { weekday: "short", day: "numeric", month: "short" })}</time><span>${people} people</span></div>
+      <ol>${meals.join("")}</ol>
+    </li>`).join("")}</ol>
+    <p class="pick-foot">${ico("info")}<span>${esc(plan.closed)}</span></p>
+  </details>`;
+};
 const guideLi = g => `<li><b>${a(g[3], esc(g[0]))}</b><small>${esc(g[2])}</small></li>`;
 const book = p => {
   const stays = staysFor(p);
@@ -315,6 +491,11 @@ const dayAudio = (r, i, plans) => {
   return audioLink(ref, "named");
 };
 const chevron = '<svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+const walkSummary = (title, duration, count, stats = "") => `<summary class="wkh">
+  <h3>${esc(title)}</h3>
+  <span class="walk-stats"><span>${ico("clock")}${esc(duration)}</span>${stats}</span>
+  <small>${count} stops</small>${chevron}
+</summary>`;
 // Choose photos and narration in itinerary order, even when a deep link
 // opens the last chapter first. Only the chapters visited need card DOM.
 const dayMedia = [];
@@ -506,7 +687,8 @@ const NONE = '<div class="w nores"><p>Nothing matches. Clear a filter to see mor
 let mapView = false, filtersOpen = false;
 const guideKeys = { guide: "where", things: "city", eat: "eat", stay: "stay", museums: "mus" };
 const guideHash = (key, place) =>
-  "#" + key + (place === "all" ? "" : "/" + place) + (mapView ? "/map" : "");
+  "#" + key + (key === "guide" && st.kind === "drawings" ? "/drawings" : "")
+  + (place === "all" ? "" : "/" + place) + (mapView ? "/map" : "");
 function syncGuideLocation() {
   const key = guideKeys[view];
   if (!key) return;
@@ -562,7 +744,7 @@ function guideHead(key, top, picks, n, all) {
 // Include the local sights from each long guide once, alongside the activity and museum listings.
 const localSights = id => typeof GUIDE === "undefined" ? [] : (GUIDE[id]?.sights || []).flatMap((s, i) =>
   s.m && musBy[s.m] ? [] : [{ s, i, id }]);
-const sightMatches = ({ s, id }) => says(by[id].n, s.n, s.lead, s.t, s.kind);
+const sightMatches = ({ s, id, i }) => !st.find || says(by[id].n, s.n, s.lead, s.t, s.kind, GuideEdition.search(id + "/" + i));
 const sightCard = ({ s, i, id }) => `<article class="card">${pic(id + "/" + i)}
   ${cardHeading(PV.href(id, i), s.n, id + "/" + i)}<p>${esc(by[id].n)}</p>
   <p class="m">${esc([s.time, s.fee].filter(Boolean).join(" · "))}</p></article>`;
@@ -582,10 +764,15 @@ function guideDates() {
 function guidePicks(p, filtered) {
   const id = p.id;
   const placeMatch = !filtered || says(p.n, p.c);
+  if (filtered && st.kind === "drawings") {
+    const sights = (typeof GUIDE !== "undefined" && GUIDE[id]?.sights || [])
+      .map((s,i) => ({s,i,id})).filter(v => GuideEdition.get(id + "/" + v.i)?.after && (placeMatch || sightMatches(v)));
+    return {drawings:true, sights, museums:[], activities:[], eat:[], stay:[]};
+  }
   const venues = list => list.filter(e => e[1] === id && (placeMatch || says(p.n, e[0], e[2], e[3], e[6].dish || "", e[6].area || "")));
   return {
     activities: DO.filter(d => d[2] === id && (placeMatch || says(p.n, d[1], d[3], d[9]))),
-    museums: MUSEUMS.filter(m => m.p === id && (placeMatch || says(p.n, m.n, m.one, MK[mk(m)]))),
+    museums: MUSEUMS.filter(m => m.p === id && (placeMatch || says(p.n, m.n, m.one, MK[mk(m)], GuideEdition.search(m.id)))),
     sights: localSights(id).filter(v => placeMatch || sightMatches(v)),
     eat: venues(EAT), stay: venues(STAY)
   };
@@ -596,6 +783,11 @@ function guideStop(p, dates, expanded, picks) {
     things: picks.activities.length + picks.museums.length + picks.sights.length,
     eat: picks.eat.length, stay: picks.stay.length
   };
+  if (picks.drawings) {
+    return `<article class="guide-stop guide-drawings z-${zoneOf(id).id}">
+      <h2><a href="#${id}" class="guide-place">${esc(p.n)}</a></h2>
+      ${picks.sights.map(v => GuideEdition.preview(id,v.i)).join("")}</article>`;
+  }
   const sections = categories.slice(1).map(([key, title, icon]) => {
     if (!counts[key]) return "";
     const link = a(guideHash(key, id), `${ico(icon)}${title}<small>${counts[key]}</small>${expanded ? ico("next") : ""}`);
@@ -626,21 +818,22 @@ function guideStop(p, dates, expanded, picks) {
 
 const placeReading = new Map();
 V.guide = () => {
-  const dates = guideDates(), expanded = !!(by[st.where] || st.find.trim());
+  const dates = guideDates(), expanded = st.kind === "drawings" || !!(by[st.where] || st.find.trim());
   const ids = [...new Set([...dates.keys(), ...PLACES.map(p => p.id)])];
   const places = ids.map(id => by[id]).filter(p => inP(st.where, p.id)
-    && (st.kind === "all" || p.k.includes(st.kind)) && (!st.savedOnly || saved.has(p.id)));
+    && (st.kind === "all" || st.kind === "drawings" || p.k.includes(st.kind)) && (!st.savedOnly || saved.has(p.id)));
   const byName = (a, b) => a.c.localeCompare(b.c) || a.n.localeCompare(b.n, "es");
   if (st.order === "name") places.sort(byName);
   if (st.order === "height") places.sort((a, b) => ALT[b.id] - ALT[a.id] || byName(a, b));
   const rows = places.map(p => {
     const picks = guidePicks(p, true);
+    if (picks.drawings && !picks.sights.length) return null;
     // When searching, a match can be in a recommendation or the place itself.
     const html = mapView && !st.find.trim() ? null : guideStop(p, dates.get(p.id), expanded, picks);
     return { p, picks, zone: zoneOf(p.id), html };
-  }).filter(row => row.html !== "");
+  }).filter(row => row && row.html !== "");
   const filters = sel("where", "Country, trip or place", where())
-    + sel("kind", "Interest", { all: "All interests", ...CATS })
+    + sel("kind", "Interest", { all: "All interests", ...CATS, drawings: "Drawings" })
     + sel("order", "Order places by", { trip: "Trip order", name: "Country A–Z", height: "Highest first" })
     + `<button type="button" class="chip" aria-label="Saved places" data-k="savedOnly" data-v="${st.savedOnly ? "" : 1}" aria-pressed="${!!st.savedOnly}">${ico("heart")}<span>Saved</span></button>`;
   const head = guideHead("guide", "", filters, rows.length, PLACES.length);
@@ -674,7 +867,7 @@ V.museums = () => { const has = new Set(MUSEUMS.map(mk)), L = MUSEUMS.filter(m =
   return cardResults(head, L.map(X.rowOf.Museum), L.map(m => cardGroup(m, musCard)), cards =>
     `<section class="flist"><div class="w"><h2 class="sr">List</h2><div class="grid">${cards || "<p>Nothing matches. Clear a filter to see more.</p>"}</div></div></section>`, ".flist .grid");
 };
-const filt = (L, k) => { const T = k == "eat" ? EATS : STAYS, ty = st[k + "T"], lv = +st[k + "L"], base = L.filter(e => inP(st[k], e[1]) && (!st[k + "R"] || e[6].rare) && (k != "eat" || !st.eatF || e[6].friend) && (!lv || (k == "eat" ? e[4] : e[6].level) <= lv) && says(e[0], e[2], e[3], e[6].dish || "", e[6].area || "", e[6].friend ? "friends pick" : "", T[e[6].type][0], by[e[1]].n)), cnt = {}; base.forEach(e => cnt[e[6].type] = (cnt[e[6].type] || 0) + 1); const out = base.filter(e => ty == "all" || e[6].type == ty), on = new Set(tripIds()); out.sort((p, q) => (q[6].rare || 0) - (p[6].rare || 0) || (q[6].friend || 0) - (p[6].friend || 0));
+const filt = (L, k) => { const T = k == "eat" ? EATS : STAYS, ty = st[k + "T"], lv = +st[k + "L"], base = L.filter(e => inP(st[k], e[1]) && (!st[k + "R"] || e[6].rare) && (k != "eat" || !st.eatF || e[6].friend) && (!lv || (venuePrice(k, e) > 0 && venuePrice(k, e) <= lv)) && says(e[0], e[2], e[3], e[6].dish || "", e[6].area || "", e[6].friend ? "friends pick" : "", T[e[6].type][0], by[e[1]].n)), cnt = {}; base.forEach(e => cnt[e[6].type] = (cnt[e[6].type] || 0) + 1); const out = base.filter(e => ty == "all" || e[6].type == ty), on = new Set(tripIds()); out.sort(venueOrder);
   const groups = new Map();
   for (const e of out) {
     if (!groups.has(e[1])) groups.set(e[1], []);
@@ -683,10 +876,17 @@ const filt = (L, k) => { const T = k == "eat" ? EATS : STAYS, ty = st[k + "T"], 
   const order = [...new Set([...on, ...PLACES.map(p => p.id)])].filter(id => groups.has(id));
   const head = guideHead(k, chips(k + "T", { all: `All ${base.length}`, ...Object.fromEntries(Object.entries(T).filter(([t]) => cnt[t] || t == ty).map(([t, v]) => [t, `${v[0]} ${cnt[t] || 0}`])) }, { all: k == "eat" ? "eat" : "stay", ...Object.fromEntries(Object.entries(T).map(([t, v]) => [t, v[1]])) }), `${sel(k, "Where", where(L.map(e => e[1])))}${sel(k + "L", "Price", { 0: "Any price", 1: "$ only", 2: "Up to $$", 3: "Up to $$$" })}<button type="button" class="chip" data-k="${k}R" data-v="${st[k + "R"] ? "" : 1}" aria-pressed="${!!st[k + "R"]}">${ico("star")}Worth a detour</button>${k == "eat" ? `<button type="button" class="chip" data-k="eatF" data-v="${st.eatF ? "" : 1}" aria-pressed="${!!st.eatF}">${ico("heart")}Friends’ picks</button>` : ""}`, out.length, L.length);
   const rows = order.flatMap(id => groups.get(id).map(k === "eat" ? X.rowOf.Eat : X.rowOf.Stay));
+  const browsing = !st.find.trim() && ty === "all" && !lv && !st[k + "R"] && !(k === "eat" && st.eatF);
   const cities = order.map(id => {
-    const entries = groups.get(id);
-    return { count: entries.length, html: () =>
-      `<section class="fsec"><div class="w"><h2>${a("#" + id, esc(by[id].n))}${on.has(id) ? `<small>${esc(whenOf(by[id]))}</small>` : "<small>Not on your route</small>"}</h2>${k == "stay" && on.has(id) ? book(by[id]) : ""}${k == "eat" && st.eatT == "all" && !st.eatF && !st.eatR && st.eatL == "0" ? picks(id) : ""}<div class="fgrid">${entries.map(k == "eat" ? eatCard : stayCard).join("")}</div></div></section>` };
+    const entries = groups.get(id), place = by[id];
+    return { count: entries.length, html: () => {
+      const stays = k === "stay" && on.has(id) ? book(place) : "";
+      const dates = stays ? "" : `<small>${on.has(id) ? esc(whenOf(place)) : "Not on your route"}</small>`;
+      return `<section class="fsec"><div class="w"><h2>${a("#" + id, esc(place.n))}${dates}</h2>
+        ${stays}${k === "eat" && browsing ? picks(id) : ""}
+        ${venueList(k, entries, false)}
+      </div></section>`;
+    } };
   });
   return cardResults(head, rows, cities, html => html || NONE, ".guide-results");
 };
@@ -703,12 +903,11 @@ const hop = p => { const T = tripIds(), i = T.indexOf(p.id), go = (id, w, ic) =>
 let spyO; const spy = () => { spyO?.disconnect(); const L = [...main.querySelectorAll(".tabs a[data-to]")]; if (!L.length) return; spyO = new IntersectionObserver(E => E.forEach(e => { if (!e.isIntersecting) return; L.forEach(l => { const on = l.hash.slice(1) == e.target.id; l.toggleAttribute("aria-current", on); if (on) { const b = l.parentNode; b.scrollTo({ left: l.offsetLeft - b.offsetLeft - 40, behavior: "smooth" }); } }); }), { rootMargin: "-28% 0px -70% 0px" }); L.forEach(l => { const t = $(l.hash.slice(1)); t && spyO.observe(t); }); };
 
 /* one page each */
-const aside = (rows, btn) => `<aside><dl>${rows.filter(r => r[1]).map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join("")}</dl><div class="row">${btn}</div></aside>`;
 const spot = id => SPOT[id] || (by[id] && id != "san-felipe-visit" ? [by[id].lat, by[id].lon] : null);
 const items = [...PLACES.map(p => ({ kind: "Place", id: p.id, place: p.id, name: p.n, sub: p.one, lat: p.lat, lon: p.lon, q: full(p) })), ...DO.filter(d => SPOT[d[0]]).map(d => ({ kind: "To do", id: d[0], place: d[2], name: d[1], sub: by[d[2]].n + ", " + hrs(d[4]), lat: SPOT[d[0]][0], lon: SPOT[d[0]][1], q: d[10] + ", " + by[d[2]].c })), ...MUSEUMS.map(m => ({ kind: "Museum", id: m.id, place: m.p, name: m.n, sub: m.open, lat: SPOT[m.id][0], lon: SPOT[m.id][1], q: m.n + ", " + full(by[m.p]) }))];
 const tripWith = id => ["all", "trek"].find(r => ROUTES[r].days.some(d => d[2].includes(id)));
 const coordinates = p => [Math.abs(p.lat).toFixed(2) + "° " + (p.lat < 0 ? "S" : "N"), Math.abs(p.lon).toFixed(2) + "° " + (p.lon < 0 ? "W" : "E")].join("  ·  ");
-const cover = (id, n, one, up, facts) => `<div class="cover${n.length > 13 ? " long" : ""}${facts ? "" : " big"} z-${zoneOf(home(id)).id}"><div class="cph" data-ph="${id}"${doBy[id] ? ` data-fb="${home(id)}"` : ""} data-eager="1" data-credit="1" data-alt="${esc(n)}">${draw1(id)}</div><div class="w"><p class="crumb">${up.map(([h, t]) => a(h, esc(t))).join(" / ")}${by[id] ? " / " + esc(by[id].c) : ""}</p><div class="ct"><h1>${esc(n)}</h1>${sv(id, n)}</div><p class="lead">${esc(one)}</p><div class="cover-meta">${audioLink(id, "hero")}${FieldGuide.archiveButton(id)}${by[id] ? `<p class="coordinates">${coordinates(by[id])}</p>` : ""}</div>${facts ? `<dl class="facts">${facts.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join("")}</dl>` : ""}</div></div>`;
+const cover = (id, n, one, up, facts, {webCover:photo,inlineCover} = GuideEdition.get(id) || {}) => `<div class="cover${inlineCover ? " inline-cover" : ""}${n.length > 13 ? " long" : ""}${facts ? "" : " big"} z-${zoneOf(home(id)).id}">${inlineCover ? "" : `<div class="cph" data-ph="${photo?.key || id}"${photo ? " data-study-photo" : ""}${doBy[id] ? ` data-fb="${home(id)}"` : ""} data-eager="1" data-credit="1" data-alt="${esc(photo?.alt || n)}">${draw1(id)}</div>`}<div class="w"><p class="crumb">${up.map(([h, t]) => a(h, esc(t))).join(" / ")}${by[id] ? " / " + esc(by[id].c) : ""}</p><div class="ct"><h1>${esc(n)}</h1>${sv(id, n)}</div><p class="lead">${esc(one)}</p><div class="cover-meta">${audioLink(id, "hero")}${FieldGuide.archiveButton(id)}${by[id] ? `<p class="coordinates">${coordinates(by[id])}</p>` : ""}</div>${facts || ""}</div></div>`;
 /* plan */
 const splitBudget = r => r === "all" && !st.b.touched;
 function cost(r) {
@@ -740,7 +939,7 @@ V.plan = () => { const n = TODO.filter(t => done.has(t[0])).length, box = (id, t
 <section class="tint"><div class="w"><h2>Guides and further reading</h2><ul class="li cols" style="margin-top:16px">${GUIDES.map(guideLi).join("")}</ul></div></section>`; };
 
 /* on the road */
-const T = Travel({ $, esc, a, gm, full, by, doBy, store, iso, day, nice, framed, items, idxOn, saved, done, draw: () => draw(), file: (...x) => file(...x), profiles: () => X.profiles(), today: t => { const i = Plan.days.findIndex((_, i) => Plan.date(i) == t); return i < 0 ? "" : DP.card({ p: Plan.days[i].p, L: Plan.steps(i), ...Plan.extra(i) }); } });
+const T = Travel({ walkSummary, $, esc, a, gm, full, by, doBy, store, iso, day, nice, framed, items, idxOn, saved, done, draw: () => draw(), file: (...x) => file(...x), profiles: () => X.profiles(), today: t => { const i = Plan.days.findIndex((_, i) => Plan.date(i) == t); return i < 0 ? "" : DP.card({ p: Plan.days[i].p, L: Plan.steps(i), ...Plan.extra(i) }); } });
 V.now = () => tripNav() + T.views.now();
 V.transport = () => tripNav(0, "transport") + T.views.transport();
 const X = Explore({ toDay: i => toDay(i), chapters: r => chaptersOf(r).map(c => c[1]),
@@ -777,8 +976,8 @@ function guideProse(paragraphs) {
     return parts.map(part => `<p>${esc(part)}</p>`).join("");
   }).join("");
 }
-const PV = Visit({ guideProse, cardHeading, esc, a, gm, full, by, doBy, musBy, cover, aside, metres, hrs, eff, planBtn, T, spot, DP, nice, pic, zid, doCard, musCard, placeCard });
-const PP = PlacePage({ guideProse, explorer: X, audioLink, PV, hop, DP, whenOf, nights, picE, picks, eatCard, stayCard, planBtn, zid, $, esc, a, gm, full, by, musBy, day, nice, pic, cover, guideLi, friendLi, book, doCard, musCard, placeCard, hrs, eff, T, framed });
+const PV = Visit({ guideProse, cardHeading, esc, a, gm, full, by, doBy, musBy, cover, chevron, metres, hrs, planBtn, DP, nice, pic, zid, doCard, musCard, placeCard });
+const PP = PlacePage({ walkSummary, guideProse, explorer: X, audioLink, PV, hop, DP, whenOf, nights, picks, venueList, venueOrder, planBtn, zid, $, esc, a, gm, full, by, musBy, day, nice, pic, cover, guideLi, friendLi, book, doCard, musCard, placeCard, hrs, eff, T, framed });
 
 const Bd = Board({ $, esc, a, gm, by, full, day, nice, hrs, framed, D: DP, draw: () => draw() });
 V.planner = () => Bd.view();
@@ -879,7 +1078,14 @@ document.addEventListener("keydown", e => {
   if (open) { open.open = false; open.querySelector("summary").focus(); }
 });
 main.addEventListener("click", e => { const mt = e.target.closest("[data-mt]"); if (mt) { st.trip = mt.dataset.mt; st.q = ""; } const t = e.target.closest("button,a[data-to]"); if (!t) return; const d = t.dataset;
-  if ("to" in d) { e.preventDefault(); finishArticle?.(); $(t.hash.slice(1)).scrollIntoView(); }
+  if ("to" in d) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    finishArticle?.();
+    const target = $(d.to || t.hash.slice(1));
+    if (d.to) target?.focus({preventScroll:true});
+    target?.scrollIntoView();
+  }
   else if (d.archive) showComparison(d.archive);
   else if (d.s) { saved.has(d.s) ? saved.delete(d.s) : saved.add(d.s); store.set("saved", [...saved]); main.querySelectorAll(`[data-s="${d.s}"]`).forEach(b => b.setAttribute("aria-pressed", saved.has(d.s))); if (view == "things" && st.type == "Saved" || view === "guide" && st.savedOnly) draw(); }
   else if (d.k) { st[d.k] = d.v; refresh(); }
@@ -924,7 +1130,7 @@ document.addEventListener("keydown", e => {
     main.querySelector(".filter-toggle")?.focus();
   }
 });
-main.addEventListener("change", e => { const d = e.target.dataset; if (d.k) { st[d.k] = e.target.value; if (guideKeys[view] === d.k) syncGuideLocation(); refresh(); } if ("hop" in d) location.hash = e.target.value;
+main.addEventListener("change", e => { const d = e.target.dataset; if (d.k) { st[d.k] = e.target.value; if (guideKeys[view] === d.k || d.k === "kind") syncGuideLocation(); refresh(); } if ("hop" in d) location.hash = e.target.value;
   if (d.c) { e.target.checked ? done.add(d.c) : done.delete(d.c); store.set("done", [...done]); const n = TODO.filter(t => done.has(t[0])).length;
     if ($("ov-due")) { $("ov-due").innerHTML = dueCount(); main.querySelector('.ov-quick a[href="#plan"] small').textContent = `${n} of ${TODO.length} tasks complete`; return; }
     $("cn").textContent = `${n} of ${TODO.length} done. Ticks are kept on this device only.`; $("cb").style.width = n / TODO.length * 100 + "%"; } });
@@ -960,7 +1166,7 @@ const toDay = (i, t) => {
 const tripKey = () => view.startsWith("trip-") && ROUTES[view.slice(5)] ? view.slice(5) : "";
 let view = "overview"; const T0 = document.title;
 // the printed booklet is a file of its own, loaded when somebody opens it
-let Bk = null, bkFiles = 0, toPaper = false; const loadBook = () => bkFiles ||= Promise.all([loadGuides(), new Promise((ok, no) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "booklet.css" + VER; l.onload = ok; l.onerror = no; document.head.append(l); }), ...["booklet.js", "booklet-map.js"].map(file => new Promise((ok, no) => { const s = document.createElement("script"); s.src = file + VER; s.onload = ok; s.onerror = no; document.head.append(s); }))]).then(() => { Bk = Booklet({ a, gm, venueUrl, availability, esc, by, full, whenOf, staysFor: openStays, PP, DP, done, framed }); }, () => { bkFiles = 0; throw 0; });
+let Bk = null, bkFiles = 0, toPaper = false; const loadBook = () => bkFiles ||= Promise.all([loadGuides(), new Promise((ok, no) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "booklet.css" + VER; l.onload = ok; l.onerror = no; document.head.append(l); }), ...["booklet.js", "booklet-map.js", "booklet-figures.js", "photos/print.js"].map(file => new Promise((ok, no) => { const s = document.createElement("script"); s.src = file + VER; s.onload = ok; s.onerror = no; document.head.append(s); }))]).then(() => { Bk = Booklet({ a, gm, venueUrl, availability, esc, by, full, whenOf, staysFor: openStays, PP, DP, done, framed }); }, () => { bkFiles = 0; throw 0; });
 async function paperBook(k) { const key = ROUTES[k] || by[k] || k == "choice" ? k : "all"; try { await loadBook(); } catch { if (view.startsWith("booklet")) main.innerHTML = '<div class="w" style="padding-block:60px"><p>The booklet could not load. Check the connection and open it again.</p></div>'; return; } if (view != "booklet" + (k ? "-" + k : "") && view != "booklet") return; main.innerHTML = Bk.html(key); Bk.mount(main.querySelector(".bk-page")); if (toPaper) { toPaper = false; Bk.press(); } }
 const bookOf = () => view.startsWith("trip-") ? view.slice(5) : by[view] ? view : view == "planner" ? "all" : "";
 addEventListener("keydown", e => { if (!(e.metaKey || e.ctrlKey) || e.altKey || e.key.toLowerCase() != "p" || framed) return; if (view.startsWith("booklet") && Bk) { e.preventDefault(); Bk.press(); } else if (bookOf()) { e.preventDefault(); toPaper = true; location.hash = "booklet-" + bookOf(); } });
@@ -1039,6 +1245,7 @@ function draw(fromTop = false) {
       finishArticle = null;
       article.insertAdjacentHTML("beforeend", sections());
       GuideLinks.details(article, h);
+      if (h === "bogota" && pendingReading) openReading();
       Photos.fill(article);
       GMap.stills(article);
       T.mount(article);
@@ -1050,6 +1257,28 @@ function draw(fromTop = false) {
     afterPaint(complete);
   }
 }
+// The Bogotá supplements live in the deferred part of the destination page.
+let pendingReading;
+function openReading() {
+  const {editionTo:id,editionFocus:focus} = pendingReading;
+  pendingReading = null;
+  const panel = $(id === "bogota-walks" ? "p-walk" : "edition-" + id);
+  if (!panel) return;
+  panel.open = true;
+  const target = focus && panel.querySelector("#" + CSS.escape(focus)) || panel;
+  for (let d = target.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
+  target.scrollIntoView({block:"start"});
+}
+main.addEventListener("click", e => {
+  const link = e.target.closest("a[data-edition-to]");
+  if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  pendingReading = link.dataset;
+  if (view === "bogota") {
+    e.preventDefault();
+    finishArticle?.();
+    if (pendingReading) openReading();
+  }
+});
 // Back returns to where you were on the page, a new link starts at the top
 try { history.scrollRestoration = "manual"; } catch {}
 let visit = 0, visits = Date.now(); const spots = {}; addEventListener("scroll", () => { spots[visit] = scrollY; }, { passive: true });
@@ -1065,9 +1294,13 @@ function go() {
     // Another day of the trip on screen: turn to its chapter without drawing the page again.
     if (h === view && $("t-days")) return openDay(tripKey(), start, spots[visit]);
   }
+  const figure = h.endsWith("/figure");
+  if (figure) h = h.slice(0,-7);
   h = OLD[h] || h || "overview";
   const archive = FieldGuide.archiveCity(h);
   if (archive) h = archive;
+  const drawings = /^guide\/drawings(?:\/|$)/.test(h);
+  if (drawings) h = h.replace("guide/drawings","guide");
   const listing = /^(guide|things|eat|stay|museums)(?:\/(?!map$)([a-zA-Z-]+))?(\/map)?$/.exec(h);
   const place = listing?.[2] || "all";
   const valid = listing && (place === "all" || by[place] || Object.hasOwn(regions, place));
@@ -1083,6 +1316,10 @@ function go() {
     priorFilters = Object.fromEntries(Object.keys(DEF[h]).map(k => [k, st[k]]));
     Object.assign(st, DEF[h], { [guideKeys[h]]: place });
   } else if (valid) st[guideKeys[h]] = "all";
+  if (valid && h === "guide") {
+    if (drawings) st.kind = "drawings";
+    else if (st.kind === "drawings") st.kind = "all";
+  }
   view = /^sight-/.test(h) || /^booklet(-|$)/.test(h) || V[h] || by[h] || musBy[h] || doBy[h] || (h.startsWith("trip-") && ROUTES[h.slice(5)]) ? h : "home"; const y = spots[visit], r = tripKey();
   if (r) {
     if (start < 0) start = idxOn(r, iso()); // on the road the trip opens at today
@@ -1091,6 +1328,17 @@ function go() {
   const resetScroll = y || scrollY;
   draw(!y);
   if (resetScroll) scrollTo({ top: y || 0, behavior: "instant" });
+  if (figure && y == null) {
+    // A cold link may land before the manuscript has loaded and replaced the shell.
+    const entry = visit;
+    loadGuides().then(() => document.fonts.ready).then(() => {
+      if (entry !== visit) return;
+      const drawing = main.querySelector("#reading-sheet");
+      if (!drawing) return;
+      drawing.focus({preventScroll:true});
+      drawing.scrollIntoView({block:"start",behavior:"instant"});
+    });
+  }
   if (listSpots[visit] && $("exlist")) $("exlist").scrollTop = listSpots[visit];
   if (r && start >= 0 && y == null) openDay(r, dayAt);
   if (archive) showComparison(archive);
@@ -1154,14 +1402,13 @@ document.addEventListener("photos", () => { if (by[view]) PP.fillGallery(main, b
 addEventListener("claude:export", e => { if ($("plist")) e.detail.setRows("#plist", PLACES.map(p => ({ Place: p.n, Country: p.c, When: whenOf(p), Guide: p.guide.join(" "), Highlights: p.todo.join("; "), "Getting there": p.how, "Good to know": p.tip, Price: p.fee || "", Saved: saved.has(p.id) ? "yes" : "", "Google Maps": gm(full(p)) }))); if ($("dolist")) e.detail.setRows("#dolist", DO.map(d => ({ Activity: d[1], Place: by[d[2]].n, Type: d[3], Time: hrs(d[4]), Price: d[7], Details: d[9], Start: d[10], Link: d[11], Saved: saved.has(d[0]) ? "yes" : "" })).concat(MUSEUMS.map(m => ({ Activity: m.n, Place: by[m.p].n, Type: MK[mk(m)], Time: m.time, Price: m.fee, Details: m.one, Start: m.n, Link: m.src || "", Saved: saved.has(m.id) ? "yes" : "" })))); });
 window.claude?.hot?.snapshot(() => ({ ...st }));
 // The long guides are a separate file, fetched once the first screen is up
-let guides = 0; const loadGuides = () => guides ||= Promise.all(["guides.js", "place-essays.js", "editorial.js", "visits.js", "sights.js", "audio.js", "audio-art.js", "audio-studies.js"].map(f => new Promise((ok, no) => { const l = document.createElement("script"); l.src = f + VER; l.onload = ok; l.onerror = () => { guides = 0; no(); }; document.head.append(l); })).concat(AudioGuide.files())).then(() => {
+let guides = 0; const loadGuides = () => guides ||= Promise.all(["field/edition-data.js", "guides.js", "place-essays.js", "editorial.js", "visits.js", "sights.js", "audio.js", "audio-art.js", "audio-studies.js"].map(f => new Promise((ok, no) => { const l = document.createElement("script"); l.src = f + VER; l.onload = ok; l.onerror = () => { guides = 0; no(); }; document.head.append(l); })).concat(AudioGuide.files())).then(() => {
   // Index the same article on its canonical page, including museum aliases.
+  GuideEdition.applyDays();
   GuideLinks.init();
   const articleText = id => {
     const key = GuideLinks.get(id)?.id || id;
-    const sight = SIGHT[key];
-    return [...Object.values(EDITORIAL.sights[key] || EDITORIAL.visits[key] || {}),
-      ...(sight?.story || []), sight?.intent, ...(sight?.facts || []).map(f => f[1])].join(" ");
+    return [GuideEdition.search(id) || GuideEdition.search(key), ...(SIGHT[key]?.facts || []).flat()].join(" ");
   };
   for (const row of IX) {
     const id = row[3].slice(1);
@@ -1169,8 +1416,7 @@ let guides = 0; const loadGuides = () => guides ||= Promise.all(["guides.js", "p
       if (ONE[id]) row[6] += " " + norm([ONE[id].lead, ONE[id].intro[0], articleText(id)].join(" "));
       continue;
     }
-    const essay = PLACE_ESSAYS[id];
-    const text = [essay?.lead, ...(essay?.intro || GUIDE[id]?.story || []), ...(essay?.sections.flat() || [])].join(" ");
+    const text = GuideEdition.search(id);
     placeReading.set(id, text);
     row[6] += " " + norm(text);
   }

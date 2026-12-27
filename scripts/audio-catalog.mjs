@@ -17,6 +17,18 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   function add(key, name, item) {
     if (!name || !item) throw Error("Missing audio for " + key);
     all[key] = { name, chapters: item.chapters.map(({ t, s }) => ({ t, s })) };
+    if (process.argv.includes("--pauses")) {
+      const [group, city] = key.split("/");
+      all[key].pauses = item.chapters.map(({topic, scenes}, i) => {
+        if (!i) return .14;
+        if (group === "places") return .8;
+        if (topic === "Compare") {
+          const other = scenes[0].key.split("/")[0];
+          return group === "sights" && other !== city ? 1.1 : .8;
+        }
+        return i === 1 ? .6 : .65;
+      });
+    }
   }
   for (const { id, n } of places) {
     add("places/" + id, n, audio.places[id]);

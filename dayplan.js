@@ -61,7 +61,7 @@ const DayPlan = x => {
   // "05:30–18:00", with a mark when the day ends past midnight
   const range = L => { const end = endOfDay(L); return L[0].at + "–" + clock(end) + (end >= 1440 ? ' <abbr title="Next day">(+1)</abbr>' : ""); };
   // Place pages share a single time column across days, including suggested itineraries.
-  function agenda({ p, t, date, L }, notes) {
+  function agenda({ p, t, date, L, compact }, notes) {
     const heights = L.map(s => s.m ?? ALT[p] ?? 0);
     const low = Math.min(...heights), high = Math.max(...heights);
     const altitude = high - low > 120 ? `<small>${ico("hike")}${low.toLocaleString("en-US")}–${high.toLocaleString("en-US")} m</small>` : "";
@@ -73,10 +73,12 @@ const DayPlan = x => {
         <div class="agenda-plan">${esc(s.t)}${s.why ? `<p class="dwy">${esc(s.why)}</p>` : ""}${stepLinks(s, p)}</div>
       </li>`;
     }).join("");
-    return `<article class="agenda-day">
-      ${t || date || altitude ? `<header>${date ? `<time>${esc(date)}</time>` : ""}${t ? `<h3>${esc(t)}</h3>` : ""}${altitude}</header>` : ""}
-      <ol>${steps}</ol>${notes}
-    </article>`;
+    const heading = `${date ? `<time>${esc(date)}</time>` : ""}${t ? `<h3>${esc(t)}</h3>` : ""}${altitude}`;
+    const body = `<ol>${steps}</ol>${notes}`;
+    if (compact && heading) return `<details class="agenda-day">
+      <summary>${heading}<svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>${body}
+    </details>`;
+    return `<article class="agenda-day">${heading ? `<header>${heading}</header>` : ""}${body}</article>`;
   }
   // o: { p place id, t title, date, L steps, rain, cost, here (id of the guide page you are on), trip (scale the chart to the day, play buttons beside the sights) }
   const card = o => { const L = o.L; if (!L.length) return `<article class="dc2 z-${zoneOf(o.p).id}">${o.t ? `<header>${o.date ? `<time>${esc(o.date)}</time>` : ""}<h3>${esc(o.t)}</h3></header>` : ""}<p class="sub">Nothing planned yet.</p></article>`;

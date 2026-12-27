@@ -11,7 +11,7 @@ const Explore = x => {
     Do: (d, r) => { const p = by[d[2]], c = spot(d[0]) || [p.lat, p.lon]; return { k: d[0], id: d[0], kind: "To do", ic: KIND[d[0]] || "do", ty: d[3], t: d[1], sub: `${p.n}. ${d[9]}`, r: r ?? hrs(d[4]), lat: c[0], lon: c[1], p: d[2], q: d[10] + ", " + p.c, ph: d[0], eff: d[5], free: /free|donation/i.test(d[7]) }; },
     Museum: m => { const c = spot(m.id); return { k: m.id, id: m.id, kind: "Museum", ic: KIND[m.id] || "museum", ty: ({ museum: "Museum", church: "Church", building: "Building", fort: "Fortress", ruin: "Ruins", library: "Library" })[KIND[m.id] || "museum"] || "Museum", t: m.n, sub: `${by[m.p].n}. ${m.one}`, r: "", lat: c[0], lon: c[1], p: m.p, q: m.n + ", " + full(by[m.p]), ph: m.id, free: /free/i.test(m.fee) }; },
     Sight: ({ s, i, id }) => {
-      const p = by[id], [lat, lon] = s.ll || [p.lat, p.lon];
+      const p = by[id], [lat, lon] = s.ll || SPOT[s.m] || [p.lat, p.lon];
       return { k: id + "/" + i, p: id, kind: "Sight", t: s.n, sub: s.t, q: s.q, ic: s.kind || "view",
         lat, lon, ph: id + "/" + i, href: x.sightHref(id, i), r: s.time };
     },
@@ -35,7 +35,7 @@ const Explore = x => {
       const picks = place.picks || x.guidePicks(by[place.p], false);
       for (const d of picks.activities) if (SPOT[d[0]]) add(row.Do(d));
       for (const m of picks.museums) if (SPOT[m.id]) add(row.Museum(m));
-      for (const v of picks.sights) if (v.s.ll) add(row.Sight(v));
+      for (const v of picks.sights) if (v.s.ll || SPOT[v.s.m]) add(row.Sight(v));
       for (const e of picks.eat) if (venuePoint(e)) add(row.Eat(e));
       for (const e of picks.stay) if (venuePoint(e)) add(row.Stay(e));
     }
@@ -166,6 +166,9 @@ const Explore = x => {
   }
 
   function cityCard(r, p) {
+    if (r.picks?.drawings) return `<div class="cb city-body drawing-panel">
+      <div class="ch"><h2>${a("#"+p.id,esc(p.n))}</h2><button type="button" class="x" data-shut aria-label="Close">×</button></div>
+      <div id="city-panel" tabindex="0">${r.picks.sights.map(v=>GuideEdition.preview(p.id,v.i)).join("")}</div></div>`;
     const options = [["visit", "Visit"], ["do", "Do"]];
     if (EAT.some(e => e[1] === p.id)) options.push(["eat", "Eat"]);
     if (STAY.some(e => e[1] === p.id)) options.push(["stay", "Sleep"]);
@@ -195,6 +198,7 @@ const Explore = x => {
     if (r.from) { L.push(["Date", r.r]); }
     if (r.kind == "Mine") btn = r.pin ? `<button type="button" class="btn b" data-unpin="${esc(r.pin)}">Remove pin</button>` : a("#now", "Bookings", "btn b");
     else btn = r.href ? a(r.href, "Read guide", "btn b") : r.id ? a("#" + r.id, "Read guide", "btn b") : r.kind === "Hotel" ? a(availability(r.e), "Check dates", "btn b") : r.e ? a(venueUrl(r.e), r.e[6].web ? "Website" : "Google Maps", "btn b") : a("#" + r.p, "Read guide", "btn b");
+    if (GuideEdition.get(r.k)?.after && (r.href || r.id)) btn += a((r.href || "#"+r.id)+"/figure","Drawing","btn b");
     return `${r.set ? picE(r.set, r.e) : r.ph ? pic(r.ph, "", `data-fb="${r.p}"`) : ""}<div class="cb"><div class="ch"><h2>${r.e ? a(venueUrl(r.e), esc(r.t)) : esc(r.t)}</h2>${r.id ? sv(r.id, r.t) : ""}<button type="button" class="x" data-shut aria-label="Close">×</button></div><p>${esc(one)}</p>${dl(L)}${tip ? `<p class="tip">${esc(tip)}</p>` : ""}<div class="row two2">${a(go(r), "Directions", "btn")}${btn}</div></div>`;
   }
 
@@ -329,7 +333,7 @@ ${t?.near && T.here ? `<div class="row ps">${["restaurants", "supermarket", "pha
   function choose(k, scroll, drag) { preview(); selectedDay = drag?.i; sel = k; tick(); showCard(); if (!drag) strip(); map.pad = pad(); map.line(route()); map.select(k); if (k && !wide() && !guideRows) scrollTo({ top: 0 }); if (scroll && k) {
       if (cards) x.finishResults();
       const row = cards ? $("exlist").querySelector(`[data-pin="${guideRows.findIndex(r => r.k === selectedPlace())}"]`) : $("exlist").querySelector('.rw[aria-pressed="true"]');
-      row?.scrollIntoView({ block: "nearest", behavior: "instant" });
+      row?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
     } }
   function ask(keep, refit) { if (guideRows || !$("exlist")) return; preview(); selectedDay = undefined; res = answer(st.q); if ((res.t?.id || st.q) != topic) { topic = res.t?.id || st.q; F = none(); } res.all = res.rows; if (res.all.length > 8) res.rows = res.all.filter(pass); if (res.t?.id != "trip") cat = ""; map.cat = cat; map.numbered = res.t?.id === "trip"; const old = sel; sel = keep && res.rows.some(r => r.k == old) ? old : wide() && st.q.trim() && res.rows.length < (docked() ? 2 : 4) && res.rows[0]?.lat != null ? res.rows[0].k : ""; if (!keep) adding = false;
     $("exlist").innerHTML = list(); if (!keep) $("exlist").scrollTop = 0; showCard(); strip(); map.set(res.rows, { here: T.here, details: res.t?.id === "trip" ? localPins(res.rows) : [], sel, line: route(), pad: pad(), fit: !keep || refit || last != st.q }); follow(); last = st.q;

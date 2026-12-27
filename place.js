@@ -1,7 +1,7 @@
 // The page of a place: cover, glance, story, sights with a map, walks with their profile, your days, food, practical.
 // The words and numbers come from guides.js, which loads after the first screen.
 const PlacePage = x => {
-  const { guideProse, DP, whenOf, nights, picE, picks, eatCard, stayCard, planBtn, zid, $, esc, a, gm, full, by, musBy, day, nice, pic, cover, guideLi, friendLi, book, doCard, musCard, placeCard, hrs, T, framed } = x;
+  const { guideProse, DP, whenOf, nights, picks, venueList, venueOrder, planBtn, zid, $, esc, a, gm, full, by, musBy, day, nice, pic, cover, guideLi, friendLi, book, doCard, musCard, placeCard, hrs, T, framed } = x;
   const G = id => typeof GUIDE == "undefined" ? null : GUIDE[id];
   const svg = (d, c = "ic") => `<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const I = { clock: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.500v5l3.200 2"/>'), fee: svg('<path d="M4 8h16v3a2 2 0 0 0 0 4v2H4v-2a2 2 0 0 0 0-4Z"/><path d="M14 8.500v8" stroke-dasharray="1.500 2"/>'), time: svg('<path d="M7 4h10M7 20h10M8 4c0 5 8 6 8 16M16 4c0 5-8 6-8 16"/>'), eye: svg('<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="2.800"/>'), shield: svg('<path d="M12 3.500 19 6v5.500c0 4.500-3 7.500-7 9-4-1.500-7-4.500-7-9V6Z"/>'), go: svg('<path d="M5 19 19 5M9 5h10v10"/>'), bag: svg('<path d="M5 8.500h14V20H5ZM9 8.500V6a3 3 0 0 1 6 0v2.500"/>') };
@@ -23,39 +23,45 @@ const PlacePage = x => {
   const src = (g, s) => (s || []).map(i => g.src[i] && `<a class="fn" target="_blank" rel="noopener" href="${esc(g.src[i][1])}" title="${esc(g.src[i][0])}"><span class="sr">Source: ${esc(g.src[i][0])}</span><span aria-hidden="true">${i + 1}</span></a>`).join("");
   // Keep the original sight indices for map pins, audio and day plans.
   const sightState = id => history.state?.sights?.id === id ? history.state.sights : { kind: "all", open: [] };
+  const matchesKind = (kind, city, i, s) => kind === "all" ||
+    (kind === "drawings" ? !!GuideEdition.get(city + "/" + i)?.after : s?.kind === kind);
   const sights = (p, g) => {
     const { kind, open } = sightState(p.id);
     const counts = new Map([["all", g.sights.length]]);
+    const illustrated = g.sights.filter((s,i) => matchesKind("drawings",p.id,i,s)).length;
+    if (illustrated) counts.set("drawings", illustrated);
     for (const s of g.sights) counts.set(s.kind, (counts.get(s.kind) || 0) + 1);
     const filters = [...counts].map(([key, n]) =>
-      `<button type="button" data-sg-kind="${key}" aria-pressed="${kind === key}">${key === "all" ? "All" : esc(KN[key] || "Sight")}<small>${n}</small></button>`).join("");
+      `<button type="button" data-sg-kind="${key}" aria-pressed="${kind === key}">${key === "all" ? "All" : key === "drawings" ? "Drawings" : esc(KN[key] || "Sight")}<small>${n}</small></button>`).join("");
     return `<div class="sgs"><h2>What to do</h2>
       <div class="sg-filters" role="group" aria-label="Filter sights by category">${filters}</div>
       ${g.sights.map((s, i) => sight(p, g, s, i, kind, open.includes(i))).join("")}</div>`;
   };
   const sight = (p, g, s, i, kind, expanded) => {
     const k = p.id + "/" + i, m = s.m && musBy[s.m], href = x.PV.href(p.id, i);
+    const edited = GuideEdition.get(k), access = edited && Object.fromEntries(edited.facts);
     const facts = typeof SIGHT !== "undefined" && SIGHT[k]?.facts;
     const preview = s.lead || /^.*?[.!?](?=\s|$)/.exec(s.t)?.[0] || s.t;
-    return `<article class="sg z-${zid(p.id)}" id="s-${i}" data-i="${i}" data-sg-stop="${k}"${kind === "all" || kind === s.kind ? "" : " hidden"}>
+    return `<article class="sg z-${zid(p.id)}" id="s-${i}" data-i="${i}" data-sg-stop="${k}"${matchesKind(kind,p.id,i,s) ? "" : " hidden"}>
       <div class="pic num" data-ph="${m && !s.wiki ? m.id : k}" data-credit="1" data-alt="${esc(s.n)}">
         ${Art.box("sight", s.kind || "viewpoint", zid(p.id), k)}<b>${i + 1}</b>
       </div>
       <div class="sgb">
         <div class="sg-meta">
           <span class="sg-kind">${ico(s.kind || "view")}${esc(KN[s.kind] || "Sight")}</span>
-          <span class="sg-time">${esc(s.time)}</span>
+          <span class="sg-time">${esc(access?.Visit || access?.Time || s.time)}</span>
           ${x.audioLink(k)}
         </div>
         <div class="sg-heading"><h3>${a(href, esc(s.n))}</h3></div>
         <p class="sg-preview">${esc(preview)}</p>
         <div class="sg-actions">
           <button type="button" data-sg-expand aria-label="Details for ${esc(s.n)}" aria-controls="sg-extra-${i}" aria-expanded="${expanded}">Details${svg('<path d="m6 9 6 6 6-6"/>')}</button>
+          ${edited?.after ? `<a href="${href}/figure" aria-label="View drawing for ${esc(s.n)}">${svg('<path d="M3 4h18v16H3ZM11 4v7H3m8 4v5m4-8h6"/>')}Drawing</a>` : ""}
           ${a(gm(s.q), ico("pin") + "Map")}${planBtn("sight:" + k, s.n)}
         </div>
       </div>
       <div class="sg-extra" id="sg-extra-${i}"${expanded ? "" : " hidden"}>
-        <ul class="mt"><li>${I.clock}${esc(s.open)}</li><li>${I.fee}${esc(s.fee)}</li></ul>
+        <ul class="mt"><li>${I.clock}${esc(access?.Access || access?.Status || s.open)}</li><li>${I.fee}${esc(access?.Admission || s.fee)}</li></ul>
         ${facts ? `<p class="sgf">${facts.slice(0, 2).map(([q, t]) => `<span><b>${esc(q)}</b> ${esc(t)}</span>`).join("")}</p>` : ""}
         <p>${esc(s.t)} ${src(g, s.s)}</p>
         <p class="look">${I.eye}<span><b>Look for</b> ${esc(s.look)}</span></p>
@@ -71,7 +77,26 @@ const PlacePage = x => {
     const pin = (w.route || []).map((r, i) => r.km == null || r.km > K + .3 ? "" : `<i class="wpin" style="left:${X(Math.min(K, r.km)) / W * 100}%;top:${Y(at(P, Math.min(K, r.km))) / H * 100}%"><b>${i + 1}</b></i>`).join("");
     const sp = [1, 2, 5, 10, 20].find(s => K / s <= 7) || 20;
     return `<div class="wch"><div class="wcg" role="img" aria-label="${esc(`${w.n}: from ${P[0][1]} to ${P.at(-1)[1]} metres, lowest ${lo}, highest ${hi}`)}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><clipPath id="${u}"><path d="M0 ${H}L${L}L${W} ${H}Z"/></clipPath><g clip-path="url(#${u})">${ZONES.map(z => { const y0 = Math.max(0, Y(Math.min(z.to, t))), y1 = Math.min(H, Y(Math.max(z.from, b))); return y1 > y0 ? `<rect class="z-${z.id}" x="0" width="${W}" y="${y0.toFixed(1)}" height="${(y1 - y0 + .5).toFixed(1)}"/>` : ""; }).join("")}</g><path class="rg" d="M${L}" vector-effect="non-scaling-stroke"/></svg>${pin}<span class="hi" style="top:${Y(hi) / H * 100}%">${hi.toLocaleString("en-US")} m</span></div><div class="wax">${[...Array(Math.floor(K / sp) + 1)].map((_, i) => `<span style="left:${i * sp / K * 100}%">${i * sp}${i ? "" : " km"}</span>`).join("")}</div></div>`; };
-  const walk = (g, w) => `<article class="wk"><div class="wkh"><h3>${esc(w.n)}</h3><ul class="mt"><li>${I.clock}${esc(w.h)}</li>${w.km ? `<li>${I.go}${w.km} km</li>` : ""}${w.prof ? `<li><b>↑</b>${Math.round(climb(w.prof) / 10) * 10} m <b>↓</b>${Math.round(down(w.prof) / 10) * 10} m</li>` : ""}<li>${x.eff(w.grade)}${["", "Easy", "Moderate", "Hard"][w.grade]}</li></ul></div>${w.audio ? x.audioLink(w.audio, "hero") : ""}${chart(w)}<div class="wkb"><ol class="st${w.prof ? "" : " ln"}">${w.route.map((r, i) => `<li><b>${i + 1}</b><div><h4>${esc(r.n)}</h4><p>${esc(r.t)}</p></div></li>`).join("")}</ol><div><p><b>Start</b><br>${esc(w.start)}</p>${w.prof ? '<p style="margin-top:14px"><b>The drawing</b><br>It joins the known heights of the stops. Between them the line is approximate.</p>' : ""}<p style="margin-top:14px"><b>Know before you go</b><br>${esc(w.know)} ${src(g, w.s)}</p></div></div></article>`;
+  const walk = (g, w) => {
+    const stats = `<span>${x.eff(w.grade)}${["", "Easy", "Moderate", "Hard"][w.grade]}</span>
+      ${w.km ? `<span>${I.go}${w.km} km</span>` : ""}
+      ${w.prof ? `<span>↑ ${Math.round(climb(w.prof) / 10) * 10} m ↓ ${Math.round(down(w.prof) / 10) * 10} m</span>` : ""}`;
+    return `<article class="wk">
+      <details>
+        ${x.walkSummary(w.n, w.h, w.route.length, stats)}
+        ${chart(w)}
+        <div class="wkb">
+          <ol class="st${w.prof ? "" : " ln"}">${w.route.map((r, i) => `<li><b>${i + 1}</b><div><h4>${esc(r.n)}</h4><p>${esc(r.t)}</p></div></li>`).join("")}</ol>
+          <div class="walk-notes">
+            <p><b>Start</b> ${esc(w.start)}</p>
+            <p><b>Know before you go</b> ${esc(w.know)} ${src(g, w.s)}</p>
+            ${w.prof ? "<p>The profile connects known heights. Elevation between stops is approximate.</p>" : ""}
+          </div>
+        </div>
+      </details>
+      ${w.audio ? x.audioLink(w.audio, "hero") : ""}
+    </article>`;
+  };
 
   const KN = { church: "Church", museum: "Museum", square: "Square", street: "Street", building: "Building", ruin: "Ruins", fort: "Fortress", market: "Market", library: "Library", viewpoint: "Viewpoint", peak: "Peak", volcano: "Volcano", lake: "Lake", river: "River", waterfall: "Waterfall", hotspring: "Hot springs", beach: "Beach", island: "Island", reef: "Reef", forest: "Forest", trail: "Trail", cave: "Underground", village: "Village", park: "Park", wildlife: "Wildlife", festival: "Festival", workshop: "Workshop", farm: "Farm", monument: "Monument" };
   const own = (id, L) => L.map(({ i, ...s }) => i == null ? s : { ...s, r: `sight:${id}/${i}` });
@@ -91,7 +116,7 @@ const PlacePage = x => {
       <div class="agenda-head"><h2>${planned.length ? "Your days here" : "A day here"}</h2>
         <a href="#planner">${ico("edit")}Edit trip</a>
       </div>
-      <div class="agenda">${entries.map(d => DP.card({ p: p.id, here: p.id, ...d })).join("")}</div>
+      <div class="agenda">${entries.map(d => DP.card({ p: p.id, here: p.id, compact: entries.length > 1, ...d })).join("")}</div>
     </div></section>`;
   }
   // the hour-by-hour plan for one date, from whichever place holds it
@@ -167,18 +192,20 @@ const PlacePage = x => {
       ["Belgian Foreign Affairs · Colombia travel advice","https://diplomatie.belgium.be/fr/pays/colombie/voyager-en-colombie-conseils-aux-voyageurs/derniere-mise-jour-en-colombie"]] : [])].filter((s, i, all) => i < (g?.src.length || 0) || all.findIndex(q => q[1] === s[1]) === i);
     const tab = [["p-why", "Story"], ["p-do", p.doing || "What to do"], g?.walks.length && ["p-walk", "Walks"], (g?.days.length || p.option || (g && scheduled)) && ["p-days", !p.option && Plan.days.some(d => d.p == p.id) ? "Your days" : "A day here"], (E.length || g) && ["p-eat", "Eat"], (S.length || nights(p)) && ["p-stay", "Sleep"], FRIENDS[p.id] && ["p-friends", "From friends"], ["p-tips", "Practical"]].filter(Boolean);
     const essay = typeof PLACE_ESSAYS !== "undefined" && PLACE_ESSAYS[p.id];
+    const edition = GuideEdition.article(p.id,"place",p.n);
     const story = guideProse(essay?.intro || g?.story || p.guide);
     const intro = `<div class="pp z-${z.id}">${cover(p.id, p.n, essay?.lead || p.one, [["#guide", "Guide"]], null)}<div class="w">${glance(p, g)}</div>
 <nav class="tabs" aria-label="This guide"><div class="w"><div class="tb">${tab.map(([i, t]) => `<a href="#${i}" data-to>${t}</a>`).join("")}</div>${x.hop(p)}</div></nav>
-<section id="p-why"><div class="w"><h2 class="sr">Story</h2>${p.check ? `<p class="warn" style="margin-bottom:24px">Check conditions before you go: ${p.c == "Ecuador" ? "roads and weather change daily this season." : "ask your hotel or operator about safety and roads."}</p>` : ""}<div class="story guide-prose">${story}</div>${essay && GuideLinks.get(p.id) ? "" : gallery(p)}${placeEssay(essay,p)}</div></section>`;
+<section id="p-why"><div class="w"><h2 class="sr">Story</h2>${p.check ? `<p class="warn" style="margin-bottom:24px">Check conditions before you go: ${p.c == "Ecuador" ? "roads and weather change daily this season." : "ask your hotel or operator about safety and roads."}</p>` : ""}${edition || `<div class="story guide-prose">${story}</div>${essay && GuideLinks.get(p.id) ? "" : gallery(p)}${placeEssay(essay,p)}`}</div></section>`;
     const sections = () => `${g ? `<section id="p-do" class="sights scrolly"><div class="w">${sights(p, g)}</div></section>` : `<section id="p-do"><div class="w"><h2>${p.doing || "What to do"}</h2><ul class="ok" style="margin-top:16px">${p.todo.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div></section>`}
-${g?.walks.length ? `<section class="tint" id="p-walk"><div class="w"><h2>${g.walks.length > 1 ? "Walks" : "The walk"}</h2>${g.walks.map(w => walk(g, w)).join("")}</div></section>` : ""}
+${g?.walks.length ? `<section class="tint" id="p-walk"><div class="w"><h2>${g.walks.length > 1 ? "Walks" : "The walk"}</h2>${p.id === "bogota" ? GuideEdition.extra("walk-brick") + GuideEdition.extra("walk-sunset") : ""}${g.walks.map(w => walk(g, w)).join("")}</div></section>` : ""}
 ${p.option && !(g && scheduled) ? optionDay(p) : ""}
 ${g ? days(p, g) : ""}
-${E.length || g ? `<section class="tint" id="p-eat"><div class="w"><h2>What to eat, and where</h2>${g ? `<div class="dishes">${g.eat.map(e => `<div><h3>${esc(e.n)}</h3><p>${esc(e.t)}</p></div>`).join("")}</div>` : ""}${picks(p.id)}${E.length ? `<div class="fgrid">${E.slice().sort((q, r) => (r[6].rare || 0) - (q[6].rare || 0) || (r[6].friend || 0) - (q[6].friend || 0)).map(eatCard).join("")}</div>` : ""}</div></section>` : ""}
-${S.length || nights(p) ? `<section id="p-stay"><div class="w"><h2>Where to sleep</h2>${book(p)}<div class="fgrid" style="margin-top:18px">${S.slice().sort((q, r) => (r[6].rare || 0) - (q[6].rare || 0)).map(stayCard).join("")}</div></div></section>` : ""}
+${p.id === "bogota" ? `<div class="w">${GuideEdition.extra("bogota-days","Original itinerary notes by date")}</div>` : ""}
+${E.length || g ? `<section class="tint" id="p-eat"><div class="w"><h2>What to eat, and where</h2>${p.id === "bogota" ? GuideEdition.extra("bogota-food","Breakfast, markets and addresses") : ""}${g && (p.id !== "bogota" || !edition) ? `<div class="dishes">${g.eat.map(e => `<div><h3>${esc(e.n)}</h3><p>${esc(e.t)}</p></div>`).join("")}</div>` : ""}${picks(p.id)}${venueList("eat", E.sort(venueOrder))}</div></section>` : ""}
+${S.length || nights(p) ? `<section id="p-stay"><div class="w"><h2>Where to sleep</h2>${book(p)}${venueList("stay", S.sort(venueOrder))}</div></section>` : ""}
 ${FRIENDS[p.id] ? `<section id="p-friends"><div class="w"><h2>From friends</h2><p class="sub">Places recommended by friends who know Colombia. It is a while since their last visit, so check opening days before you go.${E.some(e => e[6].friend) ? ` Their restaurants and cafés are under <a href="#p-eat" data-to>Eat</a>, marked “Friends’ pick”.` : ""}</p>${FRIENDS[p.id].map(([group, items]) => `<h3 style="margin:26px 0 6px">${esc(group)}</h3><ul class="li cols">${items.map(friendLi).join("")}</ul>`).join("")}</div></section>` : ""}
-<section class="tint" id="p-tips"><div class="w">${practical(p, g, z)}<h3 style="margin:34px 0 12px">Weather this week</h3>${T.weather(p.id)}${GMap.google ? `<div style="margin-top:24px">${T.town(p)}</div>` : ""}${GD.length ? `<h3 style="margin:34px 0 6px">Guides and tours</h3><ul class="li cols">${GD.map(guideLi).join("")}</ul>` : ""}</div></section>
+<section class="tint" id="p-tips"><div class="w">${p.id === "bogota" ? GuideEdition.extra("bogota-plan","Planning a stay in Bogotá") : GuideEdition.get(p.id)?.planning ? `<p class="edition-planning">${GuideEdition.inline(GuideEdition.get(p.id).planning)}</p>` : ""}${practical(p, g, z)}<h3 style="margin:34px 0 12px">Weather this week</h3>${T.weather(p.id)}${GMap.google ? `<div style="margin-top:24px">${T.town(p)}</div>` : ""}${GD.length ? `<h3 style="margin:34px 0 6px">Guides and tours</h3><ul class="li cols">${GD.map(guideLi).join("")}</ul>` : ""}</div></section>
 ${D.length ? `<section><div class="w"><h2>Book something here</h2><div class="grid" style="margin-top:18px">${D.map(doCard).join("")}</div></div></section>` : ""}${M.length ? `<section class="tint"><div class="w"><h2>More museums and churches</h2><div class="grid" style="margin-top:18px">${M.map(musCard).join("")}</div></div></section>` : ""}
 ${alternatives.length ? `<section class="tint"><div class="w"><h2>Other ways to spend these days</h2><div class="grid">${alternatives.map(placeCard).join("")}</div></div></section>` : ""}
 <section><div class="w">${next(p) || `<h2>Nearby</h2><div class="grid" style="margin-top:18px">${PLACES.filter(o => o != p).map(o => [Math.hypot(o.lat - p.lat, o.lon - p.lon), o]).sort((q, r) => q[0] - r[0]).slice(0, 4).map(q => placeCard(q[1])).join("")}</div>`}${sources ? `<details class="srcs"><summary>Sources, read in December 2026</summary><p style="margin-bottom:12px">Prices, hours, rules and safety come from these pages. Much of the history, the details to look for, map positions and usual temperatures is general knowledge, not checked page by page. Where we could not confirm something, the guide says so.</p><ol>${sources.map(s => `<li>${a(s[1], esc(s[0]))}</li>`).join("")}</ol></details>` : ""}</div></section>`;
@@ -255,7 +282,7 @@ ${alternatives.length ? `<section class="tint"><div class="w"><h2>Other ways to 
       if (kind === "all") {
         map.set(rows, { instant: true, sel: focus?.k, pad, core: focus ? [focus] : core.length ? core : [place], details });
       } else {
-        const matching = rows.filter(r => g.sights[r.article]?.kind === kind);
+        const matching = rows.filter(r => matchesKind(kind,p.id,r.article,g.sights[r.article]));
         // No exact coordinates for this category: keep the city in view.
         map.set(matching, { instant: true, pad, core: matching.length ? matching : [place] });
       }
@@ -294,7 +321,7 @@ ${alternatives.length ? `<section class="tint"><div class="w"><h2>Other ways to 
         kind = button.dataset.sgKind;
         list.querySelectorAll("[data-sg-kind]").forEach(b => b.setAttribute("aria-pressed", b === button));
         cards.forEach((card, i) => {
-          card.hidden = kind !== "all" && g.sights[i].kind !== kind;
+          card.hidden = !matchesKind(kind,p.id,i,g.sights[i]);
           card.classList.remove("on");
         });
         was = -1;

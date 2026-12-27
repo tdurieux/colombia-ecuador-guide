@@ -264,7 +264,7 @@
 /* A thumb index with independent page references for each kind of visit. */
 .bk-index-grid{display:grid;grid-template-columns:1fr 1fr;gap:9mm;margin-top:8mm;--ref:9.5mm}
 .bk-index-grid section+section{margin-top:5mm}
-.bk-index-head,.bk-index-grid li{display:grid;grid-template-columns:1fr repeat(4,var(--ref));align-items:center;text-align:center}
+.bk-index-head,.bk-index-grid li{display:grid;grid-template-columns:1fr repeat(var(--columns,4),var(--ref));align-items:center;text-align:center}
 .bk-index-head{border-bottom:.5mm solid var(--ink);color:var(--ink);font-size:8.4pt;font-weight:600;align-items:baseline;padding-bottom:1.3mm}
 .bk-country{text-align:left;font-size:15pt;letter-spacing:-.02em;line-height:1.1}
 .bk-index-grid li{border-bottom:.2mm solid var(--line);min-height:14.5mm}
@@ -519,20 +519,25 @@
 .odd .bk-head{text-align:right}
 .a5 .bk-fo::after{content:none}.a5 .bk-fo a{letter-spacing:0}
 
-/* Opening page: the photo runs off the outer edge and keeps clear of the spine. */
-.bk-plate .bk-art{position:absolute;top:0;left:0;right:0;height:calc(98mm*var(--up));min-height:0;flex:none}
+/* Opening page: the photo runs off the outer edge and keeps clear of the spine. Every chapter opens the same way. */
+.bk-plate .bk-art{position:absolute;top:0;left:0;right:0;height:calc(94mm*var(--up));min-height:0;flex:none}
 .bk-plate.even .bk-art{right:var(--inner)}.bk-plate.odd .bk-art{left:var(--inner)}
-.bk-plate.tall .bk-art{height:auto;bottom:0}
-.bk-card{position:absolute;z-index:2;top:calc(104mm*var(--up));left:var(--left);right:var(--right)}
-.bk-card .bk-t2{font-size:calc(24pt*var(--up));line-height:1.04;font-weight:600;letter-spacing:-.015em;color:var(--z);margin:calc(1mm*var(--up)) 0 calc(2mm*var(--up))}
-.bk-card .bk-lede{font:calc(10.5pt*var(--up))/calc(13.5pt*var(--up)) var(--book-face);text-wrap:pretty}
+.bk-card{position:absolute;z-index:2;top:calc(99mm*var(--up));bottom:calc(15mm*var(--up));left:var(--left);right:var(--right);display:flex;flex-direction:column}
+.bk-card .bk-t2{font-size:calc(24pt*var(--up));line-height:1.04;font-weight:600;letter-spacing:-.015em;color:var(--z);margin:calc(.6mm*var(--up)) 0 calc(1.6mm*var(--up))}
+.bk-card .bk-lede{font:calc(10pt*var(--up))/calc(12.75pt*var(--up)) var(--book-face);text-wrap:pretty}
 .bk-card .bk-when{font:var(--note);color:var(--soft);margin-top:calc(1.5mm*var(--up))}
-.bk-introduction{columns:2;column-gap:var(--gutter);margin-top:calc(4mm*var(--up));padding-top:calc(3mm*var(--up));border-top:var(--rule)}
-.bk-introduction p{font:var(--book-text);text-wrap:pretty}
-.bk-introduction p+p{text-indent:calc(3mm*var(--up))}
-.bk-plate.tall .bk-card{top:auto;bottom:calc(16mm*var(--up));background:var(--cream);padding:calc(6mm*var(--up))}
-.bk-plate.tall.even .bk-card{left:calc(10mm*var(--up));right:calc(32mm*var(--up))}
-.bk-plate.tall.odd .bk-card{right:calc(10mm*var(--up));left:calc(32mm*var(--up))}
+.bk-orient{flex:1;min-height:0;display:grid;grid-template-columns:1fr calc(53mm*var(--up));gap:var(--gutter);margin-top:calc(4mm*var(--up))}
+.bk-orient p{font:var(--book-text);text-wrap:pretty}
+.bk-orient p+p{text-indent:calc(3mm*var(--up))}
+.bk-sights{border-top:var(--rule);font:500 calc(7.75pt*var(--up))/calc(9.4pt*var(--up)) Archivo,sans-serif;align-self:start}
+.bk-sights li{display:grid;grid-template-columns:calc(5mm*var(--up)) 1fr auto;gap:calc(1mm*var(--up));padding:calc(1.05mm*var(--up)) 0;border-bottom:.2mm solid var(--line)}
+.bk-sights.many li{padding-block:calc(.62mm*var(--up))}
+.bk-sights b{font-weight:500;color:var(--z)}.bk-sights i{font-style:normal;font-weight:600;color:var(--z);font-variant-numeric:tabular-nums}
+.bk-sights span{text-wrap:balance}
+.bk-where{position:relative;overflow:hidden;background:#0b575b;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.bk-where img,.bk-where svg{position:absolute;max-width:none}
+.bk-where svg{inset:0;width:100%;height:100%}
+.bk-where text{font-family:Archivo,sans-serif;fill:#fffaf0;stroke:#0b575b;stroke-width:.28em;stroke-linejoin:round;paint-order:stroke}
 
 /* Two ragged columns, one text size. Paragraphs are indented rather than spaced. */
 .a5 .bk-f{margin:0 0 calc(3mm*var(--up))!important}
@@ -559,7 +564,13 @@
 .a5 .bk-sec+.bk-sv{border-top:0;margin-top:0;padding-top:0}
 .a5 .bk-sight-title{--title-size:calc(10.5pt*var(--up));margin-bottom:calc(1.25mm*var(--up))}
 .a5 .bk-sight-title>span{flex-basis:calc(4.5mm*var(--up));font-size:calc(8.5pt*var(--up))}
-.a5 .bk-figure .bk-sgp{height:calc(32mm*var(--up))}
+.a5 .bk-figure .bk-sgp{height:calc((32mm + var(--grow,0mm))*var(--up))}
+.a5.snug .bk-figure .bk-sgp{height:calc((23mm + var(--grow,0mm))*var(--up))}
+/* The lines close up by a third of a point. */
+.bk-p.a5.snug{--book-text:calc(8.25pt*var(--up))/calc(10.2pt*var(--up)) var(--book-face)}
+.a5.snug .bk-gt.bk-sec{margin-top:calc(3mm*var(--up))}.a5.snug .bk-sv{margin-top:calc(2.5mm*var(--up))}
+.a5 .bk-inset.bk-short img{aspect-ratio:1.8!important;object-fit:cover}
+.a5 .bk-short .bk-figure .bk-sgp{height:calc((25mm + var(--grow,0mm))*var(--up))}
 .a5 .bk-sv .bk-caption{font-size:calc(6.5pt*var(--up))}
 .bk-p.a5 .bk-sv .bk-facts{font:var(--note);padding-top:calc(1.25mm*var(--up))}
 .bk-p.a5 .bk-sv .bk-facts>div{display:grid;grid-template-columns:calc(14.5mm*var(--up)) 1fr;gap:calc(1mm*var(--up));padding:0}
@@ -568,6 +579,23 @@
 .bk-p.a5 .bk-sv .bk-facts dt::after,.bk-p.a5 .bk-sv .bk-facts div+div::before{content:none}
 .a5 .bk-activity{margin-top:calc(3mm*var(--up));padding-top:calc(1.5mm*var(--up))}
 .a5 .bk-activity .bk-dt{font-size:calc(9.5pt*var(--up))}
+
+/* A sight across the page: the photo at full width, then what you need, then its history in two columns. */
+.a5 .bk-hero{flex:none;border:0;margin:0 0 calc(3mm*var(--up));padding:0 0 calc(2.5mm*var(--up));border-bottom:.2mm solid var(--line);display:flex;flex-direction:column}
+.a5 .bk-hero .bk-figure{order:-1;margin-bottom:calc(3mm*var(--up))}
+.a5 .bk-hero .bk-figure .bk-sgp{height:calc((70mm + var(--tall,0mm))*var(--up))}
+.a5 .bk-hero.bk-wide .bk-sgp{height:auto!important}
+.a5 :is(.bk-hero,.bk-span) .bk-sight-title{--title-size:calc(14pt*var(--up));margin-bottom:0}
+.a5 :is(.bk-hero,.bk-span) .bk-sight-title>span{flex-basis:calc(6mm*var(--up));font-size:calc(11pt*var(--up))}
+.bk-p.a5 :is(.bk-hero,.bk-span) .bk-facts:not(.bk-prac){columns:2;column-gap:var(--gutter)}
+.bk-p.a5 :is(.bk-hero,.bk-span) .bk-facts>div{break-inside:avoid}
+.bk-p.a5 :is(.bk-hero,.bk-span) .bk-prac{display:grid;grid-template-columns:minmax(0,.6fr) minmax(0,1fr) minmax(0,1.5fr);gap:calc(1mm*var(--up)) var(--gutter);padding-top:calc(2mm*var(--up))}
+.bk-p.a5 :is(.bk-hero,.bk-span) .bk-prac>div{display:block}
+.bk-p.a5 :is(.bk-hero,.bk-span) .bk-prac dt{font-stretch:100%}
+.bk-p.a5 .bk-prac+.bk-facts{border-top:.2mm solid var(--line);margin-top:calc(1.25mm*var(--up))}
+.bk-p.a5 :is(.bk-hero,.bk-span) .bk-prac+.bk-facts{margin-top:calc(2mm*var(--up));padding-top:calc(1.6mm*var(--up))}
+.bk-sec+.bk-hero{margin-top:calc(1mm*var(--up))}
+.bk-in>.bk-sec:has(+.bk-hero){margin-top:0!important}
 
 /* The address pages */
 .a5 .bk-e.big{padding:calc(1.2mm*var(--up)) 0 calc(1.35mm*var(--up));--book-text:calc(8pt*var(--up))/calc(9.75pt*var(--up)) var(--book-face)}
@@ -598,8 +626,10 @@
 .a5 :is(.bk-owner,.bk-src){font-size:calc(6.75pt*var(--up))}
 .a5 .bk-e:not(.big)>:is(.bk-name,p:first-child){font-size:calc(7.5pt*var(--up))}
 .c3 .bk-cols{columns:3;column-gap:var(--gutter)}
+.bk-p.a5.bk-cr a{text-decoration:none}
 .bk-p.a5.bk-cr .bk-e>p:first-child{font-size:calc(6.75pt*var(--up))}
-.bk-p.a5.bk-cr .bk-e small{font-size:calc(6.5pt*var(--up));line-height:1.2}
+.bk-p.a5.bk-cr .bk-e small{font-size:calc(6.5pt*var(--up));line-height:1.15}
+.bk-p.a5.bk-cr .bk-e{padding-block:calc(.45mm*var(--up))}.bk-p.a5.bk-cr .bk-e>p:first-child{line-height:1.12}
 .a5 .bk-end-notes span{letter-spacing:.04em;text-transform:none}
 
 /* The phrasebook. English to find the line, Spanish large enough to show to someone. The A4 edition uses the same page, less enlarged. */
@@ -647,3 +677,114 @@
   .bk-view.cut.cut .bk-sp::before,.bk-view.cut.cut .bk-sp::after{display:block!important;content:"";position:absolute;z-index:9;left:calc(50% - .125mm);top:0;width:.25mm;height:12mm;background:#000;box-shadow:0 0 0 .2mm #fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}
   .bk-view.cut.cut .bk-sp::after{top:auto;bottom:0}
 }
+
+/* Inline SVG stays vector even in Smaller PDF. The whole figure is one pagination item. */
+.bk-p .guide-plate{display:block;margin:3mm 0;max-width:none;break-inside:avoid;page-break-inside:avoid}
+.bk-p .guide-plate>svg{display:block;width:100%;height:auto;aspect-ratio:600/304}
+.bk-p .guide-plate figcaption{margin-top:1.2mm;font:9pt/1.25 var(--sans,Arial,sans-serif);color:#243838}
+.bk-p.a5 .guide-plate figcaption{font-size:calc(8pt * var(--up))}
+.bk-p .guide-plate .plate-note{display:block;margin-top:.35em}
+.bk-p .guide-plate ol{list-style:decimal;padding-left:1.35em;margin:.3em 0 0}
+.bk-p .guide-plate li{margin:.16em 0}
+
+.bk-p .guide-plate .drawing-source{display:block;font-size:.95em;line-height:1.25;margin-top:1mm}
+
+/* Editorial inserts participate in the normal measured column flow. */
+.bk-p .bk-subhead{break-inside:avoid;break-after:avoid;padding:2.6mm 0 1mm;color:var(--ink)}
+.bk-p .bk-inset{margin:2.5mm 0;break-inside:avoid}
+.bk-inset img{display:block;width:100%;height:auto}
+.bk-inset figcaption{font:var(--book-label);font-weight:400;margin-top:1mm;color:var(--soft);text-wrap:pretty}
+/* An upright photo keeps its caption beside it. */
+.bk-inset.tall{display:grid;grid-template-columns:1fr 1fr;gap:3mm;align-items:end}
+.bk-inset.tall figcaption{margin:0}
+.bk-p .bk-inset+.bk-hours{break-before:auto}
+
+/* Keep the key and its drawing in one reading column. */
+.bk-p .bk-drawing{margin:0;break-inside:avoid}
+.bk-drawing svg{display:block;width:100%;height:auto;font-family:Archivo,sans-serif}
+.bk-sketch figcaption{overflow-wrap:anywhere;text-wrap:pretty}
+.bk-index:not(.wide) .bk-index-grid{--ref:8.7mm}
+.bk-index:not(.wide) .bk-index-head{font-size:8pt;font-stretch:88%}
+.a5.bk-index:not(.wide) .bk-index-head{font-size:calc(6.5pt*var(--up))}
+.bk-plan-list{margin-top:8mm;border-top:var(--rule);padding-top:2mm}
+.bk-plan-list ul{columns:2;column-gap:6mm}
+.bk-plan-list li{font:var(--book-text);padding-block:1mm;break-inside:avoid}
+.bk-plan-list .bk-country{padding-bottom:2mm}
+.bk-p .edition-study{margin:2.5mm 0}
+.bk-p .edition-study figcaption,.bk-p .bk-citations{display:block;margin-top:1mm;font:var(--book-label);color:var(--soft)}
+.bk-p .bk-citations{font-weight:400;break-before:avoid;break-inside:avoid;overflow-wrap:anywhere}
+.bk-p :is(.bk-inset,.edition-study) figcaption a,.bk-p .bk-citations a{color:inherit;text-underline-offset:.14em}
+.bk-p .edition-study.trace>div{width:100%;aspect-ratio:var(--trace-ratio)}
+.bk-p .edition-study.pair img{height:42mm;object-fit:contain}
+.bk-p.a5 .bk-sv+.bk-pp{margin-top:calc(1.5mm*var(--up))!important}
+
+.bk-sv:has(+.bk-step){break-after:auto}
+/* Each passage moves with its drawings as one measured column item. */
+.bk-p .bk-step{display:inline-block;vertical-align:top;width:100%;padding:2mm 0;margin:2.5mm 0;break-inside:avoid}
+.bk-step h3{margin:0 0 1.5mm;font:600 11pt/1.16 Archivo,sans-serif;letter-spacing:-.01em;color:var(--ink);text-wrap:balance}
+.a5 .bk-step h3{font-size:calc(9pt*var(--up))}
+.bk-step .step-pictures{display:block}
+.bk-step figure{margin:0;min-width:0}
+.bk-step figure+figure{margin-top:1.75mm}
+.bk-step figure>svg,.bk-step .step-photo img{width:100%;height:auto;display:block;background:white;border-radius:0}
+.bk-step .step-photo{position:relative;max-width:100%;width:var(--photo-width,100%);margin:auto}
+.bk-step .step-photo svg{position:absolute;inset:0;width:100%;height:100%}
+.bk-p .bk-step figcaption,.bk-step .step-pictures small{display:block;margin-top:1mm;font:var(--book-label);color:var(--soft)}
+.bk-step .step-pictures small{font-weight:400;overflow-wrap:anywhere}
+.bk-step .step-pictures a{color:inherit;text-underline-offset:.14em}
+.bk-step .step-words p{margin:1.6mm 0 0;font:var(--book-text);text-wrap:pretty}
+.bk-p :is(.step-words,.bk-words) .part{border-width:.14mm;color:var(--ink);font-size:max(6pt,.66em)}
+/* A photo and its drawing side by side, across both columns. */
+.a5 .bk-step.bk-across{column-span:all;display:block;border-block:.2mm solid var(--line);padding:calc(2mm*var(--up)) 0!important;margin:calc(2.5mm*var(--up)) 0}
+.a5 .bk-span{column-span:all;margin:calc(2.5mm*var(--up)) 0 0}
+.a5 .bk-cols>.bk-span:first-child{margin-top:0}
+.a5 .bk-span+.bk-across{border-top:0}
+.bk-across .step-pictures{display:grid!important;grid-template-columns:1fr 1fr;column-gap:var(--gutter);align-items:start}
+.bk-across .step-pictures figure+figure{margin-top:0}
+.bk-across .step-pictures>small{grid-column:1/-1}
+.bk-across .step-words{columns:2;column-gap:var(--gutter);margin-top:calc(1.6mm*var(--up))}
+.bk-across .step-words p:first-child{margin-top:0}
+.a5 .bk-cols>.bk-across:first-child{margin-top:0;border-top:0;padding-top:0!important}
+/* An upright photo fills its column too: crop it to a square rather than leave a hole beside it. */
+.a5 .bk-inset.tall{display:block}
+.a5 .bk-inset.tall img{aspect-ratio:1/.98!important;object-fit:cover;object-position:50% 38%}
+.a5 .bk-inset.tall figcaption{margin-top:1mm}
+
+/* The map that closes a chapter, with its key below. */
+.bk-local .bk-sec{border-top:0!important;padding-top:0!important;margin-top:0!important;color:var(--z)}
+.bk-local svg{display:block;width:100%;height:auto;flex:none;margin-top:calc(1mm*var(--up));print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.bk-local .bk-sights{align-self:stretch;border-top:0;margin-top:calc(2.5mm*var(--up));display:grid;grid-auto-flow:column;grid-template:repeat(var(--rows),auto)/1fr 1fr;column-gap:var(--gutter);font-size:calc(7.25pt*var(--up));line-height:calc(8.75pt*var(--up))}
+.bk-local .bk-sights li{padding-block:calc(.7mm*var(--up))}
+.bk-local .off{color:var(--soft)}.bk-local .off span::after{content:" · not on the map"}
+
+/* The older sketches, on white and without their screen heading. */
+.a5 .ag-art.sheet.plain{background:none}
+.a5 .ag-art.sheet.plain text{fill:#152f37}
+.a5 .edition-study figcaption{font-weight:400}
+.a5 .edition-study figcaption strong{display:block;font:600 calc(8pt*var(--up))/1.2 Archivo,sans-serif;color:var(--ink);margin-bottom:.4mm}
+
+/* Text and tables run on from one column or page to the next. Pictures stay whole. */
+.a5 .bk-sv,.a5 .bk-it,.a5 .bk-wp{break-inside:auto}
+.a5 .bk-sight-title,.a5 .bk-figure{break-inside:avoid;break-after:avoid}
+.a5 .bk-prac,.a5 .bk-facts>div{break-inside:avoid}
+.bk-p.a5 .bk-facts:not(.bk-prac){break-inside:auto}
+.a5 .bk-prac+.bk-facts>div:first-child{break-after:avoid}
+.a5 .bk-prac+.bk-facts>div:last-child{break-before:avoid}
+.a5 .bk-step{break-after:avoid}
+.a5 :is(.bk-it,.bk-wp) p{orphans:2;widows:2}
+.a5 .bk-pp.bk-cont{text-indent:0!important}
+.a5 .bk-cols>.bk-cont:first-child{margin-top:0!important;padding-top:0}
+.bk-p.a5 .bk-step{margin-bottom:0;padding-bottom:calc(1mm*var(--up))}
+.a5 .bk-sv{break-after:auto}
+.a5 .bk-past{border-top:0;padding-top:0;margin-top:0}
+.a5 .bk-name-again{display:block;font:600 calc(8pt*var(--up))/1.2 Archivo,sans-serif;color:var(--z,var(--ink))}
+.a5 .bk-name-again br{display:none}
+.bk-words .step-term{white-space:nowrap}
+.bk-p.a5 .bk-step+.bk-words{margin-top:calc(1.2mm*var(--up))!important}
+
+/* Marks on the fold of the sheets to fold. --m is one printed millimetre. */
+.bk-mark{--m:calc(1.41421mm*var(--s));overflow:visible;border-radius:0;position:absolute;z-index:9;left:50%;translate:-50% 0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.bk-mark.tick{width:calc(.2*var(--m));height:calc(12*var(--m));background:repeating-linear-gradient(#000 0 calc(1.5*var(--m)),#fff 0 calc(2.5*var(--m)))}
+.bk-mark.hole{width:calc(1.2*var(--m));height:calc(1.2*var(--m));translate:-50% -50%;border-radius:50%;background:#000;box-shadow:0 0 0 calc(.3*var(--m)) #fff}
+.bk-mark.fold-set{width:calc(4*var(--m));height:calc(var(--h)*var(--m));background:#000;box-shadow:0 0 0 calc(.2*var(--m)) #fff}
+.bk-mark.fold-set::after{content:attr(data-n);position:absolute;left:calc(100% + 1*var(--m));top:0;font:600 calc(2.3*var(--m))/1 Archivo,sans-serif;color:#000}

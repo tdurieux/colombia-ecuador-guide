@@ -27,9 +27,8 @@ const Travel = x => {
   const far = d => d < 1 ? Math.round(d * 100) * 10 + " m" : d < 10 ? d.toFixed(1) + " km" : Math.round(d) + " km";
 
   /* links to map apps */
-  const openIn = (name, c) => `<div class="openin"><span>Open in</span>${a(gm(name), "Google Maps")}${a(`https://maps.apple.com/?q=${enc(name)}${c ? `&sll=${c.join(",")}` : ""}`, "Apple Maps")}${a(`https://waze.com/ul?q=${enc(name)}`, "Waze")}</div>`;
   const walkURL = w => { const s = w[3].map(n => enc(n + ", " + full(by[w[0]]))); return `https://www.google.com/maps/dir/?api=1&travelmode=walking&origin=${s[0]}&destination=${s.at(-1)}&waypoints=${s.slice(1, -1).join("%7C")}`; };
-  const walkHTML = w => `<div class="walk"><h3>${esc(w[1])}</h3><p>${esc(w[2])}</p><ol>${w[3].map(s => `<li>${esc(s)}</li>`).join("")}</ol>${a(walkURL(w), "Start in Google Maps", "btn b")}${GMap.google ? `<details class="wm" data-walk="${WALKS.indexOf(w)}"><summary>Show the route here</summary></details>` : ""}</div>`;
+  const walkHTML = w => `<details class="walk">${x.walkSummary(w[1], w[2], w[3].length)}<ol>${w[3].map(s => `<li>${esc(s)}</li>`).join("")}</ol>${a(walkURL(w), "Start in Google Maps", "btn b")}${GMap.google ? `<details class="wm" data-walk="${WALKS.indexOf(w)}"><summary>Show the route here</summary></details>` : ""}</details>`;
 
   /* maps: exact spots by name from Google, or our own map without a key */
   let here = store.get("here", null);
@@ -125,7 +124,7 @@ ${s ? `<p class="warn" style="margin:14px 0">Tonight: ${esc(s.name)}${s.ref ? ",
   };
   const walks = include => {
     const matches = WALKS.filter(w => include(w[0]));
-    return matches.length ? `<section class="tint"><div class="w"><h2>Self-guided walks</h2><p class="sub">Each one opens in Google Maps with every stop in order.</p><div class="grid">${matches.map(walkHTML).join("")}</div></div></section>` : "";
+    return matches.length ? `<section class="tint"><div class="w"><h2>Self-guided walks</h2><p class="sub">Each one opens in Google Maps with every stop in order.</p><div class="walk-list">${matches.map(walkHTML).join("")}</div></div></section>` : "";
   };
   const clocks = () => document.querySelectorAll("[data-tz]").forEach(e => e.textContent = new Date().toLocaleTimeString("en-GB", { timeZone: e.dataset.tz, hour: "2-digit", minute: "2-digit", weekday: "short" }));
   setInterval(clocks, 2e4);
@@ -164,5 +163,5 @@ ${s ? `<p class="warn" style="margin:14px 0">Tonight: ${esc(s.name)}${s.ref ? ",
   main.addEventListener("toggle", e => { const w = WALKS[e.target.dataset?.walk]; if (!w || !e.target.open || e.target.querySelector("iframe")) return; const n = w[3].map(s => s + ", " + full(by[w[0]])); e.target.insertAdjacentHTML("beforeend", GMap.embed("directions", { origin: n[0], destination: n.at(-1), waypoints: n.slice(1, -1).join("|"), mode: "walking" }, w[1])); }, true);
   // A link to one journey must find it whatever the filter says.
   const showLeg = id => { const all = legF == "all"; legF = "all"; legOpen.add(id); if (all) drawLegs(); else draw(); const el = $("leg-" + id); if (el) { el.scrollIntoView({ behavior: "instant", block: "center" }); el.classList.add("found"); } };
-  return { views, legTally, showLeg, mount, showDay, day: () => when || iso(), openIn, walks, all, km, far, locate, get here() { return here; }, addPin(name, lat, lon) { mine.pins.push({ id: uid(), name, lat, lon }); save(); }, unpin(id) { mine.pins = mine.pins.filter(p => p.id != id); save(); }, town: p => `<div class="town" data-town="${p.id}">${townHTML(p)}</div>`, walk: id => WALKS.filter(w => w[0] == id).map(walkHTML).join(""), weather: id => `<div data-wx="${id}"></div>` };
+  return { views, legTally, showLeg, mount, showDay, day: () => when || iso(), walks, all, km, far, locate, get here() { return here; }, addPin(name, lat, lon) { mine.pins.push({ id: uid(), name, lat, lon }); save(); }, unpin(id) { mine.pins = mine.pins.filter(p => p.id != id); save(); }, town: p => `<div class="town" data-town="${p.id}">${townHTML(p)}</div>`, walk: id => WALKS.filter(w => w[0] == id).map(walkHTML).join(""), weather: id => `<div data-wx="${id}"></div>` };
 };

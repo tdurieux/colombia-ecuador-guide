@@ -70,7 +70,7 @@ const GuideLinks = (() => {
     for (const m of MUSEUMS) if (!pages.has(m.id)) add("visit", m.id, m.p, m.n);
     const alternatives = [...names.keys()].sort((a,b) => b.length - a.length)
       .map(s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-    pattern = new RegExp("(?<![\\p{L}\\p{N}])(?:" + alternatives.join("|") + ")(?![\\p{L}\\p{N}])", "gu");
+    pattern = new RegExp("(?<![\\p{L}\\p{N}])(?:" + alternatives.join("|") + ")(?![\\p{L}\\p{N}])(?! \\d+ y )", "gu"); // "Cuenca 477 y Sucre" is a street address
   }
 
   function matches(text, source) {
@@ -159,7 +159,9 @@ const GuideLinks = (() => {
   function article(root, page) {
     const source = pages.get(page);
     if (!source) return;
-    annotate(root, source, ".cover .lead,.guide-prose p,.vis .vst p,.vis .vkn p,.vis .vlk span,.vis .vsh,.vft dd");
+    // Credits are a separate route to a guide even if the lead names the same person.
+    annotate(root, source, ".visit-record dd");
+    annotate(root, source, ".cover .lead,.guide-prose p,.vis .vst p,.vis .vkn p,.vis .vlk span,.vis .vsh");
     const essay = root.querySelector(".place-essay") || root.querySelector(".txt.vis");
     if (!essay) return;
     const [full, label] = fullGuides[source.id] || [];

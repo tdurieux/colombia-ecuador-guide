@@ -61,12 +61,12 @@ const BookletMap = (box, stops, numberLink, style = "ink") => {
     cartagena: [-17,-8], rosario: [-15,10], barranquilla: [-16,-9],
     "santa-marta": [-9,-17], tayrona: [15,-10], "ciudad-perdida": [16,9],
     medellin: [-10,-18], guatape: [17,-2], jardin: [-22,-16],
-    barichara: [-16,4], chicamocha: [14,-12], cocuy: [16,3],
+    barichara: [-16,4], bucaramanga: [14,-13], chicamocha: [18,4], cocuy: [16,3],
     "villa-de-leyva": [16,-4], bogota: [12,15], zipaquira: [-19,-7], guatavita: [16,-3],
     riosucio: [-26,1], manizales: [17,-8], "santa-rosa": [-27,3],
     filandia: [-22,17], salento: [0,32], cocora: [22,10],
-    mindo: [-17,-6], quito: [16,1], otavalo: [16,-6],
-    quilotoa: [-16,0], cotopaxi: [16,3], chimborazo: [-16,1],
+    mindo: [-17,-6], quito: [-17,4], tababela: [16,-6], otavalo: [16,-6],
+    quilotoa: [-16,0], cotopaxi: [16,-3], latacunga: [12,13], chimborazo: [-16,1],
     ingapirca: [15,-7], cajas: [-16,-4], cuenca: [14,10],
     leticia: [-16,-5], galapagos: [15,10]
   };
@@ -100,4 +100,41 @@ const BookletMap = (box, stops, numberLink, style = "ink") => {
       <path d="M0 33h32M16 17v32" stroke-width=".55"/><path d="M16 17v16" stroke-width="2"/></g></svg>`}
     <span>${ratio(scale)}</span>
     <span class="bk-scale-fold">${ratio(Math.round(scale*Math.SQRT2/(ink ? .98 : 1)/10000)*10000)}</span>`;
+};
+
+// A small piece of the same map for the opening page of a chapter: this place, and the ones around it.
+const BookletLocator = (box, place, places, short) => {
+  const w = box.clientWidth, h = box.clientHeight;
+  const island = place.id === "galapagos";
+  const unit = w / (island ? 4.6 : 3.8);
+  // Keep the place off the exact centre when more of the book lies on one side of it.
+  const near = places.filter(p => p !== place && (p.id === "galapagos") === island &&
+    Math.abs(p.lon - place.lon) * unit < w * .8 && Math.abs(p.lat - place.lat) * unit < h * .8);
+  const mean = key => near.length ? near.reduce((sum, p) => sum + p[key] - place[key], 0) / near.length : 0;
+  const lean = (d, limit) => Math.max(-limit, Math.min(limit, d * .6));
+  const lon = place.lon + lean(mean("lon"), .7), lat = place.lat + lean(mean("lat"), .8);
+  const x = u => w / 2 + (u - lon) * unit, y = v => h / 2 + (lat - v) * unit;
+  const [file, west, north, wide, high] = island ? ["galapagos-ink.svg", -93, 3, 5, 6] : ["andes-ink.svg", -85, 16, 20, 25];
+  const px = w / 212, taken = [];
+  const ctx = document.createElement("canvas").getContext("2d");
+  const hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  const dots = [place, ...near].map(p => [p, x(p.lon), y(p.lat)]).filter(([, u, v]) => u > 6 * px && u < w - 6 * px && v > 6 * px && v < h - 6 * px);
+  dots.forEach(([p, u, v]) => { const r = (p === place ? 9 : 3.5) * px; taken.push([u - r, v - r, u + r, v + r]); });
+  const marks = dots.map(([p, u, v]) => {
+    const own = p === place, size = (own ? 11.5 : 8.8) * px, gap = (own ? 12 : 6) * px;
+    ctx.font = `${own ? 700 : 560} ${size}px Archivo`;
+    const name = short(p.n), long = ctx.measureText(name).width, up = size * .36;
+    const spot = [[u + gap, v + up, "start"], [u - gap, v + up, "end"], [u, v - gap, "middle"], [u, v + gap + size * .8, "middle"]].find(([a, b, side]) => {
+      const left = side === "start" ? a : side === "end" ? a - long : a - long / 2;
+      const area = [left - px, b - size * .85, left + long + px, b + size * .25];
+      if (area[0] < 4 * px || area[2] > w - 4 * px || area[1] < 4 * px || area[3] > h - 4 * px || taken.some(t => hit(t, area))) return false;
+      return taken.push(area);
+    });
+    const dot = own
+      ? `<circle cx="${u}" cy="${v}" r="${8 * px}" fill="none" stroke="#fffaf0" stroke-width="${1.6 * px}"/><circle cx="${u}" cy="${v}" r="${4.6 * px}" fill="#e2542a"/>`
+      : `<circle cx="${u}" cy="${v}" r="${2.1 * px}" fill="#fffaf0"/>`;
+    return dot + (spot ? `<text x="${spot[0]}" y="${spot[1]}" text-anchor="${spot[2]}" font-size="${size}" font-weight="${own ? 700 : 560}">${name}</text>` : "");
+  });
+  box.innerHTML = `<img src="map/${file}" alt="" style="left:${x(west)}px;top:${y(north)}px;width:${wide * unit}px;height:${high * unit}px">
+    <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${short(place.n)} on the map">${marks.join("")}</svg>`;
 };

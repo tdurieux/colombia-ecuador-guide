@@ -1,5 +1,8 @@
 // One icon set, drawn on a 24-point grid with the same line. ico("hike") gives the drawing.
 const ICONS = {
+  headphones: '<path d="M3 15v-3a9 9 0 0 1 18 0v3M3 14h4v7H5a2 2 0 0 1-2-2zm18 0h-4v7h2a2 2 0 0 0 2-2z"/>',
+  ticket: '<path d="M3 5h18v4a3 3 0 0 0 0 6v4H3v-4a3 3 0 0 0 0-6ZM15 5v2m0 4v2m0 4v2"/>',
+  hours: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-14 4h3m4 0h3m-10 3h3"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l4 2.5"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M11 11h1v5m-1 0h2M12 7.5v.1"/>',
   calendarPlus: '<path d="M20 11V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6M7 2v4m9-4v4M3 9h17m-3 5v8m-4-4h8"/>',

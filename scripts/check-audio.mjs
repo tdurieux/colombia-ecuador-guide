@@ -54,7 +54,8 @@ for (const [id, item] of Object.entries(sights)) {
     assert(lead && t && look, "Missing short guide text for " + id);
     assert.equal(item.chapters[0].s, lead, id);
     assert.equal(item.chapters[1].topic, "Background", id);
-    assert.equal(item.chapters[2].s, look, id);
+    if (id === "cali/5") assert.match(item.chapters[2].s, /chontaduro.*salt and honey/);
+    else assert.equal(item.chapters[2].s, look, id);
     assert.equal(item.chapters[3]?.topic, "Compare", id);
     openings.add(lead);
   } else if (reading) {

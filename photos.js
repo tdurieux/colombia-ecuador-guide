@@ -218,6 +218,7 @@ const Photos = (() => {
   };
   function choices(box) {
     const { ph, fb, list: gallery } = box.dataset;
+    if (box.hasAttribute("data-study-photo")) return GUIDE_PHOTOS[ph] || [];
     const primary = !gallery && get(ph).length ? get(ph) : list(ph);
     return primary.length ? primary : get(fb);
   }

@@ -326,7 +326,7 @@ def render(decoder, item, path, jobs, whisper, worker, tempo, language):
         if pi == 0:
             cues.append([])
             starts_ms.append([])
-        gap = (.55 if pi else 1.05) if worker else (.75 if pi else 1.38)
+        gap = (.55 if pi else item["pauses"][ci]) if worker else (.75 if pi else 1.38)
         pause = gap if cursor else .14
         pad = max(0, round(pause * RATE) - head - tail)
         pieces.extend([np.zeros(pad, "<f4"), audio])
@@ -364,6 +364,7 @@ def translated_catalog(source, path):
     for key, item in catalog.items():
         if item.get("source") != script_hash(source[key]):
             raise ValueError(f"{key}: translation needs the current English script hash")
+        item["pauses"] = source[key]["pauses"]
         rows = paragraphs(item)
         if list(map(len, rows)) != list(map(len, paragraphs(source[key]))):
             raise ValueError(f"{key}: translated chapter or paragraph count differs")
@@ -407,7 +408,7 @@ def main():
         parser.error("Expected --batch-size between 1 and 128")
     ref = args.reference.resolve()
     transcript = ref.with_suffix(".txt").read_text().strip()
-    catalog = json.loads(subprocess.check_output(["node", ROOT / "scripts/audio-catalog.mjs"]))
+    catalog = json.loads(subprocess.check_output(["node", ROOT / "scripts/audio-catalog.mjs", "--pauses"]))
     if (args.language != "en") != bool(args.translations):
         parser.error("Use --language fr or it together with --translations")
     if args.translations:

@@ -1592,53 +1592,6 @@ const AudioGuide = (() => {
     panel(state.el, "tr");
   }
 
-  // The recordings leave about a second of silence before each chapter, less at
-  // higher speeds. The player shows the new title and picture there, and holds
-  // the pause to the same length at every speed.
-  const LEAD = 0.95, BREATH = 1.6;
-  function approachChapter(state, audio) {
-    const next = state.track.starts[state.idx + 1];
-    const wait = (next - LEAD - audio.currentTime) / speed;
-    if (state.approach || !(wait < .5 && wait > -.3)) return;
-    // Time updates arrive about four times a second, too coarse for the pause.
-    state.approach = setTimeout(() => {
-      state.approach = null;
-      turnChapter(state, audio, next);
-    }, Math.max(0, wait * 1000));
-  }
-  function turnChapter(state, audio, next) {
-    const left = next - audio.currentTime;
-    if (state.media !== audio || audio.paused || state.cue != null || left > 1 || left < .3) return;
-    state.turn = next;
-    sync(state);
-    // Play the silence slower to lengthen it. In the background timers can
-    // run late, which would slow the voice, so keep the recorded pause.
-    if (document.hidden || left / BREATH >= speed) return;
-    // Return to full speed just before the voice, and steer towards the same
-    // length each time: browsers take a moment to apply a new speed.
-    const MARGIN = .16, end = performance.now() + (BREATH - MARGIN / speed) * 1000;
-    let steered = 0;
-    const breathe = () => {
-      const now = performance.now(), silence = next - audio.currentTime - MARGIN;
-      if (document.hidden || audio.paused || state.turn !== next || silence <= 0) {
-        clearInterval(breath);
-        audio.playbackRate = speed;
-      } else if (now - steered > 240) {
-        steered = now;
-        audio.playbackRate = Math.max(.25, Math.min(speed, silence * 1000 / Math.max(1, end - now)));
-      }
-    };
-    const breath = setInterval(breathe, 20);
-    breathe();
-  }
-  // During the pause the player shows the chapter that is about to begin.
-  function heardTime(state) {
-    const time = state.media.currentTime;
-    if (state.turn && time < state.turn && time > state.turn - 1.1) return state.turn;
-    state.turn = null;
-    return time;
-  }
-
   // Jumping while the voice is speaking fades it out instead of cutting a word.
   function fadeTo(state, audio) {
     if (state.fading) return;
@@ -1655,7 +1608,7 @@ const AudioGuide = (() => {
     }, 18);
   }
 
-  function sync(state, time = heardTime(state)) {
+  function sync(state, time = state.media.currentTime) {
     // MP3 seeks can land just before the requested timestamp, in the
     // silent lead-in. Allow one frame so the chapter changes immediately.
     const idx = state.track.starts.findLastIndex(t => t <= time + 0.025);
@@ -1691,7 +1644,6 @@ const AudioGuide = (() => {
       audio.ontimeupdate = () => {
         if (state.media !== audio || state.cue != null) return;
         sync(state);
-        if (!audio.paused) approachChapter(state, audio);
       };
       audio.onended = () => { if (state.media === audio) stop(true); };
       audio.onerror = () => useDeviceVoice(state, audio);
@@ -1730,7 +1682,6 @@ const AudioGuide = (() => {
     }
     audio.playbackRate = speed;
     if (state.cue != null) {
-      state.turn = null;
       if (!audio.paused && audio.readyState > 2) {
         sync(state, state.cue);
         paint(state);
@@ -1933,7 +1884,7 @@ const AudioGuide = (() => {
       state.scenes.resetReveal();
       const time = Math.max(0, Math.min(state.track.duration, seconds));
       if (state.media && !state.loading) {
-        state.turn = state.cue = null;
+        state.cue = null;
         state.media.playbackRate = speed;
         state.media.currentTime = time;
         sync(state);

@@ -16,10 +16,12 @@ const DayCal = (() => {
 
 /* photos in big. Every picture on the page is in the list, so you can leaf through them */
 const Shots = (() => {
-  const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt() + ";"), BOX = ".cover>.cph,.mos .pic,.sg .pic,.dy>.pic,.vgal .pic,.study-photo .pic,.venue-pair .pic,.city-photos .pic";
+  const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt() + ";"), BOX = ".edition-photo,.cover>.cph,.mos .pic,.sg .pic,.dy>.pic,.vgal .pic,.study-photo .pic,.venue-pair .pic,.city-photos .pic";
   // Annotated views must keep the original photograph even if an online search
   // finds a different view of the same building.
-  const pictures = box => box?.hasAttribute("data-study-photo") ? GUIDE_PHOTOS[box.dataset.ph] : Photos.list(box?.dataset.ph);
+  const pictures = box => box?.classList.contains("edition-photo")
+    ? [[box.querySelector("img").getAttribute("src"),box.dataset.credit,box.dataset.source]]
+    : box?.hasAttribute("data-study-photo") ? GUIDE_PHOTOS[box.dataset.ph] : Photos.list(box?.dataset.ph);
   const list = root => { const seen = new Set, out = []; root.querySelectorAll(BOX).forEach(b => { if (b.closest(".venue-pair") && !root.matches?.(".venue-pair")) return; const id = b.dataset.ph, P = pictures(b).length ? pictures(b) : Photos.list(b.dataset.fb), name = b.dataset.alt || b.closest(".cover")?.querySelector("h1")?.textContent || "", one = !b.matches(".cph") || !P.length;
       (P.length ? one ? [P[(+b.dataset.i || 0) % P.length]] : P : [null]).forEach(p => { const k = p ? p[0] : "art" + id; if (seen.has(k)) return; seen.add(k); out.push({ p, name, box: b }); }); }); return out; };
   function open(root, box) { const L = list(box?.closest(".venue-pair,.city-photos") || root); if (!L.length) return; const d = document.createElement("dialog"), hit = pictures(box)[+box?.dataset.i || 0]; let i = Math.max(0, L.findIndex(s => s.box == box || hit && s.p?.[0] == hit[0])), x0 = null; d.className = "shots"; d.setAttribute("aria-label", "Photos");
@@ -77,19 +79,186 @@ const Shots = (() => {
 })();
 
 /* the page of one thing: a sight, an activity or a museum */
+// Inputs are escaped text. A schedule row groups its sessions and its own
+// exception. A closing day or other general note belongs outside that group.
+const VisitHours = (() => {
+  const range = /\b\d{1,2}:\d{2}–\d{1,2}:\d{2}\b/g;
+  const keepTimes = text => text.replace(range, '<span class="time-range">$&</span>');
+  const day = /^(?:Daily|Mon|Tue|Wed|Thu|Fri|Sat|Sun|holidays|weekends|weekdays|Saturdays|non-holiday Mon)\b/i;
+
+  // Separate clauses only at the top level, so a semicolon in a local
+  // exception (e.g. alternative municipal hours) stays with its own day.
+  function clauses(text) {
+    const parts = [];
+    let depth = 0, start = 0;
+    for (let i = 0; i < text.length; i++) {
+      if (text[i] === "(") depth++;
+      if (text[i] === ")") depth--;
+      if (depth || text[i+1] !== " " || (text[i] === ";" && /&#\d+$/.test(text.slice(0,i)))) continue;
+      const next = text.slice(i+2);
+      if (text[i] === ";" || (text[i] === "." && /^Closed\b/.test(next)) ||
+          (text[i] === "," && day.test(next) && /\d:\d/.test(text.slice(start,i)))) {
+        parts.push({text:text.slice(start,i), end:text.slice(i,i+2)});
+        start = i+2;
+      }
+    }
+    parts.push({text:text.slice(start), end:""});
+    return parts;
+  }
+
+  function row(text) {
+    const first = text.search(range);
+    if (first < 1 || !day.test(text)) return null;
+    const label = text.slice(0,first).trim();
+    const [times, extra] = text.slice(first).split(/ (?=\([^()]*\)$)/);
+    if (!times.split(/, | and | or /).every(t => t.replace(range, "") === "")) return null;
+    return [label, times, extra?.slice(1,-1)];
+  }
+
+  function format(text, layout) {
+    if (!/\d:\d/.test(text)) return text;
+    const parts = clauses(text);
+    const rows = [];
+    let title = "", note = "";
+    if (layout) {
+      ({title, note} = layout);
+      rows.push(...layout.rows);
+    } else {
+      for (const [i, part] of parts.entries()) {
+        const entry = row(part.text);
+        if (!entry) {
+          note = parts.slice(i).map(p => p.text + p.end).join("");
+          break;
+        }
+        rows.push(entry);
+      }
+    }
+    if (!rows.length) {
+      // Prose, event times and directions are not opening schedules.
+      if (parts.length === 1) return keepTimes(text);
+      note = parts.slice(1).map(p => p.text + p.end).join("");
+      return keepTimes(parts[0].text) + '<span class="access-note">' + keepTimes(note) + '</span>';
+    }
+    return `<span class="visit-hours">
+      ${title ? `<span class="hours-title">${title}</span>` : ""}
+      ${rows.map(([days,times,extra]) => `<span class="hours-row"><span>${days}</span><strong>${keepTimes(times)}</strong>
+        ${extra ? `<small>${keepTimes(extra)}</small>` : ""}</span>`).join("")}
+    </span>${note ? `<span class="access-note">${keepTimes(note)}</span>` : ""}`;
+  }
+  return {format};
+})();
+
 const Visit = x => {
-  const { guideProse, esc, a, gm, full, by, doBy, musBy, cover, aside, metres, hrs, eff, planBtn, T, spot, DP, nice, pic, zid, doCard, musCard, placeCard } = x;
+  const { guideProse, esc, a, gm, full, by, doBy, musBy, cover, chevron, metres, hrs, planBtn, DP, nice, pic, zid, doCard, musCard, placeCard } = x;
   const G = id => typeof GUIDE == "undefined" ? null : GUIDE[id], ONE_ = id => typeof ONE == "undefined" ? null : ONE[id], SI = id => typeof SIGHT == "undefined" ? null : SIGHT[id];
   // who, when, made of; and what the makers wanted
-  const facts = v => v.facts?.length ? `<dl class="vft">${v.facts.map(([k, t]) => `<div><dt>${esc(k)}</dt><dd>${esc(t)}</dd></div>`).join("")}</dl>` : "";
   const historyText = v => v ? `
-    ${facts(v)}
     ${v.story?.length ? `<h2>The story</h2><div class="guide-prose">${guideProse(v.story)}</div>` : ""}
     ${v.intent ? `<h2>The idea behind it</h2><div class="guide-prose">${guideProse([v.intent])}</div>` : ""}` : "";
-  const href = (pid, i) => { const s = G(pid)?.sights[i]; return s?.m && musBy[s.m] ? "#" + s.m : `#sight-${pid}-${i}`; };
+  const href = GuideEdition.sightHref;
   const at = h => { const m = /^sight-([a-z-]+)-(\d+)$/.exec(h), s = m && by[m[1]] && G(m[1])?.sights[+m[2]]; return s ? { p: by[m[1]], i: +m[2], s } : null; };
   // the days of the plan when you are there
-  const inPlan = test => Plan.days.map((d, i) => test(i) ? `<a href="#day-${i}">${esc(Plan.label(Plan.date(i)))}</a>` : 0).filter(Boolean).join(", ") || "Not yet";
+  const inPlan = test => Plan.days.map((d, i) => test(i) ? `<a href="#day-${i}">${esc(Plan.label(Plan.date(i)))}</a>` : 0).filter(Boolean).join(" · ");
+  const factIcons = {
+    Time:"clock", Effort:"walk", Altitude:"peak", Booking:"ticket",
+    Price:"money", Admission:"ticket", Entry:"ticket", Access:"hours", Open:"hours"
+  };
+  function visitFact([key, value, layout]) {
+    const icon = factIcons[key];
+    const short = ["Time","Effort","Altitude","Booking"].includes(key);
+    const content = key === "Open" || key === "Access" ? VisitHours.format(value, layout) : value;
+    return `<div class="${short ? "visit-stat" : "visit-detail"}${key === "Altitude" ? " visit-altitude" : ""}">
+      <dt title="${esc(key)}">${icon ? ico(icon) : ""}<span${icon ? ' class="sr"' : ""}>${esc(key)}</span></dt>
+      <dd>${content}</dd></div>`;
+  }
+  // Some tours start outside the destination or leave the pickup to the operator.
+  // Search for a place, never for the pickup instructions or a guessed address.
+  const departures = {
+    "cocora-loop":"Plaza de Bolívar, Salento",
+    penol:"Terminal del Norte, Medellín", "camino-real":"Calle 1a y Carrera 10, Barichara",
+    "chicamocha-hike":"Los Santos, Santander", palenque:"Cartagena",
+    "lost-city":"Santa Marta", "guatavita-lake":"Bogotá", "pink-dolphins":"Puerto Nariño",
+    "providencia-reef":"Isla de Providencia", "cotopaxi-refuge":"Quito",
+    "quilotoa-loop":"Terminal Terrestre, Latacunga", "quilotoa-day":"Quito",
+    "ingapirca-trip":"Cuenca"
+  };
+  function meetingPoint(d, p, mapUrl) {
+    const city = {"salmona-tour":"Bogotá", "amazon-night":"Leticia"}[d[0]];
+    const place = city || d[10];
+    const start = city || departures[d[0]];
+    const query = start ? start + ", " + p.c : ACTIVITY_MAP[d[0]] || place + ", " + full(p);
+    const link = a(mapUrl || gm(query),
+      esc(place) + '<span class="sr"> on Google Maps</span>' + ico("outbound"), "visit-map");
+    if (!city) return link;
+    const instruction = d[0] === "salmona-tour" && d[11] ? a(d[11], esc(d[10]) + ico("outbound")) : esc(d[10]);
+    return `<span class="meeting-instruction">${instruction}</span>${link}`;
+  }
+  // An activity has a meeting point and a price, each with its own action.
+  function tourOverview(d, p, mapUrl) {
+    const stats = [["Time", hrs(d[4])], ["Effort", ["", "Easy", "Moderate", "Hard"][d[5]]],
+      ["Altitude", metres(ALT[p.id])], ["Booking", d[8] ? "Book ahead" : "Just turn up"]];
+    const plan = inPlan(i => DAY.all[i][3].includes(d[0]));
+    return `<div class="facts visit-overview">
+      <div class="tour-summary">
+        <dl class="tour-stats">${stats.map(visitFact).join("")}</dl>
+        ${planActions(plan, "do:" + d[0], d[1])}
+        <dl class="tour-details">
+          <div><dt>${ico("money")}Price</dt>
+            <dd>${d[11] && d[0] !== "salmona-tour" ? a(d[11], esc(d[7]) + '<span class="sr"> · View details</span>' + ico("outbound")) : esc(d[7])}</dd></div>
+          <div><dt>${ico("pin")}Meeting point</dt><dd class="meeting-place">${meetingPoint(d, p, mapUrl)}</dd></div>
+        </dl>
+      </div>
+    </div>`;
+  }
+  function planActions(plan, ref, name) {
+    if (!plan && !ref) return "";
+    return `<div class="visit-plan">
+      ${plan ? `<div class="visit-dates" title="In your plan">${ico("today")}<span class="sr">In your plan</span>${plan}</div>` : ""}
+      ${ref ? planBtn(ref, name, plan ? "plus" : "calendarPlus") : ""}
+    </div>`;
+  }
+  function creditText(text) {
+    // Keep compound names intact. Separate attributed later work or collaborators.
+    const split = text.search(/; |, (?:with |led by |according to |as her |electrician)| under mayors /);
+    if (split < 0) return esc(text);
+    const note = text.slice(split).replace(/^[;,]? /, "");
+    return esc(text.slice(0, split)) + `<span class="credit-note">${esc(note)}</span>`;
+  }
+  // Simple dates read as one line: Designed 2004 · Built 2005–2008 · Opened …
+  function projectFact([key, text], credit = false) {
+    if (key === "Built") {
+      const dates = text.split("; ").map(s => s.match(/^(?:(Designed|built|opened) )?((?:from |(?:\d{1,2} )?[A-Z][a-z]+ )?\d{4}(?:–\d{4}| to \d{4})?)$/i));
+      if (dates.every(Boolean)) {
+        return `<div class="record-dates"><dt class="sr">Project dates</dt><dd>${dates.map(([,event = "Built", date]) =>
+          `<span>${event[0].toUpperCase() + event.slice(1)} <b>${esc(date)}</b></span>`
+        ).join(" ")}</dd></div>`;
+      }
+    }
+    const label = key === "Architect" && text.includes(" and ") ? "Architects" : key;
+    return `<div${credit ? ' class="record-credit"' : ""}><dt>${esc(label)}</dt><dd>${credit ? creditText(text) : esc(text)}</dd></div>`;
+  }
+  // The maker and dates lead. Every other fact stays in view below them.
+  function projectFacts(facts) {
+    if (!facts.length) return "";
+    const maker = facts.find(([k]) => ["Architect", "Designed by", "Built by", "Artist", "Founded by"].includes(k));
+    const date = facts.find(([k]) => ["Built", "Founded", "Opened"].includes(k));
+    const lead = [maker, date].filter(Boolean);
+    const rows = [...lead, ...facts.filter(row => !lead.includes(row))];
+    return `<dl class="visit-record">${rows.map(row => projectFact(row, row === maker)).join("")}</dl>`;
+  }
+  function overview({ facts = [], visit, plan, ref, name, links, label, query }) {
+    return `<div class="facts visit-overview visit-digest">
+      ${projectFacts(facts)}
+      <div class="visit-panel">
+        <dl class="visit-info">${visit.map(visitFact).join("")}</dl>
+        <div class="visit-links">
+          ${a(links.map || gm(query), ico("pin") + '<span><span class="map-prefix">Google </span>Maps</span>', "visit-map")}
+          ${links.site ? a(links.site, ico("world") + label, "visit-site") : ""}
+        </div>
+        ${planActions(plan, ref, name)}
+      </div>
+    </div>`;
+  }
   const gallery = (id, n) => { const L = Photos.list(id), c = Math.min(5, L.length - 1); return `<div data-vgal="${esc(id)}" data-n="${esc(n)}">${c > 0 ? `<div class="vgal v${c}">${[...Array(c)].map((_, i) => `<div class="pic" data-ph="${esc(id)}" data-i="${i + 1}" data-list="1" data-credit="1" data-alt="${esc(n)}"></div>`).join("")}</div>` : ""}</div>`; };
   // Illustrations use the same local originals and vector plates as the player.
   // Enlarging a photo is separate from listening to the matching passage.
@@ -103,9 +272,12 @@ const Visit = x => {
       <figcaption>${esc(caption)} <small>${a(photo[2], esc(photo[1]))}</small></figcaption>
     </figure>`;
   };
-  const sketch = (key, caption) => `<figure class="study-sketch">
-    <div data-study="${esc(key)}"></div><figcaption>${esc(caption)}</figcaption>
-  </figure>`;
+  const sketch = (key, caption, id) => {
+    if (GuidePlates.entries[id]?.study === key) return GuidePlates.render(id);
+    return `<figure class="study-sketch">
+      <div data-study="${esc(key)}"></div><figcaption>${esc(caption)}</figcaption>
+    </figure>`;
+  };
 
   // Pair the written section with its actual recorded passage. A chapter can
   // have several photographs, while some places have only a cover photograph.
@@ -120,13 +292,13 @@ const Visit = x => {
         const image = photograph(part.photo, part.caption);
         return part.detail ? `<div class="study-pair">${image}${photograph(part.detail, v.look[0])}</div>` : image;
       }
-      if (part.drawing) return sketch(part.drawing, part.caption);
+      if (part.drawing) return sketch(part.drawing, part.caption, id);
       const drawing = drawings.find(d => d.ch === part.chapter && (part.paragraph == null || d.index === part.paragraph));
       if (drawing) {
         const {key, plate} = drawing;
         part.paragraph = drawing.index;
         return plate.views ? `<div class="study-pair">${plate.views.map(view => photograph(view.photo, view.label)).join("")}</div>`
-          : sketch(key, plate.description);
+          : sketch(key, plate.description, id);
       }
       const chapter = item.chapters[part.chapter];
       for (const cue of chapter?.scenes || []) {
@@ -141,7 +313,6 @@ const Visit = x => {
       return "";
     };
     return `<article class="building-reading" aria-label="${esc(name)}">
-      ${v ? facts(v) : ""}
       ${parts.map(input => {
         const part = {...input};
         const image = figure(part);
@@ -221,7 +392,7 @@ const Visit = x => {
       shown.add(key);
       const illustration = plate.views
         ? `<div class="study-pair">${plate.views.map(view => photograph(view.photo, view.label)).join("")}</div>`
-        : sketch(key, plate.description);
+        : sketch(key, plate.description, id);
       return `<div class="reading-study">${illustration}${AudioGuide.passage(kind, id, name, ch, index)}</div>`;
     }).join("");
   };
@@ -248,13 +419,15 @@ ${o.more || ""}${o.local || ""}${g.unsure?.length ? `<p class="vun"><b>Not confi
   const sight = ({ p, i, s }) => { const g = G(p.id), id = p.id + "/" + i, ref = `sight:${p.id}/${i}`, w = g.walks.find(w => w.route.some(r => r.n.length > 4 && s.n.includes(r.n))), S = Plan.days.flatMap((d, k) => Plan.steps(k).filter(q => q.r == ref).map(q => [k, q]));
     // Cards carry the short description. Open directly on the full history when available.
     const v = SI(id);
-    const feature = sightReading(id, s.n, v);
+    const edited = GuideEdition.get(id);
+    const links = { site:s.url };
+    const feature = GuideEdition.article(id,"sight",s.n,links) || sightReading(id, s.n, v);
     const mid = feature ? "" : historyText(v) + studies(id, s.n);
     const G1 = {
-      intro: v?.story?.length ? [] : [s.t],
-      look: v?.look?.filter(t => !feature.includes(esc(t))) || [s.look].filter(Boolean),
-      unsure: v?.unsure, know: v?.know,
-      src: [...(v?.src || []), ...(s.s || []).map(k => g.src[k]).filter(Boolean)]
+      intro: edited || v?.story?.length ? [] : [s.t],
+      look: edited ? [] : v?.look?.filter(t => !feature.includes(esc(t))) || [s.look].filter(Boolean),
+      unsure: edited ? edited.uncertain : v?.unsure, know: edited ? edited.know : v?.know,
+      src: edited ? [] : [...(v?.src || []), ...(s.s || []).map(k => g.src[k]).filter(Boolean)]
         .filter((q, k, L) => L.findIndex(r => r[1] == q[1]) == k)
     };
     const local = `<details class="srcs"><summary>Weather, transport and safety in ${esc(p.n)}</summary>
@@ -262,18 +435,46 @@ ${o.more || ""}${o.local || ""}${g.unsure?.length ? `<p class="vun"><b>Not confi
         .filter(([, text]) => text).map(([label, text]) => `<div><dt>${label}</dt><dd>${guideProse([text])}</dd></div>`).join("")}</dl>
     </details>`;
     const more = S.length ? `<h2>In your plan</h2><ul class="vpl">${S.map(([k, q]) => `<li><a href="#day-${k}">${esc(Plan.label(Plan.date(k)))}, ${q.at}</a><p>${esc(q.t)}</p>${q.why ? `<p class="sub">${esc(q.why)}</p>` : ""}</li>`).join("")}</ul>` : w ? `<h2>On foot</h2><p>It is a stop on the walk “${esc(w.n)}”, ${esc(w.h)}. ${a("#" + p.id, "See the walk")}</p>` : "";
-    return `${cover(id, s.n, s.lead || `${KW[s.kind] || "A sight"} in ${p.n.replace(/ \(.*\)/, "")}, ${p.c}.`, [s.kind === "museum" ? ["#things", "Things to do"] : ["#guide", "Guide"], ["#" + p.id, p.n]], [["Open", esc(s.open)], ["Price", esc(s.fee)], ["Time", esc(s.time)], ["Altitude", metres(ALT[p.id])]])}<div class="w">${feature || gallery(id, s.n)}<div class="two">${body({ g: G1, more, mid, local })}${aside([["Where", a("#" + p.id, esc(p.n))], ["In your plan", inPlan(k => Plan.steps(k).some(q => q.r == ref))]], planBtn(ref, s.n) + (s.url ? a(s.url, "Website", "btn b") : "") + T.openIn(s.q, s.ll || spot(s.m) || [p.lat, p.lon]))}</div>${turn(g.sights, i, k => href(p.id, k))}</div><section><div class="w"><h2>More to see in ${esc(p.n)}</h2><div class="grid" style="margin-top:18px">${near(p, i).join("")}</div></div></section>`; };
+    const visit = edited ? edited.facts.map(([k,t]) => [k,esc(t)]) : [["Time",esc(s.time)],["Price",esc(s.fee)],["Open",esc(s.open)]];
+    if (s.schedule) {
+      const access = visit.find(([key]) => key === "Access" || key === "Open");
+      if (access) access.push({
+        title:esc(s.schedule.title || ""), rows:s.schedule.rows.map(row => row.map(esc)), note:esc(s.schedule.note || "")
+      });
+    }
+    visit.push(["Altitude", s.elevation ? "≈ " + metres(s.elevation) : metres(ALT[p.id])]);
+    const summary = overview({ facts:v?.facts, visit, ref, name:s.n, links, label:"Website",
+      plan:inPlan(k => Plan.steps(k).some(q => q.r == ref)), query:s.q });
+    return `${cover(id, s.n, s.lead || `${KW[s.kind] || "A sight"} in ${p.n.replace(/ \(.*\)/, "")}, ${p.c}.`, [s.kind === "museum" ? ["#things", "Things to do"] : ["#guide", "Guide"], ["#" + p.id, p.n]], summary)}<div class="w">${feature || gallery(id, s.n)}${edited ? "" : GuidePlates.render(id, feature || mid)}<div class="visit-notes">${body({ g: G1, more, mid, local })}</div>${turn(g.sights, i, k => href(p.id, k))}</div><section><div class="w"><h2>More to see in ${esc(p.n)}</h2><div class="grid" style="margin-top:18px">${near(p, i).join("")}</div></div></section>`; };
 
+  // Keep the practical route alongside a single reading, including museum aliases.
+  const route = (id,g) => {
+    const edited = GuideEdition.get(id);
+    if (!edited) return null;
+    const visit = edited.visits.find(v => v.n === (musBy[id]?.n || doBy[id]?.[1])) || edited.visits[0];
+    return {...g, intro:[], look:[], src:[], unsure:edited.uncertain,
+      steps:edited.html ? [] : visit ? visit.steps.map(([n,t],i) => ({n,t,min:g.steps?.[i]?.min})) : g.steps,
+      know:visit?.notes || edited.know || g.know};
+  };
   const activity = d => { const p = by[d[2]], g = ONE_(d[0]) || { intro: [d[9]] };
-    const feature = visitReading(d[0], d[1], g);
-    return `${cover(d[0], d[1], g.lead || d[3] + " in " + p.n, [["#things", "Things to do"], ["#" + p.id, p.n]], [["Time needed", hrs(d[4])], ["Effort", eff(d[5]) + " " + ["", "Easy", "Moderate", "Hard"][d[5]]], ["Price", esc(d[7])], ["Altitude", metres(ALT[p.id])], ["Booking", d[8] ? "Book ahead" : "Just turn up"]])}<div class="w">${feature || gallery(d[0], d[1])}<div class="two">${body({ g: feature ? {...g, intro:[], steps:[]} : g, steps: "Step by step", mid: feature ? "" : studies(d[0], d[1], "visit") })}${aside([["Meet or start", esc(d[10])], ["In your trip", inPlan(i => DAY.all[i][3].includes(d[0]))]], planBtn("do:" + d[0], d[1]) + (d[11] ? a(d[11], "Prices and details", "btn b") : "") + T.openIn(d[10] + ", " + p.c, spot(d[0]) || spot(p.id)))}</div></div><section><div class="w"><h2>Also here and nearby</h2><div class="grid" style="margin-top:18px">${DO.filter(o => o != d).map(o => [Math.hypot(by[o[2]].lat - p.lat, by[o[2]].lon - p.lon), o]).sort((q, r) => q[0] - r[0]).slice(0, 3).map(q => doCard(q[1])).join("")}${placeCard(p)}</div></div></section>`; };
+    const links = { site:d[11] };
+    const feature = GuideEdition.article(d[0],"visit",d[1],links) || visitReading(d[0], d[1], g);
+    const summary = tourOverview(d, p, links.map);
+    return `${cover(d[0], d[1], g.lead || d[3] + " in " + p.n, [["#things", "Things to do"], ["#" + p.id, p.n]], summary)}<div class="w">${feature || gallery(d[0], d[1])}<div class="visit-notes">${body({ g: route(d[0],g) || (feature ? {...g, intro:[], steps:[]} : g), steps: "Step by step", mid: feature ? "" : studies(d[0], d[1], "visit") })}</div></div><section><div class="w"><h2>Also here and nearby</h2><div class="grid" style="margin-top:18px">${DO.filter(o => o != d).map(o => [Math.hypot(by[o[2]].lat - p.lat, by[o[2]].lon - p.lon), o]).sort((q, r) => q[0] - r[0]).slice(0, 3).map(q => doCard(q[1])).join("")}${placeCard(p)}</div></div></section>`; };
 
   const museum = m => { const p = by[m.p], S = G(m.p)?.sights || [], i = S.findIndex(s => s.m == m.id), s = S[i], ref = `sight:${m.p}/${i}`, g = ONE_(m.id) || { intro: [m.g], look: m.look }, v = i < 0 ? null : SI(m.p + "/" + i);
-    const feature = v ? sightReading(m.p + "/" + i, m.n, v) : visitReading(m.id, m.n, g);
-    return `${cover(m.id, m.n, g.lead || m.one, [["#things", "Things to do"], ["#museums", "Museums"], ["#" + p.id, p.n]], [["City", esc(p.n)], ["Open", esc(m.open)], ["Entry", esc(m.fee)], ["Time", esc(m.time)]])}<div class="w">${feature || gallery(m.id, m.n)}<div class="two">${body({ g: feature ? {...g, intro:[], steps:v ? g.steps : []} : g, steps: "Room by room", mid: feature ? "" : historyText(v) + (studies(m.id, m.n, "visit") || studies(m.p + "/" + i, m.n)) })}${aside([["In your plan", i < 0 ? "" : inPlan(k => Plan.steps(k).some(q => q.r == ref))], ["Source", m.src ? a(m.src, "Hours and price") : "Not checked online"]], (i < 0 ? "" : planBtn(ref, m.n)) + T.openIn(m.n + ", " + full(p), spot(m.id)))}</div></div><section><div class="w"><h2>More in ${esc(p.n)}</h2><div class="grid" style="margin-top:18px">${near(p, i).slice(0, 7).join("") || MUSEUMS.filter(o => o.p == m.p && o != m).slice(0, 3).map(musCard).join("")}${placeCard(p)}</div></div></section>`; };
+    const id = v ? m.p + "/" + i : m.id;
+    const links = { site:m.src };
+    const feature = GuideEdition.article(id,v ? "sight" : "visit",m.n,links) || (v ? sightReading(id, m.n, v) : visitReading(m.id, m.n, g));
+    const visit = [["Time", esc(m.time)], ["Entry", esc(m.fee)], ["Open", esc(m.open)], ["Altitude", metres(ALT[m.p])]];
+    if (!m.src) visit.push(["Source", "Not checked online"]);
+    const summary = overview({ facts:v?.facts, visit, ref:i < 0 ? null : ref, name:m.n, links, label:"Hours and price",
+      plan:i < 0 ? "" : inPlan(k => Plan.steps(k).some(q => q.r == ref)), query:m.n + ", " + full(p) });
+    return `${cover(m.id, m.n, g.lead || m.one, [["#things", "Things to do"], ["#museums", "Museums"], ["#" + p.id, p.n]], summary)}<div class="w">${feature || gallery(m.id, m.n)}<div class="visit-notes">${body({ g: route(m.id,g) || (feature ? {...g, intro:[], steps:v ? g.steps : []} : g), steps: "Room by room", mid: feature ? "" : historyText(v) + (studies(m.id, m.n, "visit") || studies(m.p + "/" + i, m.n)) })}</div></div><section><div class="w"><h2>More in ${esc(p.n)}</h2><div class="grid" style="margin-top:18px">${near(p, i).slice(0, 7).join("") || MUSEUMS.filter(o => o.p == m.p && o != m).slice(0, 3).map(musCard).join("")}${placeCard(p)}</div></div></section>`; };
 
   // Place pages share the illustrations but have a separate photo gallery.
   const mount = (h, main) => {
+    GuideEdition.mountFigures(main);
     for (const host of main.querySelectorAll(".building-reading [data-study]:empty,.reading-study [data-study]:empty")) {
       GuideArt.mount(host, GuideArt.plates[host.dataset.study]).draw(1);
     }
